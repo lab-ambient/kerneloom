@@ -47,7 +47,13 @@ Android API 35 x86_64 instrumentation check, and credentials-free Qualcomm plan 
 The instrumentation test executes every successfully generated graph in an eight-window
 smoke bundle for each dataset and checks validation/test outputs against host expectations;
 ineligible candidates stay failed build rows.
-It does not certify every architecture/device combination. No physical Android or
+FP32 candidates must pass numerical parity. Quantized candidates exceeding the unchanged
+1e-3 absolute/relative tolerance are explicitly marked `incompatible`, retain predictions
+and error measurements, and are excluded from timing and deployment selection. CI verifies
+this rejection behavior; a green functional job does **not** mean all quantized recipes
+conformed. The raw instrumentation archive lists every accepted/rejected candidate.
+The v2 HAR check observed residual weighted-attention dynamic-INT8 disagreement; that
+recipe is not certified portable. It does not certify every architecture/device combination. No physical Android or
 Qualcomm-hosted inference result is claimed until the corresponding job has actually run.
 
 ## 1. Cloud build: get an APK and experiment data
@@ -98,7 +104,8 @@ previous build before installing a differently signed APK.
 The app uses the Java API over native ORT/JNI, direct float buffers and one CPU thread.
 Only one model session is resident at a time. It verifies SHA-256, fixed bindings, shapes,
 finite outputs and numerical agreement with the corresponding host graph (atol/rtol 1e-3).
-A numerical discrepancy is reported independently from labeled task quality; it is not hidden.
+For protocol v2, numerical discrepancies reject a candidate independently of its labeled
+task accuracy. The raw diagnostics are retained; such candidates cannot win selection.
 No QNN libraries or NPU execution are claimed by this CPU APK.
 
 Analyze exported JSON with the original bundle (the manifest hash must match):

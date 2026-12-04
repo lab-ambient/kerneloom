@@ -3,6 +3,7 @@
 import argparse
 import gzip
 import json
+import os
 from pathlib import Path
 
 from common import digest, load_bundle, write
@@ -12,14 +13,26 @@ ROOT = Path(__file__).resolve().parent
 
 
 def publish(sources, destination, document, run_url):
+    protocol_url = "https://github.com/lab-ambient/kerneloom/blob/"
+    first = load_bundle(sources[0][1])
+    protocol_url += first["source_commit"] + "/experiments/mobile/protocol.json"
+    version = first["protocol"]["version"]
     lines = [
-        "# Mobile experiment harness: Linux reference results",
+        f"# Mobile experiment harness: Linux reference results (protocol v{version})",
         "",
         "**These are Linux host measurements, not HONOR, Android NPU or Qualcomm cloud results.**",
         "",
         (
-            f"[Source GitHub Actions run]({run_url}) · [Protocol](../experiments/mobile/protocol.json) · "
+            f"[Source GitHub Actions run]({run_url}) · [Protocol]({protocol_url}) · "
             "[Reproduction and APK guide](../experiments/mobile/README.md)"
+        ),
+        "",
+        (
+            "Protocol v2 uses matched reduced-range (7-bit range, INT8 storage) weights for all "
+            "quantized controls and weighted candidates. Historical protocol-v1 records are retained "
+            "[separately](mobile-host-results.md)."
+            if version == 2
+            else "Protocol v1 uses full-range INT8 weights."
         ),
         "",
         (
@@ -39,13 +52,15 @@ def publish(sources, destination, document, run_url):
         "| --- | --- | --- | ---: | ---: | --- | --- |",
     ]
     destination.mkdir(parents=True, exist_ok=True)
-    totals = {"planned": 0, "executed": 0, "failed": 0, "strict_wins": 0}
+    totals = {"planned": 0, "executed": 0, "failed": 0, "incompatible": 0, "strict_wins": 0}
     links = []
     for dataset, bundle_path, results_path in sources:
         bundle = load_bundle(bundle_path)
         result = json.loads(results_path.read_text())
         if result["kind"] != "host_cpu" or not result["complete"] or result["smoke_only"]:
             raise ValueError("publication requires a complete non-smoke host reference")
+        if bundle["protocol"] != first["protocol"]:
+            raise ValueError("cannot combine different experimental protocols")
         if bundle["dataset"] != dataset or len(bundle["cases"]) != 42:
             raise ValueError("publication requires all six models and seven recipes")
         summary = summarize(bundle, result, digest(bundle_path / "manifest.json"))
@@ -68,6 +83,7 @@ def publish(sources, destination, document, run_url):
         totals["planned"] += len(summary["rows"])
         totals["executed"] += sum(r["status"] == "ok" for r in summary["rows"])
         totals["failed"] += sum(r["status"] == "failed" for r in summary["rows"])
+        totals["incompatible"] += sum(r["status"] == "incompatible" for r in summary["rows"])
         for c in summary["comparisons"]:
             totals["strict_wins"] += c.get("strict_exploratory_win", False)
             if c["status"] == "selected_on_validation":
@@ -82,13 +98,14 @@ def publish(sources, destination, document, run_url):
                     f"| {dataset} / {c['model']} | — | No feasible candidate | — | — | — | NO |"
                 )
         links.append(
-            f"- {dataset}: [all 42 cases](../experiments/mobile/results/host-{dataset}.json), "
-            f"[lossless raw evidence](../experiments/mobile/results/{raw.name})."
+            f"- {dataset}: [all 42 cases]({os.path.relpath(destination / f'host-{dataset}.json', document.parent)}), "
+            f"[lossless raw evidence]({os.path.relpath(raw, document.parent)})."
         )
     lines += [
         "",
         (
             f"**{totals['executed']}/{totals['planned']} cases executed; {totals['failed']} retained failures. "
+            f"{totals['incompatible']} numerically incompatible cases excluded. "
             f"{totals['strict_wins']} strict exploratory wins among the 12 selected model comparisons.**"
         ),
         "",
@@ -113,13 +130,17 @@ if __name__ == "__main__":
     parser.add_argument("--dsads-bundle", type=Path, required=True)
     parser.add_argument("--dsads-results", type=Path, required=True)
     parser.add_argument("--run-url", required=True)
+    parser.add_argument("--destination", type=Path, default=ROOT / "results")
+    parser.add_argument(
+        "--document", type=Path, default=ROOT.parents[1] / "docs/mobile-host-results.md"
+    )
     args = parser.parse_args()
     publish(
         [
             ("uci-har", args.har_bundle, args.har_results),
             ("dsads", args.dsads_bundle, args.dsads_results),
         ],
-        ROOT / "results",
-        ROOT.parents[1] / "docs/mobile-host-results.md",
+        args.destination,
+        args.document,
         args.run_url,
     )

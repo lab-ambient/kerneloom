@@ -28,6 +28,19 @@ public class SmokeTest {
     for (int i = 0; i < cases.length(); i++) {
       JSONObject c = cases.getJSONObject(i);
       if (!c.getString("build_status").equals("ready")) continue;
+      if (c.getString("status").equals("incompatible")) {
+        // A rejected optimization is evidence, not an accepted deployment. FP32 must conform.
+        assertFalse(c.toString(), c.getString("id").endsWith("fp32"));
+        assertTrue(c.toString(), c.getString("error").contains("Host output parity failed"));
+        assertTrue(
+            c.toString(),
+            c.getJSONObject("validation").getInt("host_tolerance_mismatches")
+                    + c.getJSONObject("test").getInt("host_tolerance_mismatches")
+                > 0);
+        assertEquals(c.toString(), 0, c.getJSONArray("rounds").length());
+        android.util.Log.w("KerneloomConformance", "Rejected candidate: " + c.toString());
+        continue;
+      }
       assertEquals(c.toString(), "ok", c.getString("status"));
       for (String split : new String[] {"validation", "test"}) {
         assertEquals(c.toString(), 0, c.getJSONObject(split).getInt("host_tolerance_mismatches"));

@@ -19,6 +19,12 @@ import org.json.*;
 
 /** Fixed-graph CPU benchmark. ORT JNI executes native kernels; no Python on-device. */
 public final class BenchRunner {
+  private static final class NumericalMismatch extends IOException {
+    NumericalMismatch(String message) {
+      super(message);
+    }
+  }
+
   private final Context context;
   private final Consumer<String> progress;
   private final File out;
@@ -177,11 +183,15 @@ public final class BenchRunner {
       for (JSONObject c : active) {
         cancelled();
         JSONObject r = find(c.getString("id"));
-        if (r.optString("status").equals("failed")) continue;
+        if (r.optString("status").equals("failed") || r.optString("status").equals("incompatible"))
+          continue;
         progress.accept("Round " + (round + 1) + "/" + rounds + " · " + c.getString("id"));
         try {
           measure(m, c, r, round, warmup, repeats, smoke, round == 0 ? sustainedSeconds : 0);
           r.put("status", "ok");
+        } catch (NumericalMismatch e) {
+          r.put("status", "incompatible").put("error", e.getMessage());
+          progress.accept("Excluded incompatible candidate: " + c.getString("id"));
         } catch (InterruptedException e) {
           throw e;
         } catch (Exception e) {
@@ -251,6 +261,13 @@ public final class BenchRunner {
         if (round == 0) {
           r.put("validation", evaluate(m, c, session, feed, buffer, size, "validation", smoke));
           r.put("test", evaluate(m, c, session, feed, buffer, size, "test", smoke));
+          for (String split : new String[] {"validation", "test"}) {
+            if (r.getJSONObject(split).getInt("host_tolerance_mismatches") > 0) {
+              throw new NumericalMismatch(
+                  "Host output parity failed at atol=rtol=0.001; candidate excluded from deployment"
+                      + " selection. See retained validation/test diagnostics.");
+            }
+          }
         }
         JSONObject before = telemetry();
         JSONArray samples = new JSONArray();

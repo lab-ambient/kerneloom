@@ -309,9 +309,9 @@ def test_published_mobile_host_evidence_is_recomputable():
     results = MOBILE / "results"
     if not results.exists():
         pytest.skip("host publication not present in this checkout")
-    for dataset in ("uci-har", "dsads"):
-        saved = json.loads((results / f"host-{dataset}.json").read_text())
-        raw = results / saved["evidence"]["raw"]
+    for summary_path in results.rglob("host-*.json"):
+        saved = json.loads(summary_path.read_text())
+        raw = summary_path.parent / saved["evidence"]["raw"]
         assert digest(raw) == saved["evidence"]["raw_gzip_sha256"]
         record = json.loads(gzip.decompress(raw.read_bytes()))
         regenerated = summarize(record["manifest"], record["result"], saved["bundle_sha256"])
@@ -384,3 +384,15 @@ def test_preparation_uses_matched_reduced_range_graphs(tmp_path):
         for split in ("validation", "test"):
             values = np.fromfile(out / case[f"{split}_expected"], dtype="<f4")
             assert values.size == 8 * 12 and np.isfinite(values).all()
+
+
+def test_numerically_incompatible_candidate_is_excluded_even_with_correct_predictions(tmp_path):
+    root, bundle = fixture_bundle(tmp_path)
+    record = record_for(root, bundle)
+    record["cases"][2]["test"]["host_tolerance_mismatches"] = 1
+    summary = summarize(bundle, record, record["bundle_sha256"])
+    rejected = summary["rows"][2]
+    assert rejected["status"] == "incompatible"
+    assert rejected["test"]["accuracy"] == 1.0
+    assert summary["comparisons"][0]["kerneloom"] != "model--weighted_fp32"
+    assert not summary["comparisons"][0]["strict_exploratory_win"]

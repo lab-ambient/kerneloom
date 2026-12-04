@@ -105,9 +105,14 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: gradle -p android --no-daemon -PbundleDir="$GITHUB_WORKSPACE/artifacts/bundle" :app:connectedDebugAndroidTest
+          script: |
+            gradle -p android --no-daemon -PbundleDir="$GITHUB_WORKSPACE/artifacts/bundle" :app:connectedDebugAndroidTest
+            adb exec-out run-as com.labambient.kerneloom.bench sh -c 'cd files && tar cf - instrumentation-*' > artifacts/android-instrumentation.tar
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android-emulator-functional-checks-${{ matrix.dataset }}
-          path: android/app/build/reports/androidTests/
+          path: |
+            android/app/build/reports/androidTests/
+            artifacts/android-instrumentation.tar
+            artifacts/bundle/manifest.json

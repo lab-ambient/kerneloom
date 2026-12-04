@@ -46,7 +46,7 @@ def run(root, out, smoke=False):
         rng.shuffle(active)
         for case in active:
             item = by_id[case["id"]]
-            if item["status"] == "failed":
+            if item["status"] in ("failed", "incompatible"):
                 continue
             try:
                 start = time.perf_counter()
@@ -71,6 +71,14 @@ def run(root, out, smoke=False):
                                 (np.abs(logits - expected) > 1e-3 + 1e-3 * np.abs(expected)).sum()
                             ),
                         }
+                if any(item[s]["host_tolerance_mismatches"] for s in ("validation", "test")):
+                    item.update(
+                        status="incompatible",
+                        error="Host output parity failed at atol=rtol=0.001; candidate excluded from deployment selection",
+                    )
+                    del runner
+                    write(out / "results.json", record)
+                    continue
                 samples = []
                 for i in range(
                     -(2 if smoke else protocol["warmup"]), 5 if smoke else protocol["repeats"]

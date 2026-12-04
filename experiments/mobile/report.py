@@ -30,7 +30,7 @@ def summarize(bundle, record, bundle_hash):
             "size_bytes": case.get("size_bytes"),
         }
         rows.append(row)
-        if result["status"] != "ok":
+        if result["status"] not in ("ok", "incompatible"):
             continue
         for split in ("validation", "test"):
             predictions = result[split]["predictions"]
@@ -44,6 +44,18 @@ def summarize(bundle, record, bundle_hash):
             row[split] = metrics(labels, predictions, case["classes"])
             row[f"{split}_host_tolerance_mismatches"] = result[split].get(
                 "host_tolerance_mismatches"
+            )
+        if (
+            bundle["protocol"]["version"] >= 2
+            and record["kind"] in ("host_cpu", "android_cpu")
+            and any(
+                row.get(f"{split}_host_tolerance_mismatches", 0) or 0
+                for split in ("validation", "test")
+            )
+        ):
+            row.update(
+                status="incompatible",
+                error="Host output parity failed; excluded from deployment selection",
             )
         if row["status"] != "ok":
             continue
