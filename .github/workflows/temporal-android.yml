@@ -1,0 +1,91 @@
+name: temporal-android-packages
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_run_id:
+        description: Frozen temporal-bundle workflow run
+        required: true
+        default: '47287403083'
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        artifact: [refined-uci-har-cnn-seed-19, refined-dsads-cnn-seed-7, refined-dsads-cnn-seed-19]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v5
+        with:
+          name: ${{ matrix.artifact }}
+          path: input
+          run-id: ${{ inputs.bundle_run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build the exact frozen device bundle
+        run: gradle -p android --no-daemon -PbundleDir="$GITHUB_WORKSPACE/input/artifacts/bundle" :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: gradle -p android --no-daemon -PbundleDir="$GITHUB_WORKSPACE/input/artifacts/bundle" :app:connectedDebugAndroidTest
+      - name: Verify APK identity and all four native arms
+        env:
+          BUNDLE_RUN: ${{ inputs.bundle_run_id }}
+          BUNDLE_ARTIFACT: ${{ matrix.artifact }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          manifest = Path('input/artifacts/bundle/manifest.json').read_bytes()
+          sha = hashlib.sha256(manifest).hexdigest()
+          apk = Path('android/app/build/outputs/apk/debug/app-debug.apk')
+          with zipfile.ZipFile(apk) as z:
+              assert z.read('assets/manifest.json') == manifest
+          exports = list(Path('android/app/build/outputs/connected_android_test_additional_output').rglob('results.json'))
+          assert exports, 'No native result export'
+          for file in exports:
+              result = json.loads(file.read_text())
+              assert result['complete'] and result['smoke_only'] and len(result['cases']) == 4
+              assert result['bundle_sha256'] == sha
+              assert all(c['status'] == 'ok' for c in result['cases']), result['cases']
+          Path('package.json').write_text(json.dumps({
+              'bundle_run': os.environ['BUNDLE_RUN'], 'bundle_artifact': os.environ['BUNDLE_ARTIFACT'],
+              'bundle_sha256': sha, 'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
+              'apk_bytes': apk.stat().st_size, 'native_arms_accepted': 4,
+              'scope': 'ARM64/x86_64 installable APK; x86_64 emulator functional smoke only. No physical HONOR timing, energy, or full-split accuracy claim.'
+          }, indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-${{ matrix.artifact }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/connected_android_test_additional_output/
+            android/app/build/reports/
+            input/artifacts/bundle/manifest.json
+            package.json
+          if-no-files-found: error
+          retention-days: 30
