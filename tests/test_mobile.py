@@ -499,3 +499,31 @@ def test_temporal_audit_requires_quality_and_speed_against_each_control():
     assert not audit(s, policy)["comparisons"][0]["observed_accuracy_preserving_speedup"]
     s["complete"] = False
     assert all(r["status"] == "incomplete" for r in audit(s, policy)["comparisons"])
+
+
+def test_published_evidence_recomputes_and_detects_tampering(tmp_path):
+    import gzip
+
+    from recompute import verify
+
+    root, bundle = fixture_bundle(tmp_path)
+    record = record_for(root, bundle)
+    record["kind"] = "qualcomm_cloud"
+    (root / "manifest.json.gz").write_bytes(gzip.compress((root / "manifest.json").read_bytes()))
+    (root / "collected.json.gz").write_bytes(gzip.compress(json.dumps(record).encode()))
+    write(root / "summary.json", summarize(bundle, record, record["bundle_sha256"]))
+    write(
+        root / "index.json",
+        {
+            "bundle_sha256": record["bundle_sha256"],
+            "files": {
+                n: {"bytes": (root / n).stat().st_size, "sha256": digest(root / n)}
+                for n in ("manifest.json.gz", "collected.json.gz", "summary.json")
+            },
+        },
+    )
+    assert verify(root) == {"verified": True, "complete": True, "cases": 3}
+    with (root / "collected.json.gz").open("ab") as stream:
+        stream.write(b"tampered")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        verify(root)

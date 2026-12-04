@@ -91,7 +91,7 @@ def thin_temporal_tail(model_path, output_path, *, factor=2):
     model = onnx.shape_inference.infer_shapes(model, strict_mode=True)
     onnx.checker.check_model(model)
     output_path = Path(output_path)
-    if output_path.exists():
+    if output_path.exists() or output_path.is_symlink():
         raise ContractError("temporal output already exists")
     onnx.save(model, output_path)
     try:

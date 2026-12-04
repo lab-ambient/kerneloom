@@ -81,3 +81,14 @@ def test_temporal_rewrite_rejects_invalid_factor_and_overwrite(tmp_path):
     with pytest.raises(ContractError, match="already exists"):
         thin_temporal_tail(source, existing)
     assert existing.read_bytes() == b"keep"
+
+
+def test_temporal_output_does_not_follow_dangling_symlink(tmp_path):
+    source, _ = model(tmp_path)
+    target = tmp_path / "not-created.onnx"
+    output = tmp_path / "link.onnx"
+    output.symlink_to(target)
+    with pytest.raises(ContractError, match="already exists"):
+        thin_temporal_tail(source, output)
+    assert output.is_symlink()
+    assert not target.exists()

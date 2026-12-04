@@ -56,3 +56,6 @@ The supplemental `audit_temporal.py` compares the frozen candidate against **eve
 4. Download `qualcomm-state` and the matching bundle. Recompute with `PYTHONPATH=src python experiments/mobile/report.py --bundle PATH_TO_BUNDLE --cloud PATH_TO_STATE --out NEW_REPORT_DIRECTORY`.
 
 The dataset subjects are public and have appeared in earlier project experiments. This is exploratory evidence, not a previously untouched external cohort. Additional checkpoints, model families, devices and independent held-out studies remain necessary before a general performance claim.
+
+
+Published full-panel records can be checked offline with `uv run python experiments/mobile/recompute.py experiments/mobile/results/qualcomm-full/PANEL`. This verifies archive checksums and recomputes every task score, timing statistic and temporal comparison from the archived manifest and collected predictions/profiles. No Qualcomm credentials or model execution are needed for this numerical audit. Running fresh hardware measurements still requires the original bundle and service access.

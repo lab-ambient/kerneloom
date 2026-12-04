@@ -14,6 +14,7 @@ traceable experiment report. No training is required for the current workflow.
 | See measured deployment gains and all failed runs         | [Deployment results](deployment-results.md)                     |
 | Understand the measurements                               | [Benchmark methodology](benchmarks.md)                          |
 | Inspect the device harness Linux control data | [Host reference results](mobile-host-results-v2.md) |
+| Explore validation-gated temporal compute reduction | [Temporal-tail experiment](temporal-tail.md) |
 | Build an Android benchmark APK or run Qualcomm cloud comparisons | [Device experiments](../experiments/mobile/README.md) |
 | Deploy with Ambit                                         | [Ambit integration](ambit.md)                                   |
 | Compare Kerneloom, ONNX Runtime and Ambit                 | [Comparison](comparison.md) · [FAQ](faq.md)                     |
