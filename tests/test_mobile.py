@@ -457,3 +457,45 @@ def test_cloud_trace_statistics_do_not_replace_vendor_estimate(tmp_path):
     ]
     with pytest.raises(ValueError, match="invalid vendor inference trace"):
         summarize(bundle, record, record["bundle_sha256"])
+
+
+def test_temporal_audit_requires_quality_and_speed_against_each_control():
+    from copy import deepcopy
+
+    from audit_temporal import audit
+
+    score = {"accuracy": 0.9, "macro_f1": 0.9, "recall": [0.9, 0.9]}
+
+    def row(ident, family, latency):
+        return {
+            "id": ident,
+            "model": "cnn",
+            "family": family,
+            "status": "ok",
+            "validation": deepcopy(score),
+            "test": deepcopy(score),
+            "vendor_trace_round_median_ms": [latency] * 5,
+        }
+
+    s = {
+        "kind": "qualcomm_cloud",
+        "complete": True,
+        "smoke_only": False,
+        "rows": [row("fp32", "direct", 2), row("qdq", "direct", 0.9), row("thin", "temporal", 1)],
+    }
+    policy = {
+        "min_accuracy": 0.75,
+        "max_accuracy_drop": 0,
+        "max_macro_f1_drop": 0,
+        "max_class_recall_drop": 0.05,
+    }
+    a = audit(s, policy)["comparisons"]
+    assert a[0]["observed_accuracy_preserving_speedup"]
+    assert not a[1]["observed_accuracy_preserving_speedup"]  # faster ORT recipe still visible
+    s["rows"][2]["test"]["accuracy"] = 0.899
+    assert not audit(s, policy)["comparisons"][0]["observed_accuracy_preserving_speedup"]
+    s["rows"][2]["test"]["accuracy"] = 0.9
+    s["rows"][2]["vendor_trace_round_median_ms"][-1] = 2.1
+    assert not audit(s, policy)["comparisons"][0]["observed_accuracy_preserving_speedup"]
+    s["complete"] = False
+    assert all(r["status"] == "incomplete" for r in audit(s, policy)["comparisons"])

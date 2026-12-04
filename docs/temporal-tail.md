@@ -40,6 +40,12 @@ UCI HAR seed 7 has no eligible baseline because even FP32 falls below 75% accura
 
 Four arms run on Qualcomm-hosted Samsung Galaxy S24 (Family), CPU: original FP32, direct dynamic INT8, direct static QDQ and factor-2 temporal thinning + dynamic INT8. Each receives one compile job, five profile jobs with the same input window, all 1,140 validation windows and all 2,280 test windows. Upload coalescing changes job boundaries only; model batch size remains one.
 
+The other two validation-selected candidates are also being measured: [UCI HAR CNN seed 19](https://github.com/lab-ambient/kerneloom/actions/runs/47289130584) and [DSADS CNN seed 7](https://github.com/lab-ambient/kerneloom/actions/runs/47289135435). This covers all three eligible checkpoints from the frozen search; UCI HAR seed 7 remains an ineligible outcome. No new candidate was chosen using test results.
+
+After freezing the DSADS seed-19 candidate, its host expected test accuracy was 77.9386%, compared with 78.1140% for direct dynamic INT8. That fails the zero-loss test gate on the host. The pending device test must be reported separately; host validation success is insufficient.
+
+The supplemental `audit_temporal.py` compares the frozen candidate against **every** direct control, including controls that failed a host stress gate. It reports validation/test quality deltas and all five raw-trace job medians. Its descriptive speed flag requires both quality gates and the slowest candidate job median to remain more than 5% faster than the fastest direct job median. It does not pair unrelated jobs, require smaller files, infer significance from individual timing samples, or silently substitute a different candidate after a test failure.
+
 **Target results are pending. No phone speedup is established by the host table above.** Final reporting must include accuracy and macro-F1 against direct controls, every profiling repetition, the vendor estimate and all-sample raw trace median/p95. A reduction in file size is not a speed win; a test-quality failure cannot be repaired by reselecting on test labels. Vendor-managed runtime versions and scheduling differ from a controlled pinned-ORT phone harness. No energy, battery, end-to-end or worst-case bound is inferred from these jobs.
 
 ## Reproduce
