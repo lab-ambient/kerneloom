@@ -19,6 +19,7 @@ from .calibration import select
 from .contracts import ContractError, Dataset, inspect_model, session
 
 MAX_COVARIANCE_BYTES = 64 * 1024**2
+MAX_PATCH_BYTES = 64 * 1024**2
 MAX_DIMENSION = 2048
 
 
@@ -84,13 +85,24 @@ def _rows(value, target, tokens):
     kernel = target["matrix"].shape[0] // value.shape[1]
     pads = attr.get("pads", [0, 0])
     stride, dilation = attr.get("strides", [1])[0], attr.get("dilations", [1])[0]
-    x = np.pad(value, ((0, 0), (0, 0), (pads[0], pads[1])))
-    length = (x.shape[2] - dilation * (kernel - 1) - 1) // stride + 1
+    length = (value.shape[2] + sum(pads) - dilation * (kernel - 1) - 1) // stride + 1
     if length <= 0:
         raise ContractError("empty Conv1D patch set")
-    positions = np.linspace(0, length - 1, min(tokens, length), dtype=int) * stride
-    indices = positions[:, None] + np.arange(kernel)[None, :] * dilation
-    patches = np.take(x, indices, axis=2).transpose(0, 2, 1, 3)
+    count = min(tokens, length)
+    # Bound sampled patches, reshape copies and float64 conversion before allocation.
+    # This is an extraction-workspace estimate, not a process peak-RAM guarantee.
+    elements = value.shape[0] * count * target["matrix"].shape[0]
+    workspace = elements * (2 * value.dtype.itemsize + 8)
+    workspace += count * kernel * 25 + (count + kernel) * 8
+    if workspace > MAX_PATCH_BYTES:
+        raise ContractError("factorization patch workspace exceeds 64 MiB")
+    positions = np.linspace(0, length - 1, count, dtype=int) * stride
+    indices = positions[:, None] + np.arange(kernel)[None, :] * dilation - pads[0]
+    valid = (indices >= 0) & (indices < value.shape[2])
+    # Gather only sampled positions; never materialize the fully padded activation.
+    patches = np.take(value, np.clip(indices, 0, value.shape[2] - 1), axis=2)
+    patches[:, :, ~valid] = 0
+    patches = patches.transpose(0, 2, 1, 3)
     return patches.reshape(-1, target["matrix"].shape[0]).astype(np.float64)
 
 

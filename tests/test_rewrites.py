@@ -271,3 +271,45 @@ def test_algebraic_budget_contains_complete_direct_grid():
     assert len(planned) == 19
     assert len({r[0] for r in planned}) == 19
     assert {r[0] for r in [*COMMON, *EXTRA_ORT]} <= {r[0] for r in planned}
+
+
+def test_rewrite_publication_is_atomic_on_failed_write(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    source = chain(tmp_path)
+    original_write = Path.write_bytes
+
+    def interrupted_write(path, data):
+        if path.parent.name.startswith(".kerneloom-graph-"):
+            original_write(path, data[:10])
+            raise OSError("simulated interrupted write")
+        return original_write(path, data)
+
+    monkeypatch.setattr(Path, "write_bytes", interrupted_write)
+    out = tmp_path / "candidate.onnx"
+    with pytest.raises(OSError, match="interrupted"):
+        lift_conv1d(source, out)
+    assert not out.exists()
+    assert not list(tmp_path.glob(".kerneloom-graph-*"))
+
+
+def test_rewrite_checks_staged_bindings_before_publication(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    import kerneloom.rewrites as module
+
+    source = chain(tmp_path)
+    inspect = module.inspect_model
+
+    def changed_binding(path):
+        info = inspect(path)
+        if Path(path).parent.name.startswith(".kerneloom-graph-"):
+            info["outputs"] = {"unexpected": {"shape": [1, 1], "dtype": "float32"}}
+        return info
+
+    monkeypatch.setattr(module, "inspect_model", changed_binding)
+    out = tmp_path / "candidate.onnx"
+    with pytest.raises(ContractError, match="external bindings"):
+        lift_conv1d(source, out)
+    assert not out.exists()
+    assert not list(tmp_path.glob(".kerneloom-graph-*"))

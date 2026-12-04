@@ -1,13 +1,15 @@
 # Validation and test coverage
 
-This record describes the current source version, verified December 3, 2026.
+This record describes the current source version, verified December 4, 2026.
 Software tests, task benchmarks and native runtime conformance cover different properties.
 
 ## Software and installation
 
-The suite contains **162 passing tests**, covering:
+The full pinned experiment environment passes **225 tests** (including the optional Qualcomm SDK check). The default development environment passes **224 tests with one optional SDK check skipped**. Coverage includes:
 
 - Actual ONNX transformations and five synthetic architecture fixtures.
+- Algebraic layout equivalence across groups, strides, dilation and asymmetric padding; residual/output preservation, shared constants, guarded publication and optimizer integration.
+- Frozen device plans, partial/ambiguous submissions, evidence tampering, complete quality/timing records and raw-screening recomputation.
 - Model and archive boundaries, malformed inputs, batch-row fidelity and bounded metric memory.
 - Split contamination, label alignment, classification metrics and per-class quality gates.
 - Storage conversion, latency/size budgets, repeated timing and candidate selection.
@@ -22,6 +24,12 @@ passed on Linux and macOS with Python 3.12 and 3.13. Ruff checks, source distrib
 wheel builds passed. A clean environment installed the wheel and ran the CLI example outside
 the checkout. The website build, TypeScript checks, links and published-data consistency checks
 passed; desktop/mobile checks covered accessibility, overflow and evidence downloads.
+
+## Algebraic deployment study
+
+The [low-level study](lowlevel-results.md) retains 348 screening attempts and 324 matched runtime settings. Twelve independent confirmation panels cover two frozen models, three host platforms and two ORT versions. The ORT 1.32.0 x86 panels preserve full-test accuracy/macro F1 while lowering FP32 latency by 18.22% and 12.06%; neither ARM host platform establishes a full-rule win. All raw predictions, timings, portable graph hashes and optimized-kernel diagnostics are retained. These are observed CPU results, not future-data, energy, RAM or NPU guarantees.
+
+The installed wheel executes both layout pipelines and independently evaluates a transformed graph from outside the checkout. Nine website checks include source-backed layout claims and preservation of both positive and negative platform outcomes.
 
 ## Sensor deployment measurements
 

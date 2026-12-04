@@ -6,6 +6,7 @@ never assumed. External bindings and mathematical receptive fields are preserved
 """
 
 import copy
+import os
 import tempfile
 from pathlib import Path
 
@@ -70,19 +71,18 @@ class _Graph:
         checked = onnx.shape_inference.infer_shapes(self.model, strict_mode=True)
         onnx.checker.check_model(checked)
         output = Path(output)
-        # Exclusive creation also rejects dangling symlinks and concurrent writers.
-        try:
-            with output.open("xb") as stream:
-                stream.write(checked.SerializeToString())
-        except FileExistsError as error:
-            raise ContractError("rewrite output already exists") from error
-        try:
-            after = inspect_model(output)
+        # Validate a complete staging file, then publish without overwriting a
+        # concurrent writer or symlink. A failed write leaves no partial output.
+        with tempfile.TemporaryDirectory(prefix=".kerneloom-graph-", dir=output.parent) as folder:
+            staged = Path(folder) / "model.onnx"
+            staged.write_bytes(checked.SerializeToString())
+            after = inspect_model(staged)
             if any(after[k] != self.spec[k] for k in ("inputs", "outputs")):
                 raise ContractError("rewrite changed external bindings")
-        except Exception:
-            output.unlink(missing_ok=True)
-            raise
+            try:
+                os.link(staged, output)
+            except FileExistsError as error:
+                raise ContractError("rewrite output already exists") from error
         return {
             "method": method,
             "changes": changes,

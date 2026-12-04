@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — algebraic layouts and target confirmation
+
+- Opt-in 19-attempt algebraic strategy: guarded Conv1D layout lifting, activation/rank corridor fusion, channel equalization, global pooling and pointwise lowering alongside direct ORT controls.
+- Validation-only screening across 12 trained sequence models: 348 attempts, all 84 unsupported/failed outcomes and 324 matched runtime configurations retained.
+- Independent frozen-graph confirmation across Linux x86, Linux ARM64 and macOS ARM64 with ORT 1.23.2 and 1.32.0; publish positive and negative results, complete quality, raw timing and kernel diagnostics.
+- Bounded sampled-window extraction without full activation padding, plus atomic validation-before-publication of algebraic graphs.
+- Portable graph evidence, credential-free recomputation and installed-wheel layout execution/evaluation checks.
+- Hardware-dependent x86 latency gains with unchanged observed FP32 task quality; no universal ORT, NPU, energy or RAM superiority claim.
+
 ## Unreleased — structural compression and sequence evidence
 
 - Calibration-weighted low-rank Conv1D, MatMul and Gemm rewrites, with ordinary SVD as an ablation.

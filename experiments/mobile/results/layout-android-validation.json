@@ -1,0 +1,839 @@
+{
+  "packages": [
+    {
+      "bundle_run": "47444438202",
+      "bundle_artifact": "corridor-dsads-tcn-seed-7",
+      "bundle_sha256": "2e58b5e9131f6dc1d8b47c4f01c5a79307cafb42709f4ba0a76ae4373ce6ca80",
+      "apk_sha256": "f0174ba9804cfb2dbc0d22936f8c2d0f00c766d24be240b8a726d8af1a0fb3f1",
+      "apk_bytes": 122849531,
+      "native_arms_accepted": 5,
+      "scope": "ARM64/x86_64 installable APK; x86_64 emulator functional smoke only. No physical HONOR timing, energy, or full-split accuracy claim.",
+      "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47448453728",
+      "artifact": "android-corridor-dsads-tcn-seed-7",
+      "native_smoke_results": [
+        {
+          "version": 1,
+          "kind": "android_cpu",
+          "bundle_sha256": "2e58b5e9131f6dc1d8b47c4f01c5a79307cafb42709f4ba0a76ae4373ce6ca80",
+          "smoke_only": true,
+          "ort_version": "1.23.2",
+          "manufacturer": "Google",
+          "model": "sdk_gphone64_x86_64",
+          "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+          "sdk_int": 35,
+          "abis": [
+            "x86_64",
+            "arm64-v8a"
+          ],
+          "emulator": true,
+          "provider": "CPUExecutionProvider",
+          "cases": [
+            {
+              "id": "tcn-seed-7--fp32",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 2.402569,
+                  "samples_ms": [
+                    0.177349,
+                    0.165884,
+                    0.17191,
+                    0.212586,
+                    0.173385
+                  ],
+                  "before": {
+                    "elapsed_ms": 78489,
+                    "pss_kib": 164806,
+                    "native_heap_allocated_bytes": 14091264,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 78497,
+                    "pss_kib": 164830,
+                    "native_heap_allocated_bytes": 14091984,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15
+                ],
+                "host_max_abs_error": 3.814697265625e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "host_max_abs_error": 3.814697265625e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            },
+            {
+              "id": "tcn-seed-7--direct_dynamic_int8",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 44.544752,
+                  "samples_ms": [
+                    0.322931,
+                    0.321337,
+                    0.786191,
+                    0.241939,
+                    0.18091
+                  ],
+                  "before": {
+                    "elapsed_ms": 69301,
+                    "pss_kib": 166674,
+                    "native_heap_allocated_bytes": 14106912,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 69310,
+                    "pss_kib": 166710,
+                    "native_heap_allocated_bytes": 14107696,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15
+                ],
+                "host_max_abs_error": 1.9073486328125e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "host_max_abs_error": 1.9073486328125e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            },
+            {
+              "id": "tcn-seed-7--direct_static_qdq",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 6.920438,
+                  "samples_ms": [
+                    0.269931,
+                    1.63002,
+                    0.40449,
+                    0.236808,
+                    0.280219
+                  ],
+                  "before": {
+                    "elapsed_ms": 76199,
+                    "pss_kib": 164674,
+                    "native_heap_allocated_bytes": 14162704,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 76209,
+                    "pss_kib": 164698,
+                    "native_heap_allocated_bytes": 14163424,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  0,
+                  15,
+                  15
+                ],
+                "host_max_abs_error": 0,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "host_max_abs_error": 0,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            },
+            {
+              "id": "tcn-seed-7--rewrite_candidate",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 5.109645,
+                  "samples_ms": [
+                    0.496154,
+                    0.296343,
+                    0.192792,
+                    0.218633,
+                    0.174693
+                  ],
+                  "before": {
+                    "elapsed_ms": 73797,
+                    "pss_kib": 164471,
+                    "native_heap_allocated_bytes": 14076192,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 73804,
+                    "pss_kib": 164495,
+                    "native_heap_allocated_bytes": 14076912,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15
+                ],
+                "host_max_abs_error": 3.814697265625e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "host_max_abs_error": 3.814697265625e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            },
+            {
+              "id": "tcn-seed-7--rewrite_corridor",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 3.591739,
+                  "samples_ms": [
+                    0.246978,
+                    0.227711,
+                    0.214089,
+                    0.241724,
+                    0.229398
+                  ],
+                  "before": {
+                    "elapsed_ms": 71402,
+                    "pss_kib": 164596,
+                    "native_heap_allocated_bytes": 14037424,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 71415,
+                    "pss_kib": 164620,
+                    "native_heap_allocated_bytes": 14038144,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "338392 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15,
+                  15
+                ],
+                "host_max_abs_error": 3.814697265625e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "host_max_abs_error": 3.814697265625e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            }
+          ],
+          "complete": true,
+          "timing_scope": "resident pre-normalized tensors through native ORT call and output disposal; excludes data acquisition, normalization, model load and cloud queue/compile; cloud vendor profiles remain separate",
+          "memory_scope": "Application process including bundle arrays; sampled PSS/native heap, lifetime VmHWM, not isolated per-model peak",
+          "energy_j": null,
+          "energy_unavailable_reason": "No calibrated power instrument integrated",
+          "initial_telemetry": {
+            "elapsed_ms": 60173,
+            "pss_kib": 46284,
+            "native_heap_allocated_bytes": 11591984,
+            "thermal_status": 0,
+            "battery_temperature_deci_c": 250,
+            "plugged": 1,
+            "battery_level": 100,
+            "process_lifetime_vmhwm": "131820 kB"
+          },
+          "final_telemetry": {
+            "elapsed_ms": 78519,
+            "pss_kib": 164830,
+            "native_heap_allocated_bytes": 12661120,
+            "thermal_status": 0,
+            "battery_temperature_deci_c": 250,
+            "plugged": 1,
+            "battery_level": 100,
+            "process_lifetime_vmhwm": "338392 kB"
+          }
+        }
+      ]
+    },
+    {
+      "bundle_run": "47444438202",
+      "bundle_artifact": "corridor-uci-har-cnn-seed-19",
+      "bundle_sha256": "86054b92b982e8d1b4a841c41c9761acc944cc5b8359d0bb9c71f3e33d51e1f0",
+      "apk_sha256": "be157b240061c521b4e09f4d49fc99d01f413cdab9583abd9a66b7eff0ad6d29",
+      "apk_bytes": 63882886,
+      "native_arms_accepted": 5,
+      "scope": "ARM64/x86_64 installable APK; x86_64 emulator functional smoke only. No physical HONOR timing, energy, or full-split accuracy claim.",
+      "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47448453728",
+      "artifact": "android-corridor-uci-har-cnn-seed-19",
+      "native_smoke_results": [
+        {
+          "version": 1,
+          "kind": "android_cpu",
+          "bundle_sha256": "86054b92b982e8d1b4a841c41c9761acc944cc5b8359d0bb9c71f3e33d51e1f0",
+          "smoke_only": true,
+          "ort_version": "1.23.2",
+          "manufacturer": "Google",
+          "model": "sdk_gphone64_x86_64",
+          "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+          "sdk_int": 35,
+          "abis": [
+            "x86_64",
+            "arm64-v8a"
+          ],
+          "emulator": true,
+          "provider": "CPUExecutionProvider",
+          "cases": [
+            {
+              "id": "cnn-seed-19--fp32",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 1.015318,
+                  "samples_ms": [
+                    0.072878,
+                    0.071907,
+                    0.070505,
+                    0.069133,
+                    0.069824
+                  ],
+                  "before": {
+                    "elapsed_ms": 69134,
+                    "pss_kib": 83128,
+                    "native_heap_allocated_bytes": 14106800,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 69141,
+                    "pss_kib": 83152,
+                    "native_heap_allocated_bytes": 14107520,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 9.5367431640625e-07,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 9.5367431640625e-07,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            },
+            {
+              "id": "cnn-seed-19--direct_dynamic_int8",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 10.286814,
+                  "samples_ms": [
+                    0.142431,
+                    0.212987,
+                    0.097625,
+                    0.206748,
+                    0.196792
+                  ],
+                  "before": {
+                    "elapsed_ms": 66778,
+                    "pss_kib": 87274,
+                    "native_heap_allocated_bytes": 14123040,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 66789,
+                    "pss_kib": 87298,
+                    "native_heap_allocated_bytes": 14123824,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 0,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 9.5367431640625e-07,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            },
+            {
+              "id": "cnn-seed-19--direct_static_qdq",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 8.188166,
+                  "samples_ms": [
+                    0.101711,
+                    0.143203,
+                    0.10776,
+                    0.112006,
+                    0.099888
+                  ],
+                  "before": {
+                    "elapsed_ms": 68647,
+                    "pss_kib": 108557,
+                    "native_heap_allocated_bytes": 14079152,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 68655,
+                    "pss_kib": 108581,
+                    "native_heap_allocated_bytes": 14079872,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 0,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 0,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            },
+            {
+              "id": "cnn-seed-19--rewrite_candidate",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 2.044919,
+                  "samples_ms": [
+                    0.233887,
+                    0.087099,
+                    0.074521,
+                    0.143293,
+                    0.077586
+                  ],
+                  "before": {
+                    "elapsed_ms": 68139,
+                    "pss_kib": 119972,
+                    "native_heap_allocated_bytes": 13958000,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 68147,
+                    "pss_kib": 119996,
+                    "native_heap_allocated_bytes": 13958784,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 1.9073486328125e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 1.9073486328125e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            },
+            {
+              "id": "cnn-seed-19--rewrite_corridor",
+              "rounds": [
+                {
+                  "index": 0,
+                  "load_ms": 2.800281,
+                  "samples_ms": [
+                    0.110574,
+                    0.077766,
+                    0.070835,
+                    0.070014,
+                    0.07442
+                  ],
+                  "before": {
+                    "elapsed_ms": 67743,
+                    "pss_kib": 96061,
+                    "native_heap_allocated_bytes": 13926800,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  },
+                  "after": {
+                    "elapsed_ms": 67749,
+                    "pss_kib": 96085,
+                    "native_heap_allocated_bytes": 13927520,
+                    "thermal_status": 0,
+                    "battery_temperature_deci_c": 250,
+                    "plugged": 1,
+                    "battery_level": 100,
+                    "process_lifetime_vmhwm": "245472 kB"
+                  }
+                }
+              ],
+              "status": "ok",
+              "build_status": "ready",
+              "validation": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 1.9073486328125e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              },
+              "test": {
+                "count": 8,
+                "predictions": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "host_max_abs_error": 1.9073486328125e-06,
+                "host_tolerance_mismatches": 0,
+                "host_atol": 0.001,
+                "host_rtol": 0.001
+              }
+            }
+          ],
+          "complete": true,
+          "timing_scope": "resident pre-normalized tensors through native ORT call and output disposal; excludes data acquisition, normalization, model load and cloud queue/compile; cloud vendor profiles remain separate",
+          "memory_scope": "Application process including bundle arrays; sampled PSS/native heap, lifetime VmHWM, not isolated per-model peak",
+          "energy_j": null,
+          "energy_unavailable_reason": "No calibrated power instrument integrated",
+          "initial_telemetry": {
+            "elapsed_ms": 64998,
+            "pss_kib": 48281,
+            "native_heap_allocated_bytes": 11598128,
+            "thermal_status": 0,
+            "battery_temperature_deci_c": 250,
+            "plugged": 1,
+            "battery_level": 100,
+            "process_lifetime_vmhwm": "130440 kB"
+          },
+          "final_telemetry": {
+            "elapsed_ms": 69218,
+            "pss_kib": 82632,
+            "native_heap_allocated_bytes": 12670160,
+            "thermal_status": 0,
+            "battery_temperature_deci_c": 250,
+            "plugged": 1,
+            "battery_level": 100,
+            "process_lifetime_vmhwm": "245472 kB"
+          }
+        }
+      ]
+    }
+  ],
+  "scope": "All ten graph executions passed the x86_64 Android emulator eight-window functional smoke. Installable ARM64/x86_64 APKs are available as workflow artifacts. No physical HONOR run or full phone quality/timing claim."
+}

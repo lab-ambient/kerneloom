@@ -241,3 +241,54 @@ def test_batched_matmul_keeps_shared_weight_output_and_avoids_tensor_name_collis
         np.testing.assert_allclose(a[0], b[0], atol=2e-5, rtol=1e-5)
         np.testing.assert_array_equal(a[1], b[1])
     assert "w" in {w.name for w in onnx.load(tmp_path / "factors.onnx").graph.initializer}
+
+
+@pytest.mark.parametrize("pads,stride,dilation", [([1, 2], 2, 2), ([100000, 100000], 1, 1)])
+def test_sampled_conv_patches_match_padded_definition_without_allocating_padding(
+    monkeypatch, pads, stride, dilation
+):
+    from kerneloom.factorization import _rows
+
+    value = np.arange(2 * 3 * 9, dtype="f4").reshape(2, 3, 9)
+    target = {
+        "node": helper.make_node("Conv", ["x", "w"], ["y"]),
+        "matrix": np.zeros((12, 4)),
+        "attributes": {"pads": pads, "strides": [stride], "dilations": [dilation]},
+    }
+    length = (9 + sum(pads) - dilation * 3 - 1) // stride + 1
+    starts = np.linspace(0, length - 1, min(7, length), dtype=int) * stride
+    expected = []
+    for batch in range(2):
+        for start in starts:
+            expected.append(
+                [
+                    value[batch, channel, start + k * dilation - pads[0]]
+                    if 0 <= start + k * dilation - pads[0] < 9
+                    else 0.0
+                    for channel in range(3)
+                    for k in range(4)
+                ]
+            )
+
+    def no_pad(*args, **kwargs):
+        raise AssertionError("must not allocate a padded activation")
+
+    monkeypatch.setattr(np, "pad", no_pad)
+    np.testing.assert_array_equal(_rows(value, target, 7), np.asarray(expected, dtype="f8"))
+
+
+def test_conv_patch_workspace_rejected_before_gather(monkeypatch):
+    from kerneloom.factorization import _rows
+
+    target = {
+        "node": helper.make_node("Conv", ["x", "w"], ["y"]),
+        "matrix": np.zeros((2048, 4)),
+        "attributes": {"pads": [2048, 2048]},
+    }
+
+    def no_gather(*args, **kwargs):
+        raise AssertionError("workspace must be checked before allocation")
+
+    monkeypatch.setattr(np, "take", no_gather)
+    with pytest.raises(ContractError, match="patch workspace"):
+        _rows(np.zeros((1024, 1, 1), dtype="f4"), target, 1024)

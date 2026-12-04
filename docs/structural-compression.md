@@ -104,7 +104,7 @@ sequential factor recovery or fine-tuning. Approximation errors can accumulate b
   explicit padding. Grouped/depthwise Conv, Conv2D, fused attention, recurrent operators,
   dynamic-weight attention products and custom operator domains are not structurally rewritten.
 - Matrix dimensions are bounded by 2,048; calibration second-moment workspace is capped at
-  64 MiB. `factorization_tokens` accepts 1–1,024. Model/data contracts retain their existing bounds.
+  64 MiB. Conv1D patch extraction has a separate conservative 64 MiB temporary-array budget, checked before allocation. It gathers sampled windows directly instead of materializing fully padded activations; this bounds offline extraction work, not total process or inference RAM. `factorization_tokens` accepts 1–1,024. Model/data contracts retain their existing bounds.
 - `factorization_energies` has 1–3 unique values in `(0, 1]`. `factorization_method: "svd"`
   enables the ordinary weight-only ablation. An energy target is **not** a task-accuracy guarantee.
 - `structural` starts with six fixed direct recipes (including FP16 storage), followed by

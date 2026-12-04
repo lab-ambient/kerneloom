@@ -275,3 +275,43 @@ test("structural evidence keeps all 24 cases and derives scoped claims from meas
   assert.match(html, /Separate-process confirmation/);
   assert.match(html, /FAIL/);
 });
+
+test("layout claims retain both ORT versions, all platforms and the quality controls", () => {
+  const html = fs.readFileSync(path.join(root, "docs/lowlevel-results/index.html"), "utf8");
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  for (const [folder, version, expectedWins] of [
+    ["lowlevel-native", "1.23.2", 1],
+    ["lowlevel-native-ort132", "1.32.0", 2],
+  ]) {
+    const base = `../experiments/mobile/results/${folder}`;
+    const panels = fs.readdirSync(base);
+    assert.equal(panels.length, 6);
+    let wins = 0;
+    for (const name of panels) {
+      const summary = JSON.parse(fs.readFileSync(`${base}/${name}/summary.json`, "utf8"));
+      const audit = JSON.parse(fs.readFileSync(`${base}/${name}/audit.json`, "utf8"));
+      const index = JSON.parse(fs.readFileSync(`${base}/${name}/index.json`, "utf8"));
+      assert.equal(index.ort_version, version);
+      assert.equal(summary.complete, true);
+      assert.equal(summary.rows.length, 5);
+      const direct = summary.rows.find(r => r.arm === "fp32");
+      const candidate = summary.rows.find(r => r.arm === "rewrite_corridor");
+      assert.equal(candidate.test.accuracy, direct.test.accuracy);
+      assert.equal(candidate.test.macro_f1, direct.test.macro_f1);
+      assert.equal(candidate.round_p50_ms.length, 5);
+      const comparison = audit.comparisons.find(r => r.candidate === candidate.id && r.direct === direct.id);
+      wins += Number(comparison.observed_accuracy_preserving_speedup);
+      const reduction = Math.abs(100 * comparison.trace_latency_reduction).toFixed(2);
+      assert.ok(html.includes(reduction + "%"), name + " reduction missing");
+      if (version === "1.32.0" && name.startsWith("ubuntu-latest-")) {
+        assert.ok(home.includes(reduction + "%"), "homepage claim differs from raw audit");
+      }
+      const qdq = summary.rows.find(r => r.arm === "direct_static_qdq");
+      assert.ok(qdq.test.accuracy < direct.test.accuracy);
+    }
+    assert.equal(wins, expectedWins);
+  }
+  assert.match(html, /not a confidence interval/);
+  assert.match(html, /not isolate the causal effect/);
+  assert.match(html, /Unsupported|unsupported/);
+});

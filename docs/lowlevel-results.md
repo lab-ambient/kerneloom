@@ -15,6 +15,7 @@ The result is hardware-dependent. Neither ARM platform establishes a full-rule w
 | Channel ranges | Established cross-layer equalization before layout/quantization | Tested as a candidate, not claimed as a novel algorithm or universal improvement |
 | Operator algebra | Full spatial mean to global pooling; pointwise Conv to MatMul | Pooling was screened; current checkpoints have no eligible pointwise Conv targets, retained as unsupported outcomes |
 | Quantization | Eight direct controls, three recipes per rewritten graph | FP32, dynamic INT8 and several static activation/signedness/calibration configurations remain visible |
+| Calibration workspace | Gather only sampled convolution windows, with a separate 64 MiB extraction guard | Preserves padded-window values without allocating the full padded activation; an offline workspace safeguard, not measured inference-RAM savings |
 | Host runtime | Threads 1/2/4, arena and memory-pattern toggles, ordinary run versus prebound input/output | Identical settings grid for both arms; configuration gains are also available to direct ORT |
 | Backend diagnostics | Optimized graph operators and 64 instrumented calls per graph | Diagnose selected kernels and reorder boundaries; instrumented duration is not used as benchmark latency |
 | Deployment confirmation | Frozen five-arm panels on independent x86 and ARM runners; Qualcomm CPU jobs | Target-specific evidence with full task evaluation; no claim about NPU, microcontrollers, power or battery |
@@ -60,7 +61,7 @@ The two initial proposals were frozen before test inference, ranked by validatio
 
 ![All six native confirmation panels with five arms and every timing round](https://raw.githubusercontent.com/lab-ambient/kerneloom/main/assets/lowlevel-native.svg)
 
-Fresh processes and runners use the same frozen portable graphs, ORT 1.23.2 CPU, one thread, five shuffled rounds, 100 warmup and 1,000 measured calls per round, cycling resident validation inputs. Full validation/test predictions are retained. Timing excludes input acquisition, preprocessing and session loading; loading is separately recorded. Across all six panels there are 150,000 measured forward calls and 112,140 labeled input evaluations, not that many independent subjects.
+Fresh processes and runners use the same frozen portable graphs, ORT 1.23.2 CPU, one thread, five shuffled rounds, 100 warmup and 1,000 measured calls per round, cycling resident validation inputs. Full clean-input validation/test predictions are retained. The four-condition stress filter was measured on the selection host; confirmation does not establish target-device stress robustness. Timing excludes input acquisition, preprocessing and session loading; loading is separately recorded. Across all six panels there are 150,000 measured forward calls and 112,140 labeled input evaluations, not that many independent subjects.
 
 | Platform | Model | Direct FP32 µs | Dynamic INT8 µs | Static QDQ µs | Original layout µs | Corridor µs | Corridor vs FP32 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -128,9 +129,23 @@ For HAR CNN/19, the ordinary one-thread/default run measured 49.744 µs direct v
 
 See [ORT threading](https://onnxruntime.ai/docs/performance/tune-performance/threading.html) and [I/O binding](https://onnxruntime.ai/docs/performance/tune-performance/iobinding.html). No arena toggle is interpreted as measured peak-memory savings.
 
+## Experiment cost and deployment value
+
+The broad six-model screening step took **107 seconds for HAR** and **188 seconds for DSADS** on their hosted x86 workers, including the matched runtime-configuration audit. The complete Actions jobs took 127 and 217 seconds including setup/data preparation/artifact upload. These are timestamp-derived workflow durations; they exclude corridor follow-up, independent confirmations, cloud queueing and device jobs. No retraining or GPU was used. [Source job timestamps](https://github.com/lab-ambient/kerneloom/actions/runs/47442860097).
+
+Per-recipe `build_evaluate_seconds` totals are only partial costs: 44.28 seconds across HAR and 58.48 across DSADS. They exclude base graph transformation/equivalence, timing rounds, runtime sweeps and orchestration; do not present them as total optimization cost. Cloud turnaround is dominated by service scheduling, so it is not a measure of model execution latency.
+
+The x86 ORT 1.32.0 savings are **9.113 µs per CNN forward** and **15.163 µs per TCN forward** under the measured workload. Their value depends on repeated deployment volume and the application's other work. We have not measured an application cost break-even, whole-device energy savings or a proportional throughput increase. Preserve the original model when the target result is inconclusive or slower.
+
 ## Qualcomm CPU confirmation
 
 Two five-arm cloud panels are being collected from the frozen corridor bundles: [HAR CNN/19](https://github.com/lab-ambient/kerneloom/actions/runs/47444813064) and [DSADS TCN/7](https://github.com/lab-ambient/kerneloom/actions/runs/47444817969). Each panel budgets 40 jobs: compile, five profiles, complete validation and complete test per arm. Pending jobs are not measured results. This section will be replaced with complete results after collection and offline verification.
+
+## Android packages for the same frozen graphs
+
+[Both packages built successfully](https://github.com/lab-ambient/kerneloom/actions/runs/47448453728). Each APK contains the exact five-arm corridor bundle, verified against the manifest and every ONNX hash. All ten arm executions pass the Android API 35 x86_64 emulator eight-window functional smoke. [Package hashes and exported smoke records](../experiments/mobile/results/layout-android-validation.json) are retained.
+
+The APKs support ARM64 and x86_64 and include model/data assets, so download sizes are approximately 63.9 MB (HAR) and 122.8 MB (DSADS). This is a benchmark harness, not the model footprint or a production application. The physical HONOR Magic V3 has not yet been connected; emulator checks do not establish its full accuracy, sustained performance, energy or battery life.
 
 ## Recompute without a cloud account
 
