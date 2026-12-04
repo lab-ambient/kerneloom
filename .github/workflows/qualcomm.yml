@@ -1,0 +1,115 @@
+name: qualcomm-device-comparison
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_run_id:
+        description: Successful mobile-benchmarks run ID providing the frozen bundle
+        required: true
+        type: string
+      dataset:
+        description: Bundle dataset
+        type: choice
+        options: [uci-har, dsads]
+        default: uci-har
+      device:
+        description: Exact Qualcomm catalog device name (verify with cloud.py devices)
+        required: true
+        default: Samsung Galaxy S24 (Family)
+        type: string
+      backend:
+        type: choice
+        options: [onnx_cpu, onnx_npu, qnn_npu]
+        default: onnx_cpu
+      model:
+        description: One frozen model or all
+        type: choice
+        options: [cnn-seed-7, cnn-seed-19, tcn-seed-7, tcn-seed-19, attention-seed-7, attention-seed-19, all]
+        default: cnn-seed-7
+      max_new_jobs:
+        description: Maximum new jobs in this invocation; pending jobs can be resumed
+        type: number
+        default: 24
+      resume_run_id:
+        description: Previous Qualcomm workflow run whose state should be resumed (optional)
+        type: string
+      mode:
+        type: choice
+        options: [plan, run]
+        default: plan
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: qualcomm-${{ inputs.bundle_run_id }}-${{ inputs.dataset }}-${{ inputs.device }}-${{ inputs.backend }}-${{ inputs.model }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .mobile-env
+          uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt
+      - uses: actions/download-artifact@v5
+        with:
+          name: mobile-${{ inputs.dataset }}
+          run-id: ${{ inputs.bundle_run_id }}
+          github-token: ${{ github.token }}
+          path: input
+      - uses: actions/download-artifact@v5
+        if: inputs.resume_run_id != ''
+        with:
+          name: qualcomm-state
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+          path: artifacts/cloud
+      - name: Generate or resume an immutable job plan
+        env:
+          DEVICE: ${{ inputs.device }}
+          BACKEND: ${{ inputs.backend }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          args=()
+          if [ "$MODEL" != all ]; then args+=(--models "$MODEL"); fi
+          .mobile-env/bin/python experiments/mobile/cloud.py plan --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" "${args[@]}"
+      - name: Submit and collect bounded hardware jobs
+        if: inputs.mode == 'run'
+        env:
+          QAI_HUB_API_TOKEN: ${{ secrets.QAI_HUB_API_TOKEN }}
+          DEVICE: ${{ inputs.device }}
+          BACKEND: ${{ inputs.backend }}
+          MODEL: ${{ inputs.model }}
+          JOB_BUDGET: ${{ inputs.max_new_jobs }}
+        run: |
+          if [ -z "$QAI_HUB_API_TOKEN" ]; then
+            echo '::error::Add QAI_HUB_API_TOKEN as a repository Actions secret. No hardware jobs were submitted.'
+            exit 1
+          fi
+          args=()
+          if [ "$MODEL" != all ]; then args+=(--models "$MODEL"); fi
+          .mobile-env/bin/python experiments/mobile/cloud.py run --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" --max-new-jobs "$JOB_BUDGET" --watch-seconds 1200 "${args[@]}"
+      - name: Render partial or complete cloud evidence
+        if: always()
+        run: |
+          if [ -f artifacts/cloud/state.json ]; then
+            .mobile-env/bin/python experiments/mobile/report.py --bundle input/artifacts/bundle --cloud artifacts/cloud --out artifacts/cloud-report
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: qualcomm-state
+          path: artifacts/cloud/
+          include-hidden-files: false
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: qualcomm-report
+          path: artifacts/cloud-report/
+          if-no-files-found: ignore
+          retention-days: 30

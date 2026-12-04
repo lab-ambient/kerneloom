@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -39,8 +40,23 @@ def load_bundle(root):
         path = safe_path(root, rel)
         if path.stat().st_size > 512 * 1024**2 or digest(path) != sha:
             raise ValueError(f"bundle hash/size mismatch: {rel}")
+    shape = obj["shape"]
+    if (
+        not shape
+        or len(shape) > 8
+        or shape[0] != 1
+        or any(type(n) is not int or n < 1 for n in shape)
+        or np.prod(shape, dtype=object) > 2**20
+    ):
+        raise ValueError("invalid bundle shape")
+    for key, low, high in [("rounds", 1, 20), ("warmup", 0, 10000), ("repeats", 1, 10000)]:
+        value = obj["protocol"][key]
+        if type(value) is not int or not low <= value <= high:
+            raise ValueError("unbounded timing protocol")
     identifiers = set()
     for case in obj["cases"]:
+        if not isinstance(case["id"], str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", case["id"]):
+            raise ValueError("invalid case ID")
         if case["id"] in identifiers:
             raise ValueError("duplicate case ID")
         identifiers.add(case["id"])
@@ -50,6 +66,12 @@ def load_bundle(root):
             if case[key] not in obj["files"]:
                 raise ValueError("unhashed case file")
         shape = case["shape"]
+        if shape != obj["shape"]:
+            raise ValueError("case/bundle shape mismatch")
+        for split in ("validation", "test"):
+            expected = obj["data"][split]["count"] * case["classes"] * 4
+            if safe_path(root, case[f"{split}_expected"]).stat().st_size != expected:
+                raise ValueError("expected output byte count mismatch")
         if not shape or shape[0] != 1 or any(type(n) is not int or n <= 0 for n in shape):
             raise ValueError("invalid input shape")
         if np.prod(shape, dtype=object) > 2**20 or not 1 < case["classes"] <= 1024:

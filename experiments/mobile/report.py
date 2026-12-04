@@ -51,6 +51,12 @@ def summarize(bundle, record, bundle_hash):
         if not rounds or len({r["index"] for r in rounds}) != len(rounds):
             row.update(status="incomplete", error="missing/duplicate timing rounds")
             continue
+        full_timing = (
+            len(rounds) == bundle["protocol"]["rounds"]
+            and {r["index"] for r in rounds} == set(range(bundle["protocol"]["rounds"]))
+            and all(len(r["samples_ms"]) == bundle["protocol"]["repeats"] for r in rounds)
+        )
+        row["full_timing_protocol"] = full_timing
         p50s = []
         for r in sorted(rounds, key=lambda r: r["index"]):
             samples = np.asarray(r["samples_ms"], dtype=float)
@@ -107,6 +113,8 @@ def summarize(bundle, record, bundle_hash):
             and record.get("complete", False)
             and not record.get("emulator", False)
             and record["kind"] != "qualcomm_cloud"
+            and k["full_timing_protocol"]
+            and d["full_timing_protocol"]
             and k["test_quality_pass"]
             and d["test_quality_pass"]
             and k["size_bytes"] <= 0.9 * d["size_bytes"]
