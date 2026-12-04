@@ -1,6 +1,6 @@
 # Toward measured continuous sensor deployment
 
-Status: research plan, 2026-12-03. **These are proposed capabilities and experiments, not
+Status: research plan, 2026-12-03. The [Android CPU and Qualcomm experiment harness](../experiments/mobile/README.md) is now implemented; phone/NPU results remain pending actual execution. **These are proposed capabilities and experiments, not
 implemented backends or new performance results.** This plan reprioritizes future work;
 the existing public results remain unchanged.
 

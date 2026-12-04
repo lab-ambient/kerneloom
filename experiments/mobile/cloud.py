@@ -188,6 +188,24 @@ def step(client, device, root, bundle, plan, state, out, budget):
                     if target is None:
                         raise ValueError("compile returned no model")
                     record["target_model_id"] = target.model_id
+                    suffix = ".dlc" if plan["backend"] == "qnn_npu" else ".onnx"
+                    downloaded = job.download_target_model(str(folder / ("compiled" + suffix)))
+                    if not downloaded:
+                        raise ValueError("compiled artifact unavailable")
+                    artifact = Path(downloaded).resolve()
+                    if not artifact.is_relative_to(folder.resolve()) or not artifact.exists():
+                        raise ValueError("compiled artifact escaped result directory")
+                    files = (
+                        [artifact]
+                        if artifact.is_file()
+                        else sorted(p for p in artifact.rglob("*") if p.is_file())
+                    )
+                    if not files:
+                        raise ValueError("empty compiled artifact")
+                    record["compiled_files"] = {
+                        str(p.relative_to(out.resolve())): digest(p) for p in files
+                    }
+                    record["compiled_bytes"] = sum(p.stat().st_size for p in files)
                 elif task["kind"] == "profile":
                     profile = job.download_profile()
                     if not profile:
@@ -217,6 +235,9 @@ def step(client, device, root, bundle, plan, state, out, budget):
             for t in c["tasks"]
         )
         for c in plan["cases"]
+    )
+    state["pending_jobs"] = sum(
+        r["status"] == "pending" for jobs in state["jobs"].values() for r in jobs.values()
     )
     state["terminal_failures"] = sum(
         r["status"] in ("failed", "ambiguous", "submitting")
@@ -310,7 +331,11 @@ def main():
                 ),
                 flush=True,
             )
-            if state["complete"] or time.monotonic() >= deadline:
+            if (
+                state["complete"]
+                or time.monotonic() >= deadline
+                or (budget == 0 and state["pending_jobs"] == 0)
+            ):
                 break
             time.sleep(min(15, max(0, deadline - time.monotonic())))
         if not state["complete"]:

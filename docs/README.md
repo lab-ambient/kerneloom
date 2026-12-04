@@ -13,6 +13,7 @@ traceable experiment report. No training is required for the current workflow.
 | Configure or automate commands                            | [CLI reference](cli.md)                                         |
 | See measured deployment gains and all failed runs         | [Deployment results](deployment-results.md)                     |
 | Understand the measurements                               | [Benchmark methodology](benchmarks.md)                          |
+| Build an Android benchmark APK or run Qualcomm cloud comparisons | [Device experiments](../experiments/mobile/README.md) |
 | Deploy with Ambit                                         | [Ambit integration](ambit.md)                                   |
 | Compare Kerneloom, ONNX Runtime and Ambit                 | [Comparison](comparison.md) · [FAQ](faq.md)                     |
 | Diagnose an error                                         | [Troubleshooting](troubleshooting.md)                           |

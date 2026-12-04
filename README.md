@@ -74,6 +74,21 @@ this is a narrow measured advantage, not general superiority or a new quantizati
 [Run structural compression](docs/structural-compression.md) · [All 24 outcomes and costs](docs/sequence-results.md) ·
 [Frozen models, protocol and raw evidence](experiments/sequence-models/README.md)
 
+## Android and Qualcomm experiments
+
+Build a standalone **Android CPU benchmark APK in GitHub Actions**, with frozen models,
+subject-disjoint data and seven matched recipe arms. Run full labeled evaluation, repeated
+latency measurements and sustained replay, then export raw results. The Qualcomm SDK adapter
+adds bounded, resumable compile/profile/inference jobs with complete failure records.
+
+**Hardware evidence is separate from implementation:** Linux reference runs and Android
+emulator checks do not establish phone/NPU performance. A physical phone run or authenticated
+Qualcomm job is required. No measured energy or battery-life claim is made.
+
+[Device experiment guide](experiments/mobile/README.md) ·
+[Build APKs](https://github.com/lab-ambient/kerneloom/actions/workflows/mobile.yml) ·
+[Qualcomm cloud workflow](https://github.com/lab-ambient/kerneloom/actions/workflows/qualcomm.yml)
+
 ## Budgeted mixed precision
 
 Keep sensitive nodes in FP32, quantize other eligible nodes with INT8, and compare joint

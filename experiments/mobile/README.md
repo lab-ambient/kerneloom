@@ -1,0 +1,176 @@
+# Android and Qualcomm device comparisons
+
+Build the APK and complete comparison bundles **in GitHub Actions**. No Android Studio,
+Python on the phone, retraining, or local model preparation is required for that path.
+Actual Android hardware results still require a phone run; actual Qualcomm results require
+an AI Hub account/API token. Emulator checks and Linux timings are explicitly separate.
+
+## What is compared
+
+Two datasets × six frozen models × seven arms = **84 planned model/recipe cases**:
+CNN, residual TCN and compact attention, seeds 7 and 19, on UCI HAR and DSADS.
+The [frozen protocol](protocol.json) includes FP32, direct dynamic INT8, direct static QDQ,
+ordinary SVD FP32, calibration-weighted FP32, weighted dynamic INT8 and weighted static QDQ.
+The retained energy is fixed at 0.999; this is not a target-device search or a repetition
+of the earlier 12-candidate tuned-ORT study. Unsupported or unhelpful transforms remain
+failed rows. The SVD arm is an ablation, not part of the Kerneloom selection pool.
+
+Candidates use only 64 calibration windows. Every available validation/test window is
+included in a full bundle. Existing subject-disjoint splits, training normalization,
+checkpoint hashes and attribution come from the [sequence study](../sequence-models/README.md).
+These public subjects have been used in previous experiments; this is not a new independent
+cohort. Models are small experimental classifiers, not pretrained foundation encoders.
+
+Selection uses validation quality and timing only. The fastest feasible direct recipe is
+compared with the fastest feasible direct-or-weighted recipe. Both must meet the fixed
+held-out quality policy for a positive claim; a failed test does not trigger reselection.
+All arms, confusion matrices, per-class recall, file sizes, build costs and failures are
+retained. This initial study is clean-input classification, not the existing stress-suite
+study, live sensor acquisition, or an adaptive event-detection experiment.
+
+## 1. Cloud build: get an APK and experiment data
+
+Open [mobile-benchmarks](https://github.com/lab-ambient/kerneloom/actions/workflows/mobile.yml)
+and run the workflow, or use the most recent successful run. It:
+
+1. Downloads/checks the public archives and reconstructs the exact frozen data and models.
+2. Generates all 42 cases per dataset, keeping graph-generation and execution failures.
+3. Runs complete Linux CPU quality/timing controls, clearly labeled `host_cpu`.
+4. Builds an APK per dataset containing the normalized data, model graphs and expected outputs.
+5. Runs a separate small Android emulator installation/native-inference check.
+
+Artifacts `mobile-uci-har` and `mobile-dsads` contain:
+
+```text
+artifacts/bundle/manifest.json     model/data hashes, protocol, labels, sample IDs
+artifacts/bundle/models/           successful candidate ONNX graphs
+artifacts/bundle/data/             little-endian float32 inputs and expected logits
+artifacts/host/results.json        raw host timings and predictions
+artifacts/host-report/report.html  all comparisons and failures
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Artifacts expire after 30 days; download the full bundle with the APK for permanent
+reproduction. The source retains the deterministic preparation code and frozen checkpoints.
+The debug APK is an internal benchmark application, not a Play Store release. It contains
+ARM64 and x86_64 native ORT 1.23.2 libraries. Android 9/API 28 or later is required.
+
+## 2. Run on HONOR Magic V3 (or another compatible phone)
+
+Download/install the APK, open **Kerneloom Bench**, and choose:
+
+- **Quick installation check**: short functional check; explicitly marked smoke-only.
+- **Run full comparison**: complete validation/test quality and five shuffled timing rounds
+  (100 warm-ups and 1,000 calls per arm per round).
+- **Full comparison + sustained replay**: also runs 60 seconds of saturated replay per
+  successful candidate. This is a thermal/load diagnostic, not 30-minute qualification
+  or a natural sensor cadence. A full 42-case bundle can take over 40 minutes in this mode.
+- **Export latest report ZIP**: saves `manifest.json` and `results.json` through Android's
+  document picker. The app has no internet permission and uploads nothing.
+
+Keep the app foregrounded. Closing/recreating the activity cancels execution; partial
+records are retained but are not complete comparisons. Export before replacing/uninstalling
+the APK. Each CI build uses its debug signing key, so Android may require uninstalling a
+previous build before installing a differently signed APK.
+
+The app uses the Java API over native ORT/JNI, direct float buffers and one CPU thread.
+Only one model session is resident at a time. It verifies SHA-256, fixed bindings, shapes,
+finite outputs and numerical agreement with the corresponding host graph (atol/rtol 1e-3).
+A numerical discrepancy is reported independently from labeled task quality; it is not hidden.
+No QNN libraries or NPU execution are claimed by this CPU APK.
+
+Analyze exported JSON with the original bundle (the manifest hash must match):
+
+```sh
+PYTHONPATH=src .mobile-env/bin/python experiments/mobile/report.py \
+  --bundle artifacts/bundle --results phone-export/results.json --out artifacts/phone-report
+```
+
+The actual input windows are already normalized, and the timing loop excludes copying them
+into the resident input buffer. Native invocation/output allocation/disposal is timed.
+Load time is separate. Reports include p50/p95/p99 and observed maximum, not a WCET bound.
+Android telemetry records sampled PSS/native heap, process-lifetime VmHWM when available,
+thermal status and battery temperature. These include app/data memory and are **not an
+isolated model peak-RAM measurement**. Battery temperature is not CPU die temperature.
+Energy and battery-life fields remain unavailable, not estimated from file size or latency.
+Record the phone OS/firmware, fold/screen state, charging, ambient temperature and power mode
+alongside exports. Local phone runs, cloud device runs and host runs are separate populations.
+
+## 3. Qualcomm cloud: plan, submit, resume, collect
+
+[Qualcomm's SDK](https://workbench.aihub.qualcomm.com/docs/hub/api.html) is pinned to
+`qai-hub==0.59.0`. This implementation uses `submit_compile_job` and
+`submit_inference_job(profile=True/False)`, not the removed standalone profiling API.
+
+Open [qualcomm-device-comparison](https://github.com/lab-ambient/kerneloom/actions/workflows/qualcomm.yml):
+
+1. Set `bundle_run_id` to a completed mobile workflow run, choose its dataset and model.
+2. Set an exact available device-catalog name. The default `Samsung Galaxy S24 (Family)`
+   is an example, not a guaranteed current device or an HONOR-specific measurement.
+3. Choose `onnx_cpu`, `onnx_npu` or `qnn_npu`; all arms use the same backend/options.
+4. Run `mode=plan`. This requires no Qualcomm credentials and submits zero jobs.
+5. Add your API token as the repository Actions secret **`QAI_HUB_API_TOKEN`**; never commit it.
+6. Run `mode=run`. `max_new_jobs` caps submissions (default 24); the collector watches for
+   at most 20 minutes. A full study usually needs more jobs and/or multiple invocations.
+7. To continue, supply the preceding Qualcomm run as `resume_run_id`, with identical bundle,
+   dataset, model, backend and device. State and raw outputs are downloaded and reused.
+
+The workflow uploads `qualcomm-state` even when a run is incomplete or a job fails. Exit 2
+means pending/incomplete, not successful hardware validation. Always resume from the latest
+state; do not branch two runs from an older checkpoint. Workflow concurrency serializes the
+same plan, but cannot prevent a person from intentionally reusing obsolete state.
+
+Each ready case gets one compile, five profile jobs (one identical validation input), and
+chunked labeled inference over **every** validation/test window (256 windows per job).
+`plan.json` lists the exact jobs and worst-case count. Profiling does not use random inputs.
+Compiled artifacts, source/output hashes, service job IDs, raw profiles and full logits are
+retained. Download failures can be retried without new submissions. If a submission times
+out after it may have been accepted, it is marked **ambiguous** and is not resubmitted.
+Inspect the service dashboard and repair the journal with the known job ID; never blindly
+clear an ambiguous record. Each state directory has an exclusive lock.
+
+Cloud profiles contain vendor estimates (the SDK defines inference time in microseconds),
+not this Android runner's p50 distribution. The report labels them separately and does not
+award paired-round strict wins. Requested NPU execution is not proof of full delegation:
+inspect `execution_detail` compute units in each raw profile. ONNX may fall back to CPU;
+QNN conversion/operator failures are retained. Source ONNX bytes and compiled artifact bytes
+are distinct. An improvement from Qualcomm compilation itself is not Kerneloom originality.
+
+Cloud results have not been generated merely by successfully generating a plan or passing
+SDK-contract tests. Current account quotas, supported devices, backend versions and service
+terms must be checked on the submitting account.
+
+## Local CLI alternative
+
+Run from the repository root; Python is only needed for offline preparation and collection:
+
+```sh
+uv venv .mobile-env --python 3.12
+uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt
+PYTHONPATH=src .mobile-env/bin/python experiments/sequence-models/prepare.py \
+  --dataset uci-har --out artifacts/mobile-source
+PYTHONPATH=src .mobile-env/bin/python experiments/mobile/prepare.py \
+  --source artifacts/mobile-source --out artifacts/bundle
+.mobile-env/bin/python experiments/mobile/cloud.py devices
+.mobile-env/bin/python experiments/mobile/cloud.py plan --bundle artifacts/bundle \
+  --out artifacts/cloud --device 'Samsung Galaxy S24 (Family)' --backend onnx_cpu
+.mobile-env/bin/python experiments/mobile/cloud.py run --bundle artifacts/bundle \
+  --out artifacts/cloud --device 'Samsung Galaxy S24 (Family)' --backend onnx_cpu \
+  --max-new-jobs 24 --watch-seconds 1200
+.mobile-env/bin/python experiments/mobile/report.py --bundle artifacts/bundle \
+  --cloud artifacts/cloud --out artifacts/cloud-report
+```
+
+Use the SDK's account configuration or `QAI_HUB_API_TOKEN` in the process environment.
+The job planner/collector uses POSIX file locking and is tested on Linux/macOS. Use the
+GitHub workflow from other platforms. Keep bundle/output directories distinct; builders
+and report generators refuse to overwrite previous studies.
+
+For a local Android build, install JDK 17, Gradle 8.11.1 and Android SDK 35, then:
+
+```sh
+gradle -p android -PbundleDir="$PWD/artifacts/bundle" :app:assembleDebug
+```
+
+The CI pins the same tool versions. The [research roadmap](../../docs/sensor-deployment-research.md)
+contains the additional measurement, causal-policy and MCU work that remains outside this harness.

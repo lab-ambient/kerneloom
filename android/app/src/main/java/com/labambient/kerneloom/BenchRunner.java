@@ -79,7 +79,7 @@ public final class BenchRunner {
         if (m.getInt("version") != 1) throw new IOException("Unsupported bundle version");
         JSONObject protocol = m.getJSONObject("protocol");
         report.put("version", 1).put("kind", "android_cpu").put("bundle_sha256", hash(manifestBytes))
-            .put("smoke_only", smoke || m.getBoolean("smoke_only")).put("ort_version", OrtEnvironment.getVersion())
+            .put("smoke_only", smoke || m.getBoolean("smoke_only")).put("ort_version", OrtEnvironment.getEnvironment().getVersion())
             .put("manufacturer", Build.MANUFACTURER).put("model", Build.MODEL).put("fingerprint", Build.FINGERPRINT)
             .put("sdk_int", Build.VERSION.SDK_INT).put("abis", new JSONArray(Arrays.asList(Build.SUPPORTED_ABIS)))
             .put("emulator", Build.FINGERPRINT.contains("generic") || Build.MODEL.contains("sdk_gphone") || Build.HARDWARE.contains("ranchu"))
@@ -141,7 +141,7 @@ public final class BenchRunner {
             try(OrtSession session=OrtEnvironment.getEnvironment().createSession(model,options);
                 OnnxTensor tensor=OnnxTensor.createTensor(OrtEnvironment.getEnvironment(),buffer,shape)) {
                 double loadMs=(System.nanoTime()-load)/1e6;
-                if(session.getNumInputNodes()!=1 || session.getNumOutputNodes()!=1 || !session.getInputNames().contains(c.getString("input")) || !session.getOutputNames().contains(c.getString("output"))) throw new IOException("Binding mismatch");
+                if(session.getInputNames().size()!=1 || session.getOutputNames().size()!=1 || !session.getInputNames().contains(c.getString("input")) || !session.getOutputNames().contains(c.getString("output"))) throw new IOException("Binding mismatch");
                 Map<String,OnnxTensor> feed=Collections.singletonMap(c.getString("input"),tensor);
                 if(round==0){
                     r.put("validation",evaluate(m,c,session,feed,buffer,size,"validation",smoke));

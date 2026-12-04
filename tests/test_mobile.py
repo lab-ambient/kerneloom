@@ -166,6 +166,10 @@ class FakeJob:
     def get_target_model(self):
         return SimpleNamespace(model_id="target-" + self.job_id)
 
+    def download_target_model(self, filename):
+        Path(filename).write_bytes(b"compiled model")
+        return filename
+
     def download_profile(self):
         return {"execution_summary": {"estimated_inference_time": 123}, "execution_detail": []}
 
@@ -259,3 +263,41 @@ def test_pinned_sdk_signatures_when_installed():
     assert "retry" in inspect.signature(hub.Client.submit_compile_job).parameters
     assert hasattr(hub.InferenceJob, "download_profile")
     assert hasattr(hub.ClientConfig(api_token="test-not-a-real-key"), "api_token")
+
+
+def test_complete_cloud_collection_and_raw_hashes(tmp_path):
+    from report import cloud_record
+
+    root, bundle, plan, out, state, client = setup_cloud(tmp_path)
+    write(out / "plan.json", plan)
+    state.update(
+        plan_sha256=digest(out / "plan.json"),
+        sdk_version="0.59.0",
+        device_snapshot="fake test device",
+    )
+    for _ in range(35):
+        for job in client.jobs.values():
+            job.status.finished = True
+        step(client, "device", root, bundle, plan, state, out, 30)
+        if state["complete"]:
+            break
+    assert state["complete"]
+    assert len(client.submissions) == plan["maximum_jobs"]
+    record = cloud_record(root, bundle, out)
+    assert all(c["status"] == "ok" for c in record["cases"])
+    assert all(len(c["test"]["predictions"]) == 4 for c in record["cases"])
+    summary = summarize(bundle, record, digest(root / "manifest.json"))
+    assert all("p50_ms" not in r for r in summary["rows"])
+    assert summary["rows"][0]["vendor_median_estimate_ms"] == 0.123
+    (out / "model--fp32" / "test-0.f32").write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="checksum"):
+        cloud_record(root, bundle, out)
+
+
+def test_no_strict_win_for_truncated_timing(tmp_path):
+    root, bundle = fixture_bundle(tmp_path)
+    record = record_for(root, bundle)
+    for row in record["cases"]:
+        row["rounds"][0]["samples_ms"] = [1.0]
+    summary = summarize(bundle, record, record["bundle_sha256"])
+    assert not summary["comparisons"][0]["strict_exploratory_win"]

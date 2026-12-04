@@ -132,6 +132,17 @@ def summarize(bundle, record, bundle_hash):
             paired_round_ratios=ratios,
             strict_exploratory_win=bool(strict),
         )
+    if record["kind"] == "qualcomm_cloud":
+        for row in rows:
+            if "p50_ms" in row:
+                row["vendor_median_estimate_ms"] = row.pop("p50_ms")
+                row["vendor_estimates_ms"] = row.pop("round_p50_ms")
+                for key in ("p95_ms", "p99_ms", "observed_max_ms"):
+                    row.pop(key, None)
+        for comparison in comparisons:
+            if "p50_ratio" in comparison:
+                comparison["vendor_estimate_ratio"] = comparison.pop("p50_ratio")
+                comparison.pop("paired_round_ratios", None)
     return {
         "version": 1,
         "kind": record["kind"],
@@ -183,6 +194,11 @@ def cloud_record(root, bundle, cloud):
         split_outputs = {"validation": [], "test": []}
         for task in item["tasks"]:
             if task["kind"] == "compile":
+                compiled = jobs[task["key"]]
+                for relative, sha in compiled.get("compiled_files", {}).items():
+                    if digest(safe_path(cloud, relative)) != sha:
+                        raise ValueError("compiled artifact checksum mismatch")
+                row["compiled_bytes"] = compiled.get("compiled_bytes")
                 continue
             job = jobs[task["key"]]
             file = safe_path(cloud, job["file"])
@@ -243,7 +259,7 @@ def render(summary):
                     num(r.get("validation", {}).get("accuracy"), True),
                     num(r.get("test", {}).get("accuracy"), True),
                     num(r.get("test", {}).get("macro_f1"), True),
-                    num(r.get("p50_ms")),
+                    num(r.get("vendor_median_estimate_ms") if cloud else r.get("p50_ms")),
                     r.get("size_bytes", "—"),
                     r.get("test_quality_pass", "—"),
                     r.get("error") or "",

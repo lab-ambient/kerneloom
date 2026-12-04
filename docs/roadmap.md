@@ -6,8 +6,11 @@ The [continuous sensor deployment plan](sensor-deployment-research.md) now guide
 research: Android ARM64 hardware measurements first, then causal adaptive inference
 against fixed-rate and simple-gate controls, with backend-aware graph work driven by
 measured bottlenecks. Cloud Qualcomm profiling can supplement physical-phone tests.
+An Android CPU benchmark app and a resumable Qualcomm job adapter now implement the
+[device experiment workflow](../experiments/mobile/README.md); physical phone/NPU measurements
+still require connected hardware or authenticated cloud jobs.
 Energy, peak-memory and event-delay evidence are separate gates; desktop compression
-does not establish wearable deployment. This is planned work, not implemented support.
+does not establish wearable deployment. The broader continuous-inference and MCU capabilities remain planned work.
 "Hardware-aware Sensor Intelligence Compiler" remains a long-term direction.
 
 ## Implemented capabilities
