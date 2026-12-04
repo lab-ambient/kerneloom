@@ -1,28 +1,114 @@
 {
-  "checked_on": "2026-12-03",
-  "implementation_commit": "0d266ad",
-  "build_and_reference_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47275536851",
-  "build_result": "Both dataset APK builds and Android lint passed; Linux reference comparisons completed",
-  "emulator_result": "Android API 35 x86_64 instrumentation: 1 test, 0 failures; executes six generated CNN recipe graphs and checks logits against host outputs; seventh SVD candidate is retained as a build failure",
-  "cloud_plan_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47275896903",
-  "cloud_plan_result": "Credentials-free plan generated in GitHub Actions: HAR CNN seed 7, seven planned cases, six executable graphs, maximum 138 service jobs, zero submitted",
-  "apks": {
+  "checked_on": "2026-12-04",
+  "implementation_commit": "1e6f25c0ae42c371ab56540184e32061148c8fe6",
+  "build_and_reference_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47279986914",
+  "build_result": "Both dataset APK builds, lint, emulator tests, native JSON export and manifest SHA-256 validation passed",
+  "emulator_result": "Functional success means native execution, parity gates and rejection behavior passed; it does not mean all quantized candidates conformed. See per-dataset counts.",
+  "native_evidence": {
     "uci-har": {
-      "bytes": 68936977,
-      "sha256": "f8570fa2196b9722cfceb8e84cccded0cc16801e7b4d900c9dfc7ea97e828aa0",
-      "artifact_id": 15812009949
+      "statuses": {
+        "ok": 28,
+        "failed": 6,
+        "incompatible": 8
+      },
+      "incompatible_cases": [
+        "cnn-seed-7--weighted_static_qdq",
+        "cnn-seed-19--weighted_static_qdq",
+        "tcn-seed-7--weighted_static_qdq",
+        "tcn-seed-19--weighted_static_qdq",
+        "attention-seed-7--weighted_dynamic_int8",
+        "attention-seed-7--weighted_static_qdq",
+        "attention-seed-19--weighted_dynamic_int8",
+        "attention-seed-19--weighted_static_qdq"
+      ],
+      "raw": "experiments/mobile/results/v2/emulator-uci-har.raw.json.gz",
+      "sha256": "cfceabdc31ace51c97863e04f080476b2b5bc5019372a4c5ef17349da9b5562c",
+      "scope": "Android API 35 x86_64 emulator; first eight validation and test windows per case. Functional conformance/rejection only, not full quality or physical-device performance."
     },
     "dsads": {
-      "bytes": 134224965,
-      "sha256": "7c02bdc4cfca47a363aa9be02e91b2803115f81c244ac03440aca5f271bc003f",
-      "artifact_id": 15813219038
+      "statuses": {
+        "ok": 30,
+        "failed": 6,
+        "incompatible": 6
+      },
+      "incompatible_cases": [
+        "tcn-seed-7--weighted_static_qdq",
+        "tcn-seed-19--weighted_static_qdq",
+        "attention-seed-7--weighted_dynamic_int8",
+        "attention-seed-7--weighted_static_qdq",
+        "attention-seed-19--weighted_dynamic_int8",
+        "attention-seed-19--weighted_static_qdq"
+      ],
+      "raw": "experiments/mobile/results/v2/emulator-dsads.raw.json.gz",
+      "sha256": "ec7d1f9e38df93a3f1288c31d454647ef3522c72925d90b05fdca65aa10fd01a",
+      "scope": "Android API 35 x86_64 emulator; first eight validation and test windows per case. Functional conformance/rejection only, not full quality or physical-device performance."
     }
   },
+  "apks": {
+    "uci-har": {
+      "bytes": 68938029,
+      "sha256": "2a82b33c0f0596f1803bfdc265d1663cdb8cefc6d009645b7a65ff13480f0359",
+      "artifact_id": 15815128664
+    },
+    "dsads": {
+      "bytes": 134225957,
+      "sha256": "d2b09f00754e14f33b6211bc19314590cdae7443366059ef76eaadad084b5d48",
+      "artifact_id": 15815226431
+    }
+  },
+  "host_reference_evidence": "docs/mobile-host-results-v2.md",
+  "host_reference_note": "Uses first complete protocol-v2 host run 47277840453 rather than selecting the best rerun timings. 72/84 executed, 12 build failures, zero strict exploratory wins.",
+  "cloud_plans": [
+    {
+      "dataset": "uci-har",
+      "run": "https://github.com/lab-ambient/kerneloom/actions/runs/47279503492",
+      "planned_cases": 42,
+      "maximum_service_jobs": 828,
+      "submitted": 0,
+      "backend": "onnx_cpu",
+      "device_catalog_validation": "pending authenticated device listing"
+    },
+    {
+      "dataset": "dsads",
+      "run": "https://github.com/lab-ambient/kerneloom/actions/runs/47279507760",
+      "planned_cases": 42,
+      "maximum_service_jobs": 720,
+      "submitted": 0,
+      "backend": "onnx_cpu",
+      "device_catalog_validation": "pending authenticated device listing"
+    }
+  ],
+  "core_validation": "176 passed, 1 optional SDK test skipped in core environment; all 15 mobile tests passed with pinned qai-hub 0.59.0 installed",
   "physical_android": "not run; phone not connected",
-  "qualcomm_hardware": "not run; account registration/API credential pending",
+  "qualcomm_hardware": "not run; account registration/API credential pending; zero hardware jobs submitted",
   "energy_and_battery": "not measured",
-  "protocol_v1_followup": {
-    "run": "https://github.com/lab-ambient/kerneloom/actions/runs/47277031059",
-    "result": "Builds passed; emulator failed weighted_static_qdq CNN seed 7 numerical parity. Protocol v2 uses matched reduced-range weights; verification pending."
-  }
+  "previous_validation": {
+    "checked_on": "2026-12-03",
+    "implementation_commit": "0d266ad",
+    "build_and_reference_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47275536851",
+    "build_result": "Both dataset APK builds and Android lint passed; Linux reference comparisons completed",
+    "emulator_result": "Android API 35 x86_64 instrumentation: 1 test, 0 failures; executes six generated CNN recipe graphs and checks logits against host outputs; seventh SVD candidate is retained as a build failure",
+    "cloud_plan_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47275896903",
+    "cloud_plan_result": "Credentials-free plan generated in GitHub Actions: HAR CNN seed 7, seven planned cases, six executable graphs, maximum 138 service jobs, zero submitted",
+    "apks": {
+      "uci-har": {
+        "bytes": 68936977,
+        "sha256": "f8570fa2196b9722cfceb8e84cccded0cc16801e7b4d900c9dfc7ea97e828aa0",
+        "artifact_id": 15812009949
+      },
+      "dsads": {
+        "bytes": 134224965,
+        "sha256": "7c02bdc4cfca47a363aa9be02e91b2803115f81c244ac03440aca5f271bc003f",
+        "artifact_id": 15813219038
+      }
+    },
+    "physical_android": "not run; phone not connected",
+    "qualcomm_hardware": "not run; account registration/API credential pending",
+    "energy_and_battery": "not measured",
+    "protocol_v1_followup": {
+      "run": "https://github.com/lab-ambient/kerneloom/actions/runs/47277031059",
+      "result": "Builds passed; emulator failed weighted_static_qdq CNN seed 7 numerical parity. Protocol v2 uses matched reduced-range weights; verification pending."
+    }
+  },
+  "portability_limit": "Changing cloud CPU workers increased incompatible weighted-quantized candidates from 1 (run 47279285233) to 14 (latest run). Reduced-range weights did not establish portability. Exact kernel-level root cause unproven. Direct ORT controls passed the latest smoke check. No general weighted-quantized deployment claim."
 }

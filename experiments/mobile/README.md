@@ -52,9 +52,18 @@ FP32 candidates must pass numerical parity. Quantized candidates exceeding the u
 and error measurements, and are excluded from timing and deployment selection. CI verifies
 this rejection behavior; a green functional job does **not** mean all quantized recipes
 conformed. The exported instrumentation JSON lists every accepted/rejected candidate.
-The v2 HAR check observed residual weighted-attention dynamic-INT8 disagreement; that
-recipe is not certified portable. It does not certify every architecture/device combination. No physical Android or
+Across v2 cloud workers, the rejected count varied from one to fourteen. The latest
+run rejected weighted-static branches and weighted-attention dynamic branches. Reduced
+range did not establish portability, and the exact kernel-level cause remains unproven;
+these branches are not certified portable. Direct ORT controls passed this smoke check. It does not certify every architecture/device combination. No physical Android or
 Qualcomm-hosted inference result is claimed until the corresponding job has actually run.
+
+The latest recorded v2 emulator run contains **58 numerically conforming candidates**,
+14 incompatible candidate(s) excluded from deployment selection, and 12 retained
+ordinary-SVD build failures. Each executable candidate used only the first eight
+validation and test windows: this is not full-split accuracy validation or physical
+hardware performance evidence. Exact native manifests, raw JSON and hashes are retained
+in the verification record above.
 
 ## 1. Cloud build: get an APK and experiment data
 
