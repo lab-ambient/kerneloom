@@ -1,223 +1,133 @@
 ---
 name: Kerneloom
-description: Warm, precise tools for measured model optimization.
+description: Porcelain, graphite and slate; clear evidence with room to breathe.
 colors:
-  paper: "#f5f3eb"
-  ink: "#292e25"
-  muted: "#626758"
-  line: "#d6d8c9"
-  olive: "#44513b"
-  clay: "#a65332"
-  olive-hover: "#2a3823"
-  weave-surface: "#e9eadc"
-  code-surface: "#e8e9df"
-  evidence-deep: "#303b2d"
-  evidence-surface: "#e8e9dc"
-  light-action: "#e5e8d5"
-  white: "#ffffff"
+  paper: "#f8f8f5"
+  ink: "#222a30"
+  muted: "#616b73"
+  line: "#d8dde0"
+  accent: "#43596b"
+  accent-hover: "#2d4151"
+  result: "#a3483d"
+  surface: "#edf0f2"
+  surface-deep: "#232e38"
+  thread-muted: "#95a3ae"
+  thread-accent: "#9b655c"
 typography:
-  display:
-    fontFamily: "Manrope, sans-serif"
-    fontSize: "clamp(44px, 4.8vw, 70px)"
-    fontWeight: 500
-    lineHeight: 1.13
-    letterSpacing: "-0.04em"
-  headline:
-    fontFamily: "Manrope, sans-serif"
-    fontSize: "clamp(32px, 3.4vw, 48px)"
-    fontWeight: 500
-    lineHeight: 1.18
-    letterSpacing: "-0.035em"
-  title:
-    fontFamily: "Manrope, sans-serif"
-    fontSize: "21px"
-    fontWeight: 500
-    lineHeight: 1.4
-  body:
-    fontFamily: "Manrope, sans-serif"
-    fontSize: "16px"
-    fontWeight: 400
-    lineHeight: 1.7
-  label:
-    fontFamily: "Manrope, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-  code:
-    fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace"
-    fontSize: "13px"
-    lineHeight: 1.9
+  family: "Manrope, sans-serif"
+  display: "clamp(44px, 4.8vw, 70px)"
+  headline: "clamp(32px, 3.4vw, 48px)"
+  body: "16px / 1.7"
+  code: "ui-monospace, SFMono-Regular, Consolas, monospace"
 rounded:
-  inline-code: "3px"
-  utility: "4px"
-  segmented: "5px"
-  action: "6px"
-  panel: "12px"
-  illustration: "14px"
+  controls: "3–6px"
+  terminal: "12px"
 spacing:
-  small: "12px"
-  prose: "18px"
-  compact: "22px"
-  panel: "24px"
-  gutter: "32px"
-  section-mobile: "55px"
-  section-large: "100px"
-components:
-  button-primary:
-    backgroundColor: "{colors.olive}"
-    textColor: "{colors.white}"
-    typography: "{typography.label}"
-    rounded: "{rounded.action}"
-    padding: "15px 22px"
-  button-primary-hover:
-    backgroundColor: "{colors.olive-hover}"
-    textColor: "{colors.white}"
-  button-light:
-    backgroundColor: "{colors.light-action}"
-    textColor: "{colors.evidence-deep}"
-    typography: "{typography.label}"
-    rounded: "{rounded.action}"
-    padding: "15px 22px"
-  copy-button:
-    backgroundColor: "transparent"
-    textColor: "#35412e"
-    rounded: "{rounded.utility}"
-    padding: "6px 10px"
-  terminal:
-    backgroundColor: "{colors.code-surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
-    padding: "24px"
-  evidence-sheet:
-    backgroundColor: "{colors.evidence-surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
-    padding: "28px 30px"
+  desktop-gutter: "32px minimum"
+  mobile-gutter: "22px"
+  section: "84–100px"
+  mobile-section: "60px"
 ---
 
-# Design System: Kerneloom
+# Kerneloom design system
 
-## Overview
+## Direction
 
-**Creative North Star: "A precise tool, softly woven."**
+A precise tool with room to breathe. The public site uses porcelain surfaces, graphite text
+and low-saturation slate blue. Warm red is reserved for measured results and focus. The woven
+precision geometry preserves the product's identity without a colored panel around it.
+No neon, glossy surfaces, gradients, shadows or magazine-style imagery.
 
-Kerneloom combines warm material colors with clear technical structure. Paper, olive and clay
-make the interface comfortable; restrained typography, readable commands and explicit results
-keep it a software tool. The woven signal illustration expresses the project's name and model
-precision concept without posing as a simulation or measured result.
+The homepage is a product introduction and evidence exploration surface. Documentation is a
+reading surface. Both use the same restrained palette and self-hosted Manrope at weights
+400, 500, 600 and 700. Typography uses at most -0.04em tracking, balanced headings and normal
+sentence case. Technical monospace is limited to commands, files and code.
 
-The established Lab Ambient direction is sophisticated, calm technology. The public experience
-uses English, avoids neon styling and generic magazine layouts, and gives working instructions
-and evidence room to be understood. Product claims come from the repository's current results.
+## Page sequence
 
-**Key Characteristics:**
+1. The hero contains the product proposition, primary action, source link and concept animation.
+   Benchmark numbers, selectors and plots belong below the introduction.
+2. A compact definition connects the proposition to the software's role.
+3. The results atlas presents every model on both platforms, with file-size and latency views.
+   Headline gains follow the chart, together with the baseline and experiment scope.
+4. A pale slate section provides a larger, independent single-model comparison.
+5. The workflow connects inputs, candidate recipes and output artifacts.
+6. A model-coverage matrix, dark installation terminal and FAQ complete the path to use.
 
-- Warm paper surfaces and muted natural color.
-- Precise sans-serif typography with conventional monospace code.
-- Flat sections, clear dividers and restrained rounded panels.
-- Real commands and evidence presented separately from conceptual artwork.
+## Color roles
 
-## Colors
+Paper is the main canvas. Surface is a subtle blue-gray field for detailed comparisons and
+code in documentation. Surface-deep is the terminal background; its text and secondary labels
+use light slate tones with sufficient contrast. Accent is the action and selected-control color.
+Muted text stays readable rather than fading to decorative gray.
 
-The palette carries the warmth through surfaces, rather than saturated decoration. The exact
-values in the frontmatter are extracted from `website/app/style.css` and remain normative.
+Result red emphasizes observed gains that meet the stated gates. Failures remain visible in
+neutral/slate colors with explicit text. Color is never the only indication of success or
+failure. SVG illustrations, generated benchmark assets and social previews use the same palette.
 
-Olive is the primary action color and a headline accent. Clay is the secondary accent for
-step numbers, selected linework and keyboard focus. Paper, ink, muted text and divider tones
-carry the majority of the interface. Deep olive creates the evidence section's tonal contrast;
-its pale result sheet remains easy to read.
+## Layout and rhythm
 
-**The Evidence Rule.** Illustrations and measurements must retain distinct labels; color alone
-must never imply that a concept drawing is a verified benchmark.
+The content basis is 1320px with minimum 32px desktop gutters. The 96px header is quiet and
+unfilled. The hero uses equal columns, 70px gap, 64/72px vertical padding and a 345px-high woven
+figure. Major section intros pair a headline with a short explanation; sections have generous
+space between them and compact grouping within them.
 
-## Typography
+The atlas has two platform columns on wide screens and one below 850px. The comparison section
+also stacks below 850px. General split sections stack below 720px with 22px gutters and 60px
+vertical padding. Tables preserve local horizontal scrolling rather than shrinking the text.
 
-Manrope is the display and body family, self-hosted through the project's font package at
-weights 400, 500 and 600. Code uses the native monospace stack. Headlines use medium weight,
-close tracking and balanced wrapping; labels stay quiet and compact.
+Workflow diagrams use meaningful connections and filenames, not decorative icon cards.
+Coverage uses aligned rows. The installation terminal is the main dark surface. FAQ uses
+native details/summary controls beside a quiet section heading.
 
-The hero display uses the frontmatter clamp, with 46px at the intermediate breakpoint and
-48px on mobile. Documentation is a reading surface: its h1 is 44px on desktop and 34px on
-mobile; h2 is 28px and then 26px. Body paragraphs are capped at 70 characters where the
-layout allows. Code scrolls horizontally instead of shrinking to unreadable sizes.
+## Evidence components
 
-## Layout
+### Results atlas
 
-The wide layout uses a 1320px content basis and at least 32px side padding. The header is
-108px tall, with a 32px mark. Hero content uses equal columns and a 40px gap; workflow,
-evidence and quick-start sections use `1fr 1.1fr` with a 100px gap. Large content sections
-normally have 90–100px vertical padding.
+Reads the build-generated projection of committed DSADS records. Shows all twelve records
+with six per platform. The metric switch selects file bytes or p50 latency. Each plotted value
+is normalized to its own model's optimized ORT FP32 baseline. The shared zero-based scale runs
+from 0% to 125%; the reference is explicitly marked at 100%. Bar lengths must match the source
+ratios, including slower outcomes. No-selection rows show only the reference and a text label.
+Budget failures keep their measured bar and a visible failure label.
 
-At 1000px and below, split-section gaps reduce to 45px. At 720px and below, the layout becomes
-one column, side gutters become 22px and most section padding becomes 55px. The header becomes
-84px tall; the Models and Evidence links leave the compact header while Docs and GitHub remain.
+### Single-model comparison
 
-Documentation uses a 240px sidebar, 70px gap and up to 830px content column. At the intermediate
-breakpoint, the sidebar is 190px with a 35px gap. On mobile it becomes a horizontal, scrollable
-navigation row above the article. Tables and code retain overflow behavior rather than forcing
-page-wide horizontal scrolling.
+Platform switching preserves model size and training seed. The model selector exposes every
+record, including budget failures and no-selection outcomes. File size and latency use separate
+zero-based bar scales. Accuracy, recipe and budget status remain visible beside the resource
+results. Headline maxima are labeled as best observed and scoped to a platform and model.
+Equivalent direct recipes and complete records are linked from the evidence sections.
 
-## Elevation & Depth
+### Precision weave
 
-The implemented design has no shadow system. Depth comes from tonal changes, thin borders and
-content hierarchy. The evidence section is a dark field with a light sheet; the terminal and
-illustration use subtly different pale surfaces. New surfaces should follow that quiet layering
-instead of adding floating cards or glossy effects.
+FP32 begins as 32 expanded strands; INT8 gathers into eight bundles. The 1,150ms quartic ease-out
+morph changes actual Bézier geometry. Rapid reversal continues from current geometry.
+A six-second signal sequence travels through eight selected strands, activating sixteen
+intermediate nodes. It is labeled concept artwork and never changes or supplies measured results.
+The user can pause the signals independently of switching precision.
 
-## Shapes
+### Neural propagation
 
-Action corners are 6px, utility controls 3–5px, content panels 12px and the illustration frame
-14px. Lines are generally 1px. The brand mark is a square woven grid interrupted by a diagonal
-strand. The concept figure uses curved SVG threads, with clay strands interspersed among olive
-and neutral lines; it is the expressive element, not a template for every component.
+The workflow includes a six-layer, 44-node network illustration. Curved connections carry
+staggered signal segments from input through four hidden layers to output. Node activations
+and expanding outlines follow the propagation, with a 6.8-second cycle. This explains the
+visual idea of a representation and is explicitly labeled as concept artwork, not live inference.
+Input/hidden/output labels use HTML so they remain readable at mobile sizes.
 
-## Components
+Both illustrations share a motion controller: intersection and document-visibility observers
+pause CSS animations outside the viewport or hidden tab; explicit pause/resume retains the
+user's choice. No continuously running JavaScript animation loop is used for signal playback.
+Precision morphing alone uses a bounded requestAnimationFrame sequence.
 
-### Buttons and utilities
+## Accessibility and interaction
 
-Primary actions are olive with white text, 15px by 22px padding and a 6px radius. Hover darkens
-the fill over 0.2 seconds. The light variant reverses the contrast inside the evidence section.
-Copy controls are smaller outlined utilities and report clipboard success or fallback text.
-All interactive controls expose a 3px clay `:focus-visible` outline with a 5px offset.
+Every control has a visible focus treatment. Segmented controls expose pressed state, selects
+have labels and results have readable text equivalents. Measurements use tabular numerals.
+Reduced-motion preferences disable propagation loops, show static nodes and switch the weave
+directly. Visible pause buttons become a disabled “Reduced motion” indicator. Chart bar
+transitions last 650ms. All results remain available without hover interactions.
 
-### Navigation
-
-The header pairs the woven mark and wordmark with plain text links. Hover uses clay without
-adding a filled background. Documentation navigation uses compact rounded rows; its current
-page has a pale olive fill and an explicit `aria-current` attribute. A keyboard-visible skip
-link leads to the main content.
-
-### Terminal and evidence sheet
-
-The terminal is a flat pale panel with a command label, copy utility, horizontally scrollable
-monospace commands and a separated output hint. The evidence sheet uses aligned name/value
-rows and thin dividers. Numeric results must retain their measurement context and links to
-source evidence. These panels are functional artifacts, not interchangeable feature cards.
-
-### Woven precision illustration
-
-The FP32/INT8 controls are a semantic pressed-button group. Changing the state adjusts thread
-width, horizontal scale and selected strand opacity. The transition lasts one second; it does
-not change any real model or display a claimed simulated measurement. A visible concept label
-and descriptive SVG alternative text keep this distinction explicit.
-
-### FAQ and documentation
-
-FAQ entries use native `details` and `summary` with divider rows. Documentation preserves the
-normal semantics of headings, lists, tables, links and code blocks. Reduced-motion preferences
-disable transitions and smooth scrolling. Do not introduce hover-only access to information.
-
-## Do's and Don'ts
-
-### Do
-
-- **Do** keep commands, output paths and measured evidence readable and selectable.
-- **Do** use warm surfaces, olive actions and clay accents with clear contrast.
-- **Do** preserve visible focus, responsive overflow and reduced-motion behavior.
-- **Do** label conceptual artwork separately from measured results.
-
-### Don't
-
-- **Don't** introduce neon gradients, glossy metallic UI or generic magazine styling.
-- **Don't** imply that a smaller visual illustration proves a model is faster.
-- **Don't** replace the flat tonal hierarchy with decorative shadows on every panel.
-- **Don't** hide essential instructions inside animation or hover interactions.
+Verify the hero, both chart modes, all model selections and negative outcomes at desktop,
+intermediate and narrow mobile widths. Check the actual rendered page, chart scale fidelity,
+keyboard controls, color contrast, downloads and console errors before publishing.

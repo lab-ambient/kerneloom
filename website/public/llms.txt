@@ -5,10 +5,12 @@
 ## Documentation
 - [ambit](https://lab-ambient.github.io/kerneloom/docs/ambit/)
 - [architecture](https://lab-ambient.github.io/kerneloom/docs/architecture/)
+- [benchmark-methodology](https://lab-ambient.github.io/kerneloom/docs/benchmark-methodology/)
 - [benchmarks](https://lab-ambient.github.io/kerneloom/docs/benchmarks/)
 - [cli](https://lab-ambient.github.io/kerneloom/docs/cli/)
 - [comparison](https://lab-ambient.github.io/kerneloom/docs/comparison/)
 - [data-contract](https://lab-ambient.github.io/kerneloom/docs/data-contract/)
+- [deployment-results](https://lab-ambient.github.io/kerneloom/docs/deployment-results/)
 - [faq](https://lab-ambient.github.io/kerneloom/docs/faq/)
 - [getting-started](https://lab-ambient.github.io/kerneloom/docs/getting-started/)
 - [models](https://lab-ambient.github.io/kerneloom/docs/models/)

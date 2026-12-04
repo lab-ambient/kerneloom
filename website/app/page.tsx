@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { MeasuredComparison } from "@/components/MeasuredComparison";
+import { ResultsAtlas } from "@/components/ResultsAtlas";
 import { Weave } from "@/components/Weave";
+import { NeuralNetwork } from "@/components/NeuralNetwork";
 import { Copy } from "@/components/Copy";
 import { repo, site, description } from "@/lib/site";
 const commands =
@@ -37,9 +40,9 @@ export default function Home() {
             <span>A measured step.</span>
           </h1>
           <p>
-            Bring your sensor model closer to deployment. Compare real
-            quantization candidates, protect output fidelity, and keep the
-            evidence.
+            Ship smaller sensor models. Compare quantization and storage
+            options, protect task quality, and choose against your deployment
+            budget.
           </p>
           <div className="actions">
             <Link className="button" href="/docs/getting-started/">
@@ -54,135 +57,145 @@ export default function Home() {
             Open source · Experimental alpha
           </p>
         </div>
-        <Weave />
+        <div className="hero-visuals">
+          <Weave />
+        </div>
       </section>
       <div className="definition">
         <p>
           <strong>
             Kerneloom is an ONNX optimization toolkit for sensor models.
           </strong>{" "}
-          It uses ONNX Runtime to build INT8 candidates, checks them against
-          explicit constraints, and reports what passed, failed, or changed.
+          It uses ONNX Runtime to compare INT8 and optional storage candidates,
+          checks them against explicit constraints, and reports what passed,
+          failed, or changed.
         </p>
         <span>By Lab Ambient</span>
       </div>
-      <section className="workflow" id="workflow">
-        <div>
+      <ResultsAtlas />
+      <section className="comparison-section" id="model-comparison">
+        <div className="comparison-story">
           <h2>
-            From model
+            One model.
             <br />
-            to measured decision.
+            Every tradeoff.
           </h2>
-          <p>A repeatable experiment, with every decision left inspectable.</p>
-          <Link className="text-link" href="/docs/architecture/">
-            Inside the workflow ↗
+          <p>
+            A smaller file is one part of the decision. Inspect latency, test
+            accuracy and the deployment budget together.
+          </p>
+          <p className="detail-note">
+            Choose a platform and model to see its measured result. File sizes
+            are serialized ONNX bytes; timing excludes loading and
+            preprocessing.
+          </p>
+          <Link className="text-link" href="/docs/benchmark-methodology/">
+            How we measure ↗
           </Link>
         </div>
-        <ol>
+        <MeasuredComparison />
+      </section>
+      <section className="workflow" id="workflow">
+        <div className="section-intro">
+          <h2>
+            A clear path
+            <br />
+            to deployment.
+          </h2>
+          <div>
+            <p>
+              Bring a trained model. Set your constraints. Leave with an
+              artifact and the evidence behind its selection.
+            </p>
+            <Link className="text-link" href="/docs/architecture/">
+              Inside the workflow ↗
+            </Link>
+          </div>
+        </div>
+        <NeuralNetwork />
+        <ol className="pipeline">
           <li>
-            <span>01</span>
-            <div>
-              <h3>Bring a model and separate data</h3>
-              <p>
-                A fixed-shape ONNX graph, calibration inputs, and a validation
-                set. Group, ID, and duplicate-input checks help catch leakage.
-              </p>
+            <h3>Bring your model</h3>
+            <div className="pipeline-artifact">
+              <span>ONNX</span>
+              <code>encoder.onnx</code>
+              <span className="tensor-lines" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
             </div>
+            <p>
+              Fixed-shape graph with separate calibration, validation and test
+              data.
+            </p>
           </li>
           <li>
-            <span>02</span>
-            <div>
-              <h3>Explore a bounded set of candidates</h3>
-              <p>
-                Dynamic INT8, static QDQ, calibration sampling, and selected
-                layer exclusions. FP32 gets runtime optimizations too.
-              </p>
+            <h3>Compare the candidates</h3>
+            <div className="recipe-paths">
+              <span>Dynamic INT8</span>
+              <span>Static QDQ</span>
+              <span>FP16 weight storage</span>
             </div>
+            <p>
+              Measure quality, file size and latency against explicit acceptance
+              budgets.
+            </p>
           </li>
           <li>
-            <span>03</span>
-            <div>
-              <h3>Keep the result. Check it independently.</h3>
-              <p>
-                Choose a feasible candidate, or return no selection. Evaluate
-                held-out data and export a supported package to Ambit.
-              </p>
+            <h3>Take the evidence with you</h3>
+            <div className="pipeline-files">
+              <code>selected.onnx</code>
+              <code>report.json</code>
+              <code>report.html</code>
             </div>
+            <p>
+              Evaluate independently. If nothing qualifies, retain the FP32
+              reference.
+            </p>
           </li>
         </ol>
       </section>
-      <section className="evidence">
+      <section className="models">
         <div>
           <h2>
-            Evidence before
-            <br />a victory lap.
+            Know your
+            <br />
+            model’s path.
           </h2>
           <p>
-            A smaller graph isn’t always faster. A higher average score can
-            still hide a bad individual result. Our reports keep those tradeoffs
-            visible.
+            Five synthetic graph families exercise the workflow. Compatibility
+            follows the exported operators and bindings.
           </p>
-          <Link className="button light" href="/docs/benchmarks/">
-            Read the experiment notes ↗
+          <Link className="text-link" href="/docs/models/">
+            Explore model coverage ↗
           </Link>
         </div>
-        <div className="evidence-sheet">
-          <div className="sheet-head">
-            <span>What a report tells you</span>
-            <span>FP32 → INT8</span>
+        <div className="coverage-matrix">
+          <div className="coverage-head">
+            <span>Graph family</span>
+            <span>Recipe target</span>
           </div>
           <dl>
-            <div>
-              <dt>Representation fidelity</dt>
-              <dd>Worst-case + per condition</dd>
-            </div>
-            <div>
-              <dt>Local inference latency</dt>
-              <dd>p50 / p95 · CPU</dd>
-            </div>
-            <div>
-              <dt>Model footprint</dt>
-              <dd>Actual graph bytes</dd>
-            </div>
-            <div>
-              <dt>Labeled evaluation</dt>
-              <dd>Accuracy + macro F1</dd>
-            </div>
-            <div>
-              <dt>Failed candidates</dt>
-              <dd>Retained, with reasons</dd>
-            </div>
+            {[
+              ["MLP", "MatMul projections"],
+              ["1D CNN", "Convolution + projection"],
+              ["Residual TCN", "Temporal convolution + projection"],
+              ["LSTM", "Projection head · recurrence stays FP32"],
+              ["Attention", "Eligible MatMul nodes"],
+            ].map(([name, coverage]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{coverage}</dd>
+              </div>
+            ))}
           </dl>
-          <p>
-            Task metrics require explicit class scores and labels. No universal
-            speedup or accuracy claim.
+          <p className="small">
+            Fixtures are untrained. Pretrained checkpoints are not certified.
           </p>
         </div>
-      </section>
-      <section className="models">
-        <h2>Know what’s supported.</h2>
-        <p>
-          Compatibility belongs to the exported graph. Check its operators, run
-          actual inputs, then test optimization.
-        </p>
-        <div className="model-list">
-          {[
-            "MLP",
-            "1D CNN",
-            "Residual TCN",
-            "LSTM + projection",
-            "Attention encoder",
-          ].map((x) => (
-            <span key={x}>{x}</span>
-          ))}
-        </div>
-        <p className="small">
-          Architecture fixtures are synthetic and untrained. Recurrent LSTM
-          nodes stay FP32. Named pretrained checkpoints are not certified.
-        </p>
-        <Link className="text-link" href="/docs/models/">
-          See the tested model matrix ↗
-        </Link>
       </section>
       <section className="quickstart" id="start">
         <div>
@@ -211,37 +224,45 @@ export default function Home() {
         </div>
       </section>
       <section className="questions">
-        <h2>A few useful distinctions.</h2>
-        <details>
-          <summary>Is Kerneloom a new inference engine?</summary>
-          <p>
-            No. Kerneloom organizes optimization experiments around ONNX
-            Runtime. Ambit is the separate deployment runtime.{" "}
-            <Link href="/docs/comparison/">Compare the responsibilities.</Link>
-          </p>
-        </details>
-        <details>
-          <summary>Do I need to train a new sensor model?</summary>
-          <p>
-            No. Bring an existing model exported to supported ONNX. The included
-            random fixtures test the workflow; they do not understand sensor
-            activity.
-          </p>
-        </details>
-        <details>
-          <summary>What happens if no candidate passes?</summary>
-          <p>
-            You get a no_feasible_candidate report. Kerneloom keeps the original
-            reference and does not silently relax your thresholds.
-          </p>
-        </details>
-        <details>
-          <summary>Can I use it without Ambit?</summary>
-          <p>
-            Yes. Optimization and evaluation are standalone. Exporting to Ambit
-            is optional and has its own graph contract.
-          </p>
-        </details>
+        <h2>
+          A few useful
+          <br />
+          distinctions.
+        </h2>
+        <div className="question-list">
+          <details>
+            <summary>Is Kerneloom a new inference engine?</summary>
+            <p>
+              No. Kerneloom organizes optimization experiments around ONNX
+              Runtime. Ambit is the separate deployment runtime.{" "}
+              <Link href="/docs/comparison/">
+                Compare the responsibilities.
+              </Link>
+            </p>
+          </details>
+          <details>
+            <summary>Do I need to train a new sensor model?</summary>
+            <p>
+              No. Bring an existing model exported to supported ONNX. The
+              included random fixtures test the workflow; they do not understand
+              sensor activity.
+            </p>
+          </details>
+          <details>
+            <summary>What happens if no candidate passes?</summary>
+            <p>
+              You get a no_feasible_candidate report. Kerneloom keeps the
+              original reference and does not silently relax your thresholds.
+            </p>
+          </details>
+          <details>
+            <summary>Can I use it without Ambit?</summary>
+            <p>
+              Yes. Optimization and evaluation are standalone. Exporting to
+              Ambit is optional and has its own graph contract.
+            </p>
+          </details>
+        </div>
       </section>
     </main>
   );

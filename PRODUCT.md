@@ -9,7 +9,7 @@ Developers evaluating sensor encoder deployment and optimization, with existing 
 ## Product Purpose
 Make bounded model optimization experiments usable and inspectable: compare actual INT8 candidates against an optimized FP32 baseline, impose fidelity constraints, and retain reproducible evidence.
 ## Capabilities and Constraints
-Python optimization tooling, CPU ONNX Runtime backend, fixed-shape self-contained models. Optional Ambit package export. Experimental alpha, five synthetic architecture fixtures plus one real UCI HAR feature-classifier experiment. Explicit labeled classification metrics are supported. No third-party model weights bundled; no universal speedup or production-readiness claims.
+Python optimization tooling, CPU ONNX Runtime backend, fixed-shape self-contained models. Optional Ambit package export. Experimental alpha, five synthetic architecture fixtures plus UCI HAR and two-platform DSADS classifier studies. Explicit classification policies, deployment budgets, repeated timing and FP16 weight storage are supported. No third-party model weights bundled; no universal speedup or production-readiness claims.
 ## Brand Commitments
 Kerneloom by Lab Ambient. English public content. The team's established direction is warm, comfortable, sophisticated technology, avoiding neon and generic magazine layouts. The user authorized implementation and public GitHub hosting.
 ## Evidence on Hand

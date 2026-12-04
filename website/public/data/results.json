@@ -1,0 +1,3806 @@
+{
+  "schema_version": 1,
+  "experiment": "uci-har-feature-mlp",
+  "seed": 42,
+  "dataset": {
+    "url": "https://archive.ics.uci.edu/static/public/240/human%2Bactivity%2Brecognition%2Busing%2Bsmartphones.zip",
+    "sha256": "c00b803081a5c797cd5e4b83700a9810b38d53d9d84e01917e090e1fdbc81031",
+    "doi": "10.24432/C54S4K",
+    "license": "CC-BY-4.0",
+    "features": 561,
+    "classes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "subjects": {
+      "calibration": [
+        25,
+        26,
+        27
+      ],
+      "validation": [
+        28,
+        29,
+        30
+      ],
+      "training": [
+        1,
+        3,
+        5,
+        6,
+        7,
+        8,
+        11,
+        14,
+        15,
+        16,
+        17,
+        19,
+        21,
+        22,
+        23
+      ],
+      "test": [
+        2,
+        4,
+        9,
+        10,
+        12,
+        13,
+        18,
+        20,
+        24
+      ]
+    },
+    "samples": {
+      "calibration": 1177,
+      "validation": 1109,
+      "training": 5066,
+      "test": 2947
+    }
+  },
+  "training": {
+    "architecture": [
+      561,
+      64,
+      32,
+      6
+    ],
+    "epochs": 40,
+    "seconds": 0.36681262500496814,
+    "warnings": [
+      "Stochastic Optimizer: Maximum iterations (40) reached and the optimization hasn't converged yet."
+    ],
+    "hyperparameter_search": false,
+    "early_stopping": false,
+    "preprocessing": "Published UCI precomputed features; no fitted scaling or raw frontend"
+  },
+  "reference_probability_max_absolute_error": 2.562999725341797e-06,
+  "selection": {
+    "objective": "size",
+    "max_relative_l2": 0.1,
+    "min_cosine": 0.99,
+    "selected": null,
+    "status": "no_feasible_candidate",
+    "candidate_count": 6,
+    "candidates": [
+      {
+        "name": "dynamic_int8",
+        "status": "ok",
+        "quality_pass": false,
+        "size_bytes": 40963,
+        "fidelity": {
+          "max_relative_l2": 0.15940580875695531,
+          "min_cosine": 0.9872175090066815,
+          "mean_cosine": 0.9998107931314943,
+          "exact_outputs_match": true,
+          "samples": 1109,
+          "by_condition": {
+            "activity-1": {
+              "max_relative_l2": 0.0012091267515517796,
+              "min_cosine": 0.999999613424352,
+              "mean_cosine": 0.9999999952159374,
+              "exact_outputs_match": true,
+              "samples": 172
+            },
+            "activity-2": {
+              "max_relative_l2": 0.07902736966474963,
+              "min_cosine": 0.997106553487736,
+              "mean_cosine": 0.9999613597508228,
+              "exact_outputs_match": true,
+              "samples": 165
+            },
+            "activity-3": {
+              "max_relative_l2": 0.056983050246413196,
+              "min_cosine": 0.9984830305552834,
+              "mean_cosine": 0.9999549692986184,
+              "exact_outputs_match": true,
+              "samples": 156
+            },
+            "activity-4": {
+              "max_relative_l2": 0.15107048187910607,
+              "min_cosine": 0.9889363967807611,
+              "mean_cosine": 0.9996423436975505,
+              "exact_outputs_match": true,
+              "samples": 194
+            },
+            "activity-5": {
+              "max_relative_l2": 0.13106961686208232,
+              "min_cosine": 0.9916680544564557,
+              "mean_cosine": 0.999683799741624,
+              "exact_outputs_match": true,
+              "samples": 203
+            },
+            "activity-6": {
+              "max_relative_l2": 0.15940580875695531,
+              "min_cosine": 0.9872175090066815,
+              "mean_cosine": 0.999712990006124,
+              "exact_outputs_match": true,
+              "samples": 219
+            }
+          }
+        }
+      },
+      {
+        "name": "static_random",
+        "status": "ok",
+        "quality_pass": false,
+        "size_bytes": 42344,
+        "fidelity": {
+          "max_relative_l2": 0.14039814538064627,
+          "min_cosine": 0.9901004624049696,
+          "mean_cosine": 0.9999076805552918,
+          "exact_outputs_match": true,
+          "samples": 1109,
+          "by_condition": {
+            "activity-1": {
+              "max_relative_l2": 0.010666052524413038,
+              "min_cosine": 0.9999695270514252,
+              "mean_cosine": 0.9999997966533812,
+              "exact_outputs_match": true,
+              "samples": 172
+            },
+            "activity-2": {
+              "max_relative_l2": 0.07705409407263708,
+              "min_cosine": 0.9971209035672947,
+              "mean_cosine": 0.9999373953692366,
+              "exact_outputs_match": true,
+              "samples": 165
+            },
+            "activity-3": {
+              "max_relative_l2": 0.07608371497477445,
+              "min_cosine": 0.9978169832878112,
+              "mean_cosine": 0.9999200098035746,
+              "exact_outputs_match": true,
+              "samples": 156
+            },
+            "activity-4": {
+              "max_relative_l2": 0.14039814538064627,
+              "min_cosine": 0.9901004624049696,
+              "mean_cosine": 0.9997845106893901,
+              "exact_outputs_match": true,
+              "samples": 194
+            },
+            "activity-5": {
+              "max_relative_l2": 0.10372462369961881,
+              "min_cosine": 0.9946670628349155,
+              "mean_cosine": 0.9998534623044705,
+              "exact_outputs_match": true,
+              "samples": 203
+            },
+            "activity-6": {
+              "max_relative_l2": 0.07625250141023081,
+              "min_cosine": 0.9974259394396107,
+              "mean_cosine": 0.9999635297927221,
+              "exact_outputs_match": true,
+              "samples": 219
+            }
+          }
+        }
+      },
+      {
+        "name": "static_stratified",
+        "status": "ok",
+        "quality_pass": false,
+        "size_bytes": 42353,
+        "fidelity": {
+          "max_relative_l2": 0.20526477515443922,
+          "min_cosine": 0.9790437327528794,
+          "mean_cosine": 0.9998312863951757,
+          "exact_outputs_match": true,
+          "samples": 1109,
+          "by_condition": {
+            "activity-1": {
+              "max_relative_l2": 0.0060442467214909725,
+              "min_cosine": 0.9999902800860996,
+              "mean_cosine": 0.9999999253723584,
+              "exact_outputs_match": true,
+              "samples": 172
+            },
+            "activity-2": {
+              "max_relative_l2": 0.1586892159630499,
+              "min_cosine": 0.9873356473767881,
+              "mean_cosine": 0.9999039786088039,
+              "exact_outputs_match": true,
+              "samples": 165
+            },
+            "activity-3": {
+              "max_relative_l2": 0.1063145547410712,
+              "min_cosine": 0.9950527691349476,
+              "mean_cosine": 0.9999419133212356,
+              "exact_outputs_match": true,
+              "samples": 156
+            },
+            "activity-4": {
+              "max_relative_l2": 0.19941947811261582,
+              "min_cosine": 0.9803101606124545,
+              "mean_cosine": 0.999723124345432,
+              "exact_outputs_match": true,
+              "samples": 194
+            },
+            "activity-5": {
+              "max_relative_l2": 0.18072303364098852,
+              "min_cosine": 0.9841808126503154,
+              "mean_cosine": 0.9996625137098132,
+              "exact_outputs_match": true,
+              "samples": 203
+            },
+            "activity-6": {
+              "max_relative_l2": 0.20526477515443922,
+              "min_cosine": 0.9790437327528794,
+              "mean_cosine": 0.9998175255412468,
+              "exact_outputs_match": true,
+              "samples": 219
+            }
+          }
+        }
+      },
+      {
+        "name": "static_exclude_0",
+        "status": "ok",
+        "quality_pass": false,
+        "size_bytes": 148897,
+        "fidelity": {
+          "max_relative_l2": 0.12577428005981595,
+          "min_cosine": 0.9923970324514041,
+          "mean_cosine": 0.9999328369927429,
+          "exact_outputs_match": true,
+          "samples": 1109,
+          "by_condition": {
+            "activity-1": {
+              "max_relative_l2": 0.0060442467214909725,
+              "min_cosine": 0.9999902800860996,
+              "mean_cosine": 0.9999999261555936,
+              "exact_outputs_match": true,
+              "samples": 172
+            },
+            "activity-2": {
+              "max_relative_l2": 0.10808515300927515,
+              "min_cosine": 0.9944078841077065,
+              "mean_cosine": 0.9999353399330665,
+              "exact_outputs_match": true,
+              "samples": 165
+            },
+            "activity-3": {
+              "max_relative_l2": 0.06781023994878636,
+              "min_cosine": 0.9981863479855726,
+              "mean_cosine": 0.9999717884165622,
+              "exact_outputs_match": true,
+              "samples": 156
+            },
+            "activity-4": {
+              "max_relative_l2": 0.11690035543904691,
+              "min_cosine": 0.993164717634315,
+              "mean_cosine": 0.9999040368489734,
+              "exact_outputs_match": true,
+              "samples": 194
+            },
+            "activity-5": {
+              "max_relative_l2": 0.08936202935197536,
+              "min_cosine": 0.9960534309926635,
+              "mean_cosine": 0.9999137702678531,
+              "exact_outputs_match": true,
+              "samples": 203
+            },
+            "activity-6": {
+              "max_relative_l2": 0.12577428005981595,
+              "min_cosine": 0.9923970324514041,
+              "mean_cosine": 0.9998937001423523,
+              "exact_outputs_match": true,
+              "samples": 219
+            }
+          }
+        }
+      },
+      {
+        "name": "static_exclude_1",
+        "status": "ok",
+        "quality_pass": false,
+        "size_bytes": 47516,
+        "fidelity": {
+          "max_relative_l2": 0.15361214297328765,
+          "min_cosine": 0.9884207514480843,
+          "mean_cosine": 0.9999098206902166,
+          "exact_outputs_match": true,
+          "samples": 1109,
+          "by_condition": {
+            "activity-1": {
+              "max_relative_l2": 0.0031049412856791786,
+              "min_cosine": 0.9999974976126655,
+              "mean_cosine": 0.9999999820711015,
+              "exact_outputs_match": true,
+              "samples": 172
+            },
+            "activity-2": {
+              "max_relative_l2": 0.15361214297328765,
+              "min_cosine": 0.9884207514480843,
+              "mean_cosine": 0.9998811780936139,
+              "exact_outputs_match": true,
+              "samples": 165
+            },
+            "activity-3": {
+              "max_relative_l2": 0.07640018682365793,
+              "min_cosine": 0.9975760014170464,
+              "mean_cosine": 0.9999700143671484,
+              "exact_outputs_match": true,
+              "samples": 156
+            },
+            "activity-4": {
+              "max_relative_l2": 0.10878753772746663,
+              "min_cosine": 0.9941204839400373,
+              "mean_cosine": 0.9998576016478337,
+              "exact_outputs_match": true,
+              "samples": 194
+            },
+            "activity-5": {
+              "max_relative_l2": 0.14462308920744654,
+              "min_cosine": 0.9898986749667927,
+              "mean_cosine": 0.9998377832774752,
+              "exact_outputs_match": true,
+              "samples": 203
+            },
+            "activity-6": {
+              "max_relative_l2": 0.09236531833029563,
+              "min_cosine": 0.9957343600413014,
+              "mean_cosine": 0.999930743732841,
+              "exact_outputs_match": true,
+              "samples": 219
+            }
+          }
+        }
+      },
+      {
+        "name": "static_exclude_2",
+        "status": "ok",
+        "quality_pass": false,
+        "size_bytes": 42080,
+        "fidelity": {
+          "max_relative_l2": 0.13026631402503996,
+          "min_cosine": 0.9922052427571356,
+          "mean_cosine": 0.9998962885641256,
+          "exact_outputs_match": true,
+          "samples": 1109,
+          "by_condition": {
+            "activity-1": {
+              "max_relative_l2": 0.004553565478641528,
+              "min_cosine": 0.9999944937167797,
+              "mean_cosine": 0.9999999654132354,
+              "exact_outputs_match": true,
+              "samples": 172
+            },
+            "activity-2": {
+              "max_relative_l2": 0.11150713525670886,
+              "min_cosine": 0.9937724828294,
+              "mean_cosine": 0.9999322073261238,
+              "exact_outputs_match": true,
+              "samples": 165
+            },
+            "activity-3": {
+              "max_relative_l2": 0.06982378533332902,
+              "min_cosine": 0.9975626392424067,
+              "mean_cosine": 0.9999465227462113,
+              "exact_outputs_match": true,
+              "samples": 156
+            },
+            "activity-4": {
+              "max_relative_l2": 0.13026631402503996,
+              "min_cosine": 0.9922052427571356,
+              "mean_cosine": 0.9998131964904594,
+              "exact_outputs_match": true,
+              "samples": 194
+            },
+            "activity-5": {
+              "max_relative_l2": 0.11776672822512832,
+              "min_cosine": 0.9931860134851467,
+              "mean_cosine": 0.9997784013635104,
+              "exact_outputs_match": true,
+              "samples": 203
+            },
+            "activity-6": {
+              "max_relative_l2": 0.108730593544352,
+              "min_cosine": 0.99422510780117,
+              "mean_cosine": 0.9999348977779801,
+              "exact_outputs_match": true,
+              "samples": 219
+            }
+          }
+        }
+      }
+    ]
+  },
+  "timing": {
+    "threads": 1,
+    "warmup_per_round": 100,
+    "repeats_per_round": 1000,
+    "rounds": 5,
+    "backend_order": "seeded shuffle per round",
+    "batch_size": 1,
+    "scope": "Python inference API including outputs; excludes loading and 561-feature extraction",
+    "isolation": "same process; no competing-load or CPU-frequency control"
+  },
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0",
+    "sklearn": "1.8.0",
+    "scipy": "1.18.1",
+    "threadpoolctl": "3.8.0",
+    "kerneloom": "0.1.0a1",
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libomp",
+        "version": null
+      }
+    ]
+  },
+  "results": {
+    "sklearn_fp32": {
+      "accuracy": 0.9182219205972175,
+      "macro_f1": 0.9174848069758234,
+      "test_examples": 2947,
+      "timing_rounds": [
+        {
+          "p50_ms": 0.021125,
+          "p95_ms": 0.023833
+        },
+        {
+          "p50_ms": 0.021167,
+          "p95_ms": 0.02375
+        },
+        {
+          "p50_ms": 0.0220415,
+          "p95_ms": 0.023709
+        },
+        {
+          "p50_ms": 0.021667,
+          "p95_ms": 0.023375
+        },
+        {
+          "p50_ms": 0.020834,
+          "p95_ms": 0.023417
+        }
+      ],
+      "model_bytes": null,
+      "parameter_bytes": 152984,
+      "median_p50_ms": 0.021167,
+      "median_p95_ms": 0.023709
+    },
+    "ort_fp32": {
+      "accuracy": 0.9182219205972175,
+      "macro_f1": 0.9174848069758234,
+      "test_examples": 2947,
+      "timing_rounds": [
+        {
+          "p50_ms": 0.004333,
+          "p95_ms": 0.004542
+        },
+        {
+          "p50_ms": 0.004416,
+          "p95_ms": 0.004586049999999999
+        },
+        {
+          "p50_ms": 0.004292,
+          "p95_ms": 0.004459
+        },
+        {
+          "p50_ms": 0.004333,
+          "p95_ms": 0.004541
+        },
+        {
+          "p50_ms": 0.004375,
+          "p95_ms": 0.004584
+        }
+      ],
+      "model_bytes": 153496,
+      "sha256": "58c864f90afa564c547a591e89834e3e4c6d96cc98914d8ec57b64a3ebda9eae",
+      "test_fidelity": {
+        "max_relative_l2": 0.0,
+        "min_cosine": 0.9999999999999998,
+        "mean_cosine": 1.0,
+        "exact_outputs_match": true,
+        "samples": 2947,
+        "by_condition": {
+          "activity-1": {
+            "max_relative_l2": 0.0,
+            "min_cosine": 0.9999999999999998,
+            "mean_cosine": 1.0,
+            "exact_outputs_match": true,
+            "samples": 496
+          },
+          "activity-2": {
+            "max_relative_l2": 0.0,
+            "min_cosine": 0.9999999999999998,
+            "mean_cosine": 1.0,
+            "exact_outputs_match": true,
+            "samples": 471
+          },
+          "activity-3": {
+            "max_relative_l2": 0.0,
+            "min_cosine": 0.9999999999999998,
+            "mean_cosine": 1.0,
+            "exact_outputs_match": true,
+            "samples": 420
+          },
+          "activity-4": {
+            "max_relative_l2": 0.0,
+            "min_cosine": 0.9999999999999998,
+            "mean_cosine": 1.0,
+            "exact_outputs_match": true,
+            "samples": 491
+          },
+          "activity-5": {
+            "max_relative_l2": 0.0,
+            "min_cosine": 0.9999999999999998,
+            "mean_cosine": 1.0,
+            "exact_outputs_match": true,
+            "samples": 532
+          },
+          "activity-6": {
+            "max_relative_l2": 0.0,
+            "min_cosine": 0.9999999999999998,
+            "mean_cosine": 1.0,
+            "exact_outputs_match": true,
+            "samples": 537
+          }
+        }
+      },
+      "task": {
+        "type": "classification",
+        "output": "values",
+        "labels_sha256": "8cea9b3ebd960dd4fc51429cc291aef1b5ab9b25a87265f3be9bc5cf0a1ba618",
+        "class_count": 6,
+        "reference": {
+          "examples": 2947,
+          "accuracy": 0.9182219205972175,
+          "macro_f1": 0.9174848069758234,
+          "per_class_f1": [
+            0.9042357274401474,
+            0.8991228070175439,
+            0.9074550128534704,
+            0.9130890052356021,
+            0.903863432165319,
+            0.9771428571428571
+          ],
+          "support": [
+            496,
+            471,
+            420,
+            491,
+            532,
+            537
+          ],
+          "confusion_matrix": [
+            [
+              491,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              59,
+              410,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              39,
+              27,
+              353,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              436,
+              53,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              28,
+              503,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              24,
+              513
+            ]
+          ]
+        },
+        "candidate": {
+          "examples": 2947,
+          "accuracy": 0.9182219205972175,
+          "macro_f1": 0.9174848069758234,
+          "per_class_f1": [
+            0.9042357274401474,
+            0.8991228070175439,
+            0.9074550128534704,
+            0.9130890052356021,
+            0.903863432165319,
+            0.9771428571428571
+          ],
+          "support": [
+            496,
+            471,
+            420,
+            491,
+            532,
+            537
+          ],
+          "confusion_matrix": [
+            [
+              491,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              59,
+              410,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              39,
+              27,
+              353,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              436,
+              53,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              28,
+              503,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              24,
+              513
+            ]
+          ]
+        },
+        "accuracy_delta": 0.0,
+        "macro_f1_delta": 0.0,
+        "prediction_agreement": 1.0,
+        "by_condition": {
+          "activity-1": {
+            "reference": {
+              "examples": 496,
+              "accuracy": 0.9899193548387096,
+              "macro_f1": 0.16582235731171902,
+              "per_class_f1": [
+                0.9949341438703141,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                496,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  491,
+                  2,
+                  3,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 496,
+              "accuracy": 0.9899193548387096,
+              "macro_f1": 0.16582235731171902,
+              "per_class_f1": [
+                0.9949341438703141,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                496,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  491,
+                  2,
+                  3,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-2": {
+            "reference": {
+              "examples": 471,
+              "accuracy": 0.8704883227176221,
+              "macro_f1": 0.1551267499054105,
+              "per_class_f1": [
+                0.0,
+                0.9307604994324631,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                471,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  59,
+                  410,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 471,
+              "accuracy": 0.8704883227176221,
+              "macro_f1": 0.1551267499054105,
+              "per_class_f1": [
+                0.0,
+                0.9307604994324631,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                471,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  59,
+                  410,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-3": {
+            "reference": {
+              "examples": 420,
+              "accuracy": 0.8404761904761905,
+              "macro_f1": 0.15222078482104354,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.9133247089262613,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                420,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  39,
+                  27,
+                  353,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 420,
+              "accuracy": 0.8404761904761905,
+              "macro_f1": 0.15222078482104354,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.9133247089262613,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                420,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  39,
+                  27,
+                  353,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-4": {
+            "reference": {
+              "examples": 491,
+              "accuracy": 0.8879837067209776,
+              "macro_f1": 0.15677813736066162,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.9406688241639698,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                491,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  436,
+                  53,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 491,
+              "accuracy": 0.8879837067209776,
+              "macro_f1": 0.15677813736066162,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.9406688241639698,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                491,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  436,
+                  53,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-5": {
+            "reference": {
+              "examples": 532,
+              "accuracy": 0.9454887218045113,
+              "macro_f1": 0.16199677938808374,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9719806763285024,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                532,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  28,
+                  503,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 532,
+              "accuracy": 0.9454887218045113,
+              "macro_f1": 0.16199677938808374,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9719806763285024,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                532,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  28,
+                  503,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-6": {
+            "reference": {
+              "examples": 537,
+              "accuracy": 0.9553072625698324,
+              "macro_f1": 0.16285714285714284,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9771428571428571
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                537
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  24,
+                  513
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 537,
+              "accuracy": 0.9553072625698324,
+              "macro_f1": 0.16285714285714284,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9771428571428571
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                537
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  24,
+                  513
+                ]
+              ]
+            }
+          }
+        },
+        "convention": "argmax class-index order; ties choose first; macro F1 over all output classes; zero denominator -> 0; confusion rows=true, columns=predicted; all batch rows included"
+      },
+      "median_p50_ms": 0.004333,
+      "median_p95_ms": 0.004542
+    },
+    "ort_dynamic_int8": {
+      "accuracy": 0.9185612487275195,
+      "macro_f1": 0.9177668660909114,
+      "test_examples": 2947,
+      "timing_rounds": [
+        {
+          "p50_ms": 0.005,
+          "p95_ms": 0.005209
+        },
+        {
+          "p50_ms": 0.005041,
+          "p95_ms": 0.005209
+        },
+        {
+          "p50_ms": 0.005125,
+          "p95_ms": 0.005375
+        },
+        {
+          "p50_ms": 0.005042,
+          "p95_ms": 0.005292
+        },
+        {
+          "p50_ms": 0.005125,
+          "p95_ms": 0.005375
+        }
+      ],
+      "model_bytes": 40963,
+      "sha256": "2c42693b454e60ba9829af693c09f342c9ee4ca3c08832fbcd741b3e4f97634e",
+      "test_fidelity": {
+        "max_relative_l2": 0.1679694867921895,
+        "min_cosine": 0.9865759939493559,
+        "mean_cosine": 0.9998260027996512,
+        "exact_outputs_match": true,
+        "samples": 2947,
+        "by_condition": {
+          "activity-1": {
+            "max_relative_l2": 0.04315123968319177,
+            "min_cosine": 0.999099214632212,
+            "mean_cosine": 0.9999936793864189,
+            "exact_outputs_match": true,
+            "samples": 496
+          },
+          "activity-2": {
+            "max_relative_l2": 0.11111013860172156,
+            "min_cosine": 0.994187838180166,
+            "mean_cosine": 0.9997972244149037,
+            "exact_outputs_match": true,
+            "samples": 471
+          },
+          "activity-3": {
+            "max_relative_l2": 0.09522810274151208,
+            "min_cosine": 0.9957621622891796,
+            "mean_cosine": 0.9998010233441759,
+            "exact_outputs_match": true,
+            "samples": 420
+          },
+          "activity-4": {
+            "max_relative_l2": 0.1679694867921895,
+            "min_cosine": 0.9865759939493559,
+            "mean_cosine": 0.9997124765680503,
+            "exact_outputs_match": true,
+            "samples": 491
+          },
+          "activity-5": {
+            "max_relative_l2": 0.13805948238541335,
+            "min_cosine": 0.9912803230487467,
+            "mean_cosine": 0.9997257020842378,
+            "exact_outputs_match": true,
+            "samples": 532
+          },
+          "activity-6": {
+            "max_relative_l2": 0.14698153093356045,
+            "min_cosine": 0.9897698767262296,
+            "mean_cosine": 0.9999190749854884,
+            "exact_outputs_match": true,
+            "samples": 537
+          }
+        }
+      },
+      "task": {
+        "type": "classification",
+        "output": "values",
+        "labels_sha256": "8cea9b3ebd960dd4fc51429cc291aef1b5ab9b25a87265f3be9bc5cf0a1ba618",
+        "class_count": 6,
+        "reference": {
+          "examples": 2947,
+          "accuracy": 0.9182219205972175,
+          "macro_f1": 0.9174848069758234,
+          "per_class_f1": [
+            0.9042357274401474,
+            0.8991228070175439,
+            0.9074550128534704,
+            0.9130890052356021,
+            0.903863432165319,
+            0.9771428571428571
+          ],
+          "support": [
+            496,
+            471,
+            420,
+            491,
+            532,
+            537
+          ],
+          "confusion_matrix": [
+            [
+              491,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              59,
+              410,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              39,
+              27,
+              353,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              436,
+              53,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              28,
+              503,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              24,
+              513
+            ]
+          ]
+        },
+        "candidate": {
+          "examples": 2947,
+          "accuracy": 0.9185612487275195,
+          "macro_f1": 0.9177668660909114,
+          "per_class_f1": [
+            0.9025735294117647,
+            0.897914379802415,
+            0.9074550128534704,
+            0.9144050104384134,
+            0.9061371841155235,
+            0.978116079923882
+          ],
+          "support": [
+            496,
+            471,
+            420,
+            491,
+            532,
+            537
+          ],
+          "confusion_matrix": [
+            [
+              491,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              60,
+              409,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              40,
+              27,
+              353,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              438,
+              51,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              29,
+              502,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              23,
+              514
+            ]
+          ]
+        },
+        "accuracy_delta": 0.000339328130302019,
+        "macro_f1_delta": 0.00028205911508805137,
+        "prediction_agreement": 0.997624703087886,
+        "by_condition": {
+          "activity-1": {
+            "reference": {
+              "examples": 496,
+              "accuracy": 0.9899193548387096,
+              "macro_f1": 0.16582235731171902,
+              "per_class_f1": [
+                0.9949341438703141,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                496,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  491,
+                  2,
+                  3,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 496,
+              "accuracy": 0.9899193548387096,
+              "macro_f1": 0.16582235731171902,
+              "per_class_f1": [
+                0.9949341438703141,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                496,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  491,
+                  2,
+                  3,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-2": {
+            "reference": {
+              "examples": 471,
+              "accuracy": 0.8704883227176221,
+              "macro_f1": 0.1551267499054105,
+              "per_class_f1": [
+                0.0,
+                0.9307604994324631,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                471,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  59,
+                  410,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 471,
+              "accuracy": 0.8683651804670913,
+              "macro_f1": 0.15492424242424244,
+              "per_class_f1": [
+                0.0,
+                0.9295454545454546,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                471,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  60,
+                  409,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-3": {
+            "reference": {
+              "examples": 420,
+              "accuracy": 0.8404761904761905,
+              "macro_f1": 0.15222078482104354,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.9133247089262613,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                420,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  39,
+                  27,
+                  353,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 420,
+              "accuracy": 0.8404761904761905,
+              "macro_f1": 0.15222078482104354,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.9133247089262613,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                420,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  40,
+                  27,
+                  353,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-4": {
+            "reference": {
+              "examples": 491,
+              "accuracy": 0.8879837067209776,
+              "macro_f1": 0.15677813736066162,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.9406688241639698,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                491,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  436,
+                  53,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 491,
+              "accuracy": 0.8920570264765784,
+              "macro_f1": 0.15715823466092574,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.9429494079655544,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                491,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  438,
+                  51,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-5": {
+            "reference": {
+              "examples": 532,
+              "accuracy": 0.9454887218045113,
+              "macro_f1": 0.16199677938808374,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9719806763285024,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                532,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  28,
+                  503,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 532,
+              "accuracy": 0.943609022556391,
+              "macro_f1": 0.16183107672469374,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9709864603481625,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                532,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  29,
+                  502,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-6": {
+            "reference": {
+              "examples": 537,
+              "accuracy": 0.9553072625698324,
+              "macro_f1": 0.16285714285714284,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9771428571428571
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                537
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  24,
+                  513
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 537,
+              "accuracy": 0.957169459962756,
+              "macro_f1": 0.16301934665398035,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.978116079923882
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                537
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  23,
+                  514
+                ]
+              ]
+            }
+          }
+        },
+        "convention": "argmax class-index order; ties choose first; macro F1 over all output classes; zero denominator -> 0; confusion rows=true, columns=predicted; all batch rows included"
+      },
+      "median_p50_ms": 0.005042,
+      "median_p95_ms": 0.005292
+    },
+    "ort_static_random_int8": {
+      "accuracy": 0.9192399049881235,
+      "macro_f1": 0.9185225355503585,
+      "test_examples": 2947,
+      "timing_rounds": [
+        {
+          "p50_ms": 0.004916,
+          "p95_ms": 0.005334
+        },
+        {
+          "p50_ms": 0.00475,
+          "p95_ms": 0.005167
+        },
+        {
+          "p50_ms": 0.004875,
+          "p95_ms": 0.005710099999999998
+        },
+        {
+          "p50_ms": 0.004833,
+          "p95_ms": 0.005625
+        },
+        {
+          "p50_ms": 0.004875,
+          "p95_ms": 0.005084
+        }
+      ],
+      "model_bytes": 42344,
+      "sha256": "488ab8d3c0d4f455aaf633cd7fbfa205752a902aff6d088eac7718c5b885a934",
+      "test_fidelity": {
+        "max_relative_l2": 0.23030205853668112,
+        "min_cosine": 0.9760015819345672,
+        "mean_cosine": 0.9998360192257794,
+        "exact_outputs_match": true,
+        "samples": 2947,
+        "by_condition": {
+          "activity-1": {
+            "max_relative_l2": 0.057875456225933944,
+            "min_cosine": 0.9985980380940516,
+            "mean_cosine": 0.9999859996811225,
+            "exact_outputs_match": true,
+            "samples": 496
+          },
+          "activity-2": {
+            "max_relative_l2": 0.17764537698042476,
+            "min_cosine": 0.9841656721774195,
+            "mean_cosine": 0.9997663303720556,
+            "exact_outputs_match": true,
+            "samples": 471
+          },
+          "activity-3": {
+            "max_relative_l2": 0.1949880842684135,
+            "min_cosine": 0.9808220795848585,
+            "mean_cosine": 0.9996695396771077,
+            "exact_outputs_match": true,
+            "samples": 420
+          },
+          "activity-4": {
+            "max_relative_l2": 0.23030205853668112,
+            "min_cosine": 0.9760015819345672,
+            "mean_cosine": 0.9997570310082476,
+            "exact_outputs_match": true,
+            "samples": 491
+          },
+          "activity-5": {
+            "max_relative_l2": 0.13195713971812795,
+            "min_cosine": 0.991558739193523,
+            "mean_cosine": 0.9998233687279312,
+            "exact_outputs_match": true,
+            "samples": 532
+          },
+          "activity-6": {
+            "max_relative_l2": 0.10372028528739169,
+            "min_cosine": 0.9948249829562241,
+            "mean_cosine": 0.9999735757143435,
+            "exact_outputs_match": true,
+            "samples": 537
+          }
+        }
+      },
+      "task": {
+        "type": "classification",
+        "output": "values",
+        "labels_sha256": "8cea9b3ebd960dd4fc51429cc291aef1b5ab9b25a87265f3be9bc5cf0a1ba618",
+        "class_count": 6,
+        "reference": {
+          "examples": 2947,
+          "accuracy": 0.9182219205972175,
+          "macro_f1": 0.9174848069758234,
+          "per_class_f1": [
+            0.9042357274401474,
+            0.8991228070175439,
+            0.9074550128534704,
+            0.9130890052356021,
+            0.903863432165319,
+            0.9771428571428571
+          ],
+          "support": [
+            496,
+            471,
+            420,
+            491,
+            532,
+            537
+          ],
+          "confusion_matrix": [
+            [
+              491,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              59,
+              410,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              39,
+              27,
+              353,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              436,
+              53,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              28,
+              503,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              24,
+              513
+            ]
+          ]
+        },
+        "candidate": {
+          "examples": 2947,
+          "accuracy": 0.9192399049881235,
+          "macro_f1": 0.9185225355503585,
+          "per_class_f1": [
+            0.9059040590405905,
+            0.9003285870755751,
+            0.9088575096277278,
+            0.9142259414225942,
+            0.9046762589928058,
+            0.9771428571428571
+          ],
+          "support": [
+            496,
+            471,
+            420,
+            491,
+            532,
+            537
+          ],
+          "confusion_matrix": [
+            [
+              491,
+              2,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              58,
+              411,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              38,
+              27,
+              354,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              437,
+              52,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              28,
+              503,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              24,
+              513
+            ]
+          ]
+        },
+        "accuracy_delta": 0.001017984390905946,
+        "macro_f1_delta": 0.0010377285745351017,
+        "prediction_agreement": 0.99830335934849,
+        "by_condition": {
+          "activity-1": {
+            "reference": {
+              "examples": 496,
+              "accuracy": 0.9899193548387096,
+              "macro_f1": 0.16582235731171902,
+              "per_class_f1": [
+                0.9949341438703141,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                496,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  491,
+                  2,
+                  3,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 496,
+              "accuracy": 0.9899193548387096,
+              "macro_f1": 0.16582235731171902,
+              "per_class_f1": [
+                0.9949341438703141,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                496,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  491,
+                  2,
+                  3,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-2": {
+            "reference": {
+              "examples": 471,
+              "accuracy": 0.8704883227176221,
+              "macro_f1": 0.1551267499054105,
+              "per_class_f1": [
+                0.0,
+                0.9307604994324631,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                471,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  59,
+                  410,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 471,
+              "accuracy": 0.8726114649681529,
+              "macro_f1": 0.15532879818594106,
+              "per_class_f1": [
+                0.0,
+                0.9319727891156463,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                471,
+                0,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  58,
+                  411,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-3": {
+            "reference": {
+              "examples": 420,
+              "accuracy": 0.8404761904761905,
+              "macro_f1": 0.15222078482104354,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.9133247089262613,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                420,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  39,
+                  27,
+                  353,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 420,
+              "accuracy": 0.8428571428571429,
+              "macro_f1": 0.1524547803617571,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.9147286821705426,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                420,
+                0,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  38,
+                  27,
+                  354,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-4": {
+            "reference": {
+              "examples": 491,
+              "accuracy": 0.8879837067209776,
+              "macro_f1": 0.15677813736066162,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.9406688241639698,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                491,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  436,
+                  53,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 491,
+              "accuracy": 0.890020366598778,
+              "macro_f1": 0.1569683908045977,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.9418103448275862,
+                0.0,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                491,
+                0,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  437,
+                  52,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-5": {
+            "reference": {
+              "examples": 532,
+              "accuracy": 0.9454887218045113,
+              "macro_f1": 0.16199677938808374,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9719806763285024,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                532,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  28,
+                  503,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 532,
+              "accuracy": 0.9454887218045113,
+              "macro_f1": 0.16199677938808374,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9719806763285024,
+                0.0
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                532,
+                0
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0,
+                  0,
+                  28,
+                  503,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "activity-6": {
+            "reference": {
+              "examples": 537,
+              "accuracy": 0.9553072625698324,
+              "macro_f1": 0.16285714285714284,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9771428571428571
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                537
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  24,
+                  513
+                ]
+              ]
+            },
+            "candidate": {
+              "examples": 537,
+              "accuracy": 0.9553072625698324,
+              "macro_f1": 0.16285714285714284,
+              "per_class_f1": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.9771428571428571
+              ],
+              "support": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                537
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  24,
+                  513
+                ]
+              ]
+            }
+          }
+        },
+        "convention": "argmax class-index order; ties choose first; macro F1 over all output classes; zero denominator -> 0; confusion rows=true, columns=predicted; all batch rows included"
+      },
+      "median_p50_ms": 0.004875,
+      "median_p95_ms": 0.005334
+    }
+  },
+  "limitations": [
+    "Single trained feature-based classifier, not a foundation model or pretrained adapter.",
+    "Single training seed; no confidence interval or robustness benchmark.",
+    "Kerneloom and direct INT8 baselines share ONNX Runtime quantization.",
+    "Test task metrics are reported after selection; selection uses validation fidelity only.",
+    "Published features exclude raw-sensor frontend cost from all timings."
+  ]
+}

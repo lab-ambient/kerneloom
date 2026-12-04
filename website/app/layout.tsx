@@ -3,6 +3,7 @@ import Link from "next/link";
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
+import "@fontsource/manrope/700.css";
 import "./style.css";
 import { Mark } from "@/components/Brand";
 import { site, repo, description } from "@/lib/site";
@@ -48,7 +49,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <nav aria-label="Main navigation">
             <Link href="/docs/getting-started/">Docs</Link>
             <Link href="/docs/models/">Models</Link>
-            <Link href="/docs/benchmarks/">Evidence</Link>
+            <Link href="/docs/deployment-results/">Evidence</Link>
             <a href={repo}>
               GitHub <span aria-hidden="true">↗</span>
             </a>

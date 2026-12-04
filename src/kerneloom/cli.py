@@ -38,6 +38,8 @@ def main(argv=None):
     opt.add_argument("--validation", required=True)
     opt.add_argument("--out", required=True)
     opt.add_argument("--settings", help="strict JSON object; keys documented in Settings")
+    opt.add_argument("--labels", help="validation labels for explicit classification selection")
+    opt.add_argument("--classification-output", help="explicit validation class-score binding")
     evaluation = sub.add_parser(
         "evaluate", help="compare a candidate with its reference on new data"
     )
@@ -83,7 +85,13 @@ def main(argv=None):
             if not isinstance(obj, dict):
                 raise ContractError("settings must be an object")
             result = optimize(
-                args.model, args.calibration, args.validation, args.out, Settings(**obj)
+                args.model,
+                args.calibration,
+                args.validation,
+                args.out,
+                Settings(**obj),
+                labels=args.labels,
+                classification_output=args.classification_output,
             )
             result = {
                 "status": result["status"],

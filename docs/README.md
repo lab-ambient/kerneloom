@@ -10,6 +10,7 @@ traceable experiment report. No training is required for the current workflow.
 | Check model and architecture coverage | [Model coverage](models.md) |
 | Supply my model and sensor windows | [Dataset contract](data-contract.md) |
 | Configure or automate commands | [CLI reference](cli.md) |
+| See measured deployment gains and all failed runs | [Deployment results](deployment-results.md) |
 | Understand the measurements | [Benchmark methodology](benchmarks.md) |
 | Deploy with Ambit | [Ambit integration](ambit.md) |
 | Compare Kerneloom, ONNX Runtime and Ambit | [Comparison](comparison.md) · [FAQ](faq.md) |

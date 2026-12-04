@@ -5,19 +5,35 @@
 [![Checks](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml/badge.svg)](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-46694f.svg)](LICENSE)
 
-Kerneloom is an open-source toolkit from **Lab Ambient** for running bounded INT8 quantization
+Kerneloom is an open-source toolkit from **Lab Ambient** for running bounded quantization and weight-storage
 experiments on existing ONNX sensor encoders. It compares each candidate with an optimized
 FP32 baseline, checks output fidelity, and selects a smaller or faster model only when your
-quality constraints pass. No model training or GPU is required for the included workflow.
+quality and resource constraints pass. No model training or GPU is required for the included workflow.
 
 [Website](https://lab-ambient.github.io/kerneloom/) · [Documentation](docs/README.md) ·
 [Quick start](#quick-start) · [FAQ](docs/faq.md) · [Roadmap](docs/roadmap.md)
 
 **Status: experimental alpha.** The quick-start models are synthetic, untrained fixtures.
-A separate [UCI HAR case study](experiments/uci-har/README.md) trains a small feature classifier
-on real data and reports accuracy, size and latency. Default numerical gates reject its INT8
-candidates; their smaller files do not deliver a speedup on the tested CPU. Pretrained sensor
-encoder validation and production support remain future work. See the [validation record](docs/validation.md).
+Pretrained sensor encoder validation and production support remain future work.
+
+## Measured deployment gains
+
+A [six-model sensor study on two platforms](https://lab-ambient.github.io/kerneloom/docs/deployment-results/)
+compares the same execution paths under fixed quality and resource budgets:
+
+| Environment / models | Selected representation | File reduction | Independent result |
+|---|---|---|---|
+| Linux x86_64 / three larger MLPs | Dynamic INT8 | 74.5% | 9.5–21.4% lower p50 than ORT FP32; task budgets pass |
+| macOS ARM / six MLPs | FP16 weight storage, FP32 compute | 49.3–49.8% | Accuracy unchanged; 5/6 meet ≤5% latency regression |
+
+The sixth ARM run regressed 5.2%, and one smaller Linux model had no feasible candidate.
+Both remain in the evidence. Direct ORT INT8 or the identical manual storage transform can
+produce the same graphs; this is not a speedup over those equivalent recipes. Kerneloom
+adds automated comparison, budget gates and traceable decisions. No consistent RAM benefit
+was established. The storage and INT8-only protocols share test subjects; their comparison is not an
+independent external test. Full protocols, all baselines and raw records are in
+[experiments/dsads](experiments/dsads/README.md). The
+[UCI HAR results](experiments/uci-har/README.md) remain available.
 
 ## Quick start
 
@@ -45,9 +61,9 @@ There is no published PyPI release yet. For a standard virtual environment, see
 | Stage | Behavior | Artifact |
 |---|---|---|
 | Inspect | Validate fixed shapes, tensor types and supported graph structure | JSON model summary |
-| Optimize | Try dynamic INT8, static QDQ and bounded node exclusions | Candidate ONNX graphs |
+| Optimize | Try dynamic INT8, static QDQ, node exclusions and optional FP16 storage | Candidate ONNX graphs |
 | Compare | Measure numerical fidelity, graph bytes and warmed CPU latency | JSON and HTML report |
-| Select | Require exact discrete outputs, numeric thresholds and objective improvement | `selected.onnx`, when feasible |
+| Select | Require exact discrete outputs, declared quality/resource gates and objective improvement | `selected.onnx`, when feasible |
 | Evaluate | Compare against FP32 on independent examples; optionally supply class labels | JSON fidelity and classification metrics |
 | Export | Package compatible graphs for Ambit Runtime | Model package with conformance cases |
 
@@ -114,7 +130,8 @@ dependency: use the resulting graph in a compatible runtime. Read the
 - CPUExecutionProvider; dynamic INT8 MatMul/Gemm and static QDQ INT8 MatMul/Gemm/Conv recipes.
 - Random and amplitude/boolean-coverage-stratified calibration, plus single-node exclusions.
 - Per-condition fidelity, exact discrete-output comparison, graph size and warmed p50/p95 timing.
-- Optional labeled classification evaluation with explicit score bindings and per-class metrics.
+- Optional classification selection/evaluation with explicit labels, score bindings and per-class recall budgets.
+- FP16 weight storage with FP32 compute, repeated timing, minimum size gain and maximum latency regression.
 - Split contamination checks, failed-candidate records and reproducible settings/hashes.
 
 The [model coverage guide](docs/models.md) and [compatibility table](docs/getting-started.md#compatibility) list limits. Fidelity is not task

@@ -10,8 +10,8 @@ an incomplete output directory during final file moves, so report.json is the co
 record. Source files must remain stable while reading (no hostile concurrent mutation defense).
 
 Candidate graph build/execution errors are isolated. A broken reference, malformed dataset,
-invalid settings or split leakage aborts the experiment. A smaller graph that fails numerical
-constraints is not selected. Discrete outputs are compared exactly.
+invalid settings or split leakage aborts the experiment. A smaller graph that fails the declared quality or resource
+policy is not selected. Numerical fidelity is the default; classification selection is explicit. Discrete outputs are compared exactly.
 
 The generated graph is not inherently portable across all ORT versions. Record the build
 backend and verify against the intended Runtime. The core permits only stock ONNX input
