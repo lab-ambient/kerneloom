@@ -21,6 +21,10 @@ public class SmokeTest {
             ? new File(context.getFilesDir(), "instrumentation-" + System.nanoTime())
             : new File(exported, "kerneloom");
     JSONObject result = new BenchRunner(context, output, s -> {}).run(true, 0);
+    assertEquals(
+        result.getString("bundle_sha256"),
+        BenchRunner.hash(
+            java.nio.file.Files.readAllBytes(new File(output, "manifest.json").toPath())));
     assertTrue(result.getBoolean("complete"));
     assertTrue(result.getBoolean("smoke_only"));
     JSONArray cases = result.getJSONArray("cases");

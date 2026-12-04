@@ -109,12 +109,13 @@ jobs:
       - name: Verify exported native evidence
         run: |
           .mobile-env/bin/python - <<'PY'
-          import json
+          import json, hashlib
           from pathlib import Path
           files = list(Path("android/app/build/outputs/connected_android_test_additional_output").rglob("results.json"))
           assert files, "Native result files were not exported by Android Gradle Plugin"
           for path in files:
               result = json.loads(path.read_text())
+              assert hashlib.sha256((path.parent / "manifest.json").read_bytes()).hexdigest() == result["bundle_sha256"]
               assert result["complete"] and result["smoke_only"] and len(result["cases"]) == 42
               print(json.dumps({"file": str(path), "accepted": sum(c["status"] == "ok" for c in result["cases"]), "incompatible": [c["id"] for c in result["cases"] if c["status"] == "incompatible"]}))
           PY

@@ -107,9 +107,13 @@ public final class BenchRunner {
   }
 
   private void save(String name, JSONObject value) throws Exception {
+    saveBytes(name, value.toString(2).getBytes(StandardCharsets.UTF_8));
+  }
+
+  private void saveBytes(String name, byte[] bytes) throws Exception {
     File tmp = new File(out, name + ".tmp");
     try (FileOutputStream s = new FileOutputStream(tmp)) {
-      s.write(value.toString(2).getBytes(StandardCharsets.UTF_8));
+      s.write(bytes);
       s.getFD().sync();
     }
     if (!tmp.renameTo(new File(out, name))) throw new IOException("Cannot commit report");
@@ -154,7 +158,7 @@ public final class BenchRunner {
         .put("energy_j", JSONObject.NULL)
         .put("energy_unavailable_reason", "No calibrated power instrument integrated")
         .put("initial_telemetry", telemetry());
-    save("manifest.json", m);
+    saveBytes("manifest.json", manifestBytes);
     save("results.json", report);
     JSONArray cases = m.getJSONArray("cases");
     int rounds = smoke ? 1 : protocol.getInt("rounds");
