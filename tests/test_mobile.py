@@ -527,3 +527,50 @@ def test_published_evidence_recomputes_and_detects_tampering(tmp_path):
         stream.write(b"tampered")
     with pytest.raises(ValueError, match="checksum mismatch"):
         verify(root)
+
+
+def test_supplementary_profile_collector_only_reads_existing_quality_jobs(tmp_path):
+    from quality_profiles import collect
+
+    root, bundle = fixture_bundle(tmp_path)
+    plan = make_plan(bundle, root, "device", "onnx_cpu")
+    source = tmp_path / "state"
+    write(source / "plan.json", plan)
+    state = {
+        "complete": True,
+        "plan_sha256": digest(source / "plan.json"),
+        "jobs": {
+            c["id"]: {
+                t["key"]: {"status": "done", "job_id": c["id"] + "-" + t["key"]} for t in c["tasks"]
+            }
+            for c in plan["cases"]
+        },
+    }
+    write(source / "state.json", state)
+    called = []
+
+    class ReadOnlyClient:
+        def get_job(self, ident):
+            called.append(ident)
+            return SimpleNamespace(
+                get_status=lambda: SimpleNamespace(success=True),
+                download_profile=lambda: {
+                    "execution_summary": {
+                        "all_inference_times": [100, 200],
+                        "estimated_inference_time": 100,
+                    }
+                },
+            )
+
+    result = collect(ReadOnlyClient(), source, tmp_path / "profiles")
+    assert result["hardware_jobs_submitted"] == 0
+    assert len(called) == 6
+    assert all("validation-" in j or "test-" in j for j in called)
+    assert all(
+        r["trace_median_ms"] == 0.15 and r["trace_samples"] == 2 and r["requested_input_count"] == 4
+        for r in result["records"]
+    )
+    (source / "plan.json").write_text("{}")
+    with pytest.raises(ValueError, match="hash-matched"):
+        collect(ReadOnlyClient(), source, tmp_path / "bad")
+    assert len(called) == 6
