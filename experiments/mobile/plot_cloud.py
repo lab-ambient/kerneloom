@@ -27,6 +27,93 @@ PANELS = {
 }
 
 
+def plot_tradeoff(root, out):
+    result = json.loads((root / "original-har7" / "summary.json").read_text())
+    if not result["complete"]:
+        raise ValueError("plot requires a complete panel")
+    rows = [r for r in result["rows"] if r["status"] == "ok"]
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "svg.fonttype": "none"})
+    fig, ax = plt.subplots(figsize=(10, 5.8))
+    fig.set_facecolor("#faf9f6")
+    ax.set_facecolor("#faf9f6")
+    offsets = {
+        "fp32": (6, 8),
+        "direct_dynamic_int8": (7, 7),
+        "direct_static_qdq": (7, 8),
+        "weighted_fp32": (-5, 19),
+        "weighted_dynamic_int8": (7, -18),
+        "weighted_static_qdq": (7, 8),
+    }
+    for row in rows:
+        proposed = row["arm"].startswith("weighted")
+        color = "#a4543d" if proposed else "#536b77"
+        values = np.asarray(row["vendor_trace_round_median_ms"]) * 1000
+        x, y = row["vendor_trace_median_ms"] * 1000, row["test"]["accuracy"] * 100
+        ax.plot([min(values), max(values)], [y, y], color=color, alpha=0.25, linewidth=2)
+        ax.scatter([x], [y], color=color, s=80 if row["arm"] == "weighted_fp32" else 45, zorder=3)
+        ax.annotate(
+            LABELS[row["arm"]] + f"\n{x:g} µs · {y:.3f}%",
+            (x, y),
+            xytext=offsets[row["arm"]],
+            textcoords="offset points",
+            fontsize=9,
+            color=color,
+        )
+    front = [
+        r
+        for r in rows
+        if not any(
+            o["vendor_trace_median_ms"] <= r["vendor_trace_median_ms"]
+            and o["test"]["accuracy"] >= r["test"]["accuracy"]
+            and (
+                o["vendor_trace_median_ms"] < r["vendor_trace_median_ms"]
+                or o["test"]["accuracy"] > r["test"]["accuracy"]
+            )
+            for o in rows
+        )
+    ]
+    front.sort(key=lambda r: r["vendor_trace_median_ms"])
+    ax.plot(
+        [r["vendor_trace_median_ms"] * 1000 for r in front],
+        [r["test"]["accuracy"] * 100 for r in front],
+        color="#9c9d91",
+        linestyle=":",
+        linewidth=1,
+        zorder=1,
+    )
+    ax.set(
+        xlabel="Inference latency (µs) · lower is better",
+        ylabel="Full test accuracy (%) · higher is better",
+        xlim=(25, 108),
+        ylim=(91.25, 91.82),
+    )
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(alpha=0.12)
+    fig.suptitle(
+        "An additional measured trade-off",
+        x=0.08,
+        ha="left",
+        fontsize=20,
+        fontweight="bold",
+        y=0.99,
+    )
+    ax.set_title(
+        "UCI HAR · CNN seed 7 · Samsung Galaxy S24 (Family) CPU", loc="left", fontsize=11, pad=15
+    )
+    fig.text(
+        0.08,
+        0.02,
+        "Dots: median of five raw-trace job medians. Lines: observed min–max, not confidence intervals.\nDotted frontier uses aggregate measurements only. Overlapping ranges do not establish statistical superiority.",
+        fontsize=9,
+        color="#44555b",
+    )
+    fig.tight_layout(rect=[0, 0.09, 1, 0.94])
+    out.mkdir(parents=True, exist_ok=True)
+    for suffix in ("svg", "png"):
+        fig.savefig(out / f"qualcomm-har-tradeoff.{suffix}", dpi=180, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
 def plot(root, out):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "svg.fonttype": "none"})
     figure, axes = plt.subplots(4, 2, figsize=(13, 15), gridspec_kw={"width_ratios": [1.2, 1]})
@@ -110,5 +197,8 @@ if __name__ == "__main__":
         "--results", type=Path, default=Path("experiments/mobile/results/qualcomm-full")
     )
     parser.add_argument("--out", type=Path, default=Path("docs/assets"))
+    parser.add_argument("--tradeoff-only", action="store_true")
     args = parser.parse_args()
-    plot(args.results, args.out)
+    plot_tradeoff(args.results, args.out)
+    if not args.tradeoff_only:
+        plot(args.results, args.out)

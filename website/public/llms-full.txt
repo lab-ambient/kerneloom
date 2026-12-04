@@ -1782,6 +1782,8 @@ Each of the six executable arms has one compile job, five profiling jobs, all **
 
 “Raw trace median” is the median of five per-job medians. “Raw trace p95” is the median of five per-job p95 values. All service-reported samples, including initial calls, are included. Vendor estimates are a separate median of the five `estimated_inference_time` fields. These are not independently measured application end-to-end timings or worst-case bounds. In all 30 profiles of this completed panel, the vendor estimate equals the minimum value in the raw trace; it is not the trace median. [Qualcomm describes these measurements as inference-framework microbenchmarks](https://workbench.aihub.qualcomm.com/docs/hub/how-inference-jobs-work.html), with per-layer instrumentation in a separate pass. We preserve both the minimum-based estimates and the full-trace statistics rather than treating them as interchangeable.
 
+![Six recipes by test accuracy and inference latency; weighted FP32 adds a middle trade-off point, while direct QDQ is fastest. Horizontal lines show the observed timing range.](https://raw.githubusercontent.com/lab-ambient/kerneloom/main/docs/assets/qualcomm-har-tradeoff.svg)
+
 ### What improved
 
 Weighted low-rank FP32 and direct dynamic INT8 both classify **2,699/2,947** test windows correctly (**91.5847%**). Weighted FP32 has slightly higher macro F1 (91.6578% versus 91.6527%). Its aggregate raw trace median is **40 versus 54 µs: 25.93% lower latency**, or 1.35× the inverse-latency ratio. Vendor medians also favor it, 39 versus 53 µs. Test recall's largest class-level decrease against that direct control is 0.202 percentage points.

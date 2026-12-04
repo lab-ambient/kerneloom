@@ -853,6 +853,11 @@ footer small {
   min-width: 0;
   font-size: 16px;
 }
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
 .prose h1 {
   font-size: 44px;
   margin: 20px 0 30px;
