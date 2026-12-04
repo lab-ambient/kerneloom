@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "purpose": "Validation-only algebraic rewrite and runtime audit; no retraining or test-driven selection",
+  "models": ["cnn-seed-7", "cnn-seed-19", "tcn-seed-7", "tcn-seed-19", "attention-seed-7", "attention-seed-19"],
+  "transforms": ["direct", "lift_h", "lift_w", "global_pool", "pointwise", "equalize", "equalize_lift_h", "equalize_lift_w"],
+  "direct_recipes": ["fp32", "dynamic_int8", "qdq_u8s8_conv", "qdq_u8s8_all", "qdq_s8s8_all", "qdq_u8u8_all", "qdq_s8s8_entropy", "qdq_s8s8_percentile"],
+  "rewrite_recipes": ["fp32", "dynamic_int8", "qdq_u8s8_conv"],
+  "calibration_count": 64,
+  "seed": 20261205,
+  "quality": {"min_accuracy": 0.75, "max_accuracy_drop": 0.0, "max_macro_f1_drop": 0.0, "max_class_recall_drop": 0.05},
+  "conditions": ["clean", "noise_sigma_0.03", "gain_1.05", "first_channel_mean_imputed"],
+  "equivalence": {"atol": 0.0001, "rtol": 0.0001},
+  "host_timing": {"threads": 1, "rounds": 5, "warmup": 50, "repeats": 300},
+  "runtime_audit": {"threads": [1, 2, 4], "memory": ["default", "no_arena", "no_pattern"], "io": ["run", "prebound"], "spinning": "0", "rounds": 3, "warmup": 50, "repeats": 300},
+  "selection": "Both direct and rewritten candidates must pass all validation conditions against original FP32. Rewritten selection additionally passes all conditions against selected tuned direct. Fastest five-round median selects each arm; every candidate and failure remains. Runtime audit is separate and does not reselect graphs. At most two follow-up cloud panels are chosen by validation speed ratio, preferring distinct architecture families, before any test output is evaluated.",
+  "disclosure": "Established identities and cross-layer equalization; no novelty claim. ALL ORT graph optimizations remain enabled for both controls and candidates. Host settings gains available to direct ORT are not Kerneloom algorithm gains. Public cohorts already used: exploratory, not untouched test evidence. Unsupported transformations are retained as failures."
+}

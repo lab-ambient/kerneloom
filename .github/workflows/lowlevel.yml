@@ -1,0 +1,34 @@
+name: lowlevel-validation-audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [uci-har, dsads]
+    env:
+      PYTHONPATH: src
+      DATASET: ${{ matrix.dataset }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .audit-env
+          uv pip install --python .audit-env/bin/python -r experiments/mobile/requirements.txt pytest
+          .audit-env/bin/python -m pytest tests/test_rewrites.py -q
+      - run: .audit-env/bin/python experiments/sequence-models/prepare.py --dataset "$DATASET" --out artifacts/source
+      - run: .audit-env/bin/python experiments/mobile/lowlevel.py --source artifacts/source --out artifacts/lowlevel
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lowlevel-${{ matrix.dataset }}
+          path: artifacts/lowlevel/
+          if-no-files-found: error
+          retention-days: 30
