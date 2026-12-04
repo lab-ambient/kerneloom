@@ -55,8 +55,8 @@ def validate_suite(suite, specs):
                 if (
                     isinstance(amount, bool)
                     or not isinstance(amount, (int, float))
-                    or not math.isfinite(amount)
                     or abs(amount) > float(np.finfo(np.float32).max)
+                    or not math.isfinite(amount)
                     or (kind == "noise" and amount <= 0)
                 ):
                     raise ContractError("stress amount must be finite; noise std must be positive")
@@ -80,8 +80,8 @@ def validate_suite(suite, specs):
                     if (
                         isinstance(fill, bool)
                         or not isinstance(fill, (int, float))
-                        or not math.isfinite(fill)
                         or abs(fill) > float(np.finfo(np.float32).max)
+                        or not math.isfinite(fill)
                     ):
                         raise ContractError("float dropout requires finite float32 fill")
                 else:

@@ -270,3 +270,87 @@ def test_cli_stress_end_to_end(fixture, tmp_path, capsys):
     report = read_json(dest / "report.json")
     assert report["search"]["strategy"] == "beam"
     assert report["stress_suite"]["seed"] == 31
+
+
+def test_joint_restore_solves_two_independent_sensitive_branches(tmp_path):
+    """An engineered counterexample: every single-node restore must still fail.
+
+    Large outlier weights on a zero input component destroy small weights in two
+    branches. Keeping both tiny branches FP32 can still compress the large branch.
+    This verifies mechanism, not accuracy on a real sensor dataset.
+    """
+    from onnx import TensorProto, helper, numpy_helper
+
+    rng = np.random.default_rng(29)
+    specs = [("bulk", 128), ("sensitive_a", 16), ("sensitive_b", 16)]
+    inputs, targets, nodes, weights = [], [], [], []
+    for name, dim in specs:
+        inputs.append(helper.make_tensor_value_info(name, TensorProto.FLOAT, [1, dim]))
+        targets.append(helper.make_tensor_value_info(name + "_out", TensorProto.FLOAT, [1, dim]))
+        weight = rng.normal(0, 0.05, (dim, dim)).astype("f4")
+        if name != "bulk":
+            weight[0] = 100
+        weights.append(numpy_helper.from_array(weight, name + "_w"))
+        nodes.append(helper.make_node("MatMul", [name, name + "_w"], [name + "_out"], name=name))
+    graph = helper.make_model(
+        helper.make_graph(nodes, "engineered_precision_case", inputs, targets, weights),
+        opset_imports=[helper.make_opsetid("", 18)],
+        ir_version=10,
+    )
+    onnx.save(graph, tmp_path / "model.onnx")
+    for split in ("calibration", "validation", "test"):
+        arrays = {}
+        for name, dim in specs:
+            arrays[name] = rng.normal(size=(24, 1, dim)).astype("f4")
+            if name != "bulk":
+                arrays[name][:, :, 0] = 0
+        np.savez(tmp_path / f"{split}.npz", **arrays)
+        write_json(
+            tmp_path / f"{split}.json",
+            {
+                "version": 1,
+                "arrays": f"{split}.npz",
+                "samples": [
+                    {"id": f"{split}-{i}", "group": split, "condition": "engineered"}
+                    for i in range(24)
+                ],
+            },
+        )
+    report = optimize(
+        tmp_path / "model.onnx",
+        tmp_path / "calibration.json",
+        tmp_path / "validation.json",
+        tmp_path / "run",
+        Settings(search_strategy="beam", max_candidates=8, repeats=3, warmup=1),
+    )
+    singles = [
+        c for c in report["candidates"] if c["status"] == "ok" and len(c["excluded_nodes"]) <= 1
+    ]
+    assert singles and all(not c["quality_pass"] for c in singles)
+    assert report["selected"] is not None
+    winner = next(c for c in report["candidates"] if c["name"] == report["selected"])
+    assert set(winner["excluded_nodes"]) == {"sensitive_a", "sensitive_b"}
+    assert winner["size_bytes"] < report["baseline"]["size_bytes"] * 0.5
+    heldout = evaluate(
+        tmp_path / "model.onnx",
+        tmp_path / "run/selected.onnx",
+        tmp_path / "test.json",
+        tmp_path / "run",
+    )
+    assert heldout["quality_pass"]
+
+
+def test_new_demo_is_atomic_and_records_suite(tmp_path, capsys):
+    target = tmp_path / "demo"
+    assert (
+        main(["demo", "--run", "--architecture", "tcn", "--mixed-precision", "--out", str(target)])
+        == 0
+    )
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["synthetic"]
+    report = read_json(target / "run/report.json")
+    assert report["settings"]["search_strategy"] == "beam"
+    assert len(report["stress_suite"]["scenarios"]) == 3
+    assert (target / "stress.json").is_file()
+    assert main(["demo", "--mixed-precision", "--out", str(tmp_path / "invalid")]) == 2
+    assert not (tmp_path / "invalid").exists()

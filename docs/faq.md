@@ -84,3 +84,23 @@ Six ARM storage candidates reduced files 49.3–49.8% with unchanged test accura
 passed independent latency confirmation, one failed at 5.2% regression. Equivalent direct
 recipes produce the same graphs. The benefit of Kerneloom is automatically testing and
 selecting under explicit budgets; there is no claim of faster execution than those recipes.
+
+## Does Kerneloom have mixed-precision quantization?
+
+Yes: optional greedy/beam search can retain multiple target nodes in FP32 while applying
+ORT static per-channel INT8 QDQ to other eligible nodes. It is a budgeted two-tier exclusion
+search, not arbitrary bit-width assignment or a custom kernel. FP16 weight storage remains a
+separate option with FP32 computation. See [the complete algorithm](mixed-precision.md).
+
+## Is this an original quantization algorithm?
+
+No originality claim is established. ORT provides the quantizers; sensitivity-guided mixed
+precision and beam search have prior art. The toolkit implements explicit stress-aware
+selection, candidate budgets and reproducible evaluation. Read [all comparison outcomes](mixed-precision-results.md)
+before inferring an advantage over direct recipes or random search.
+
+## Does passing stress tests mean my model is fully robust?
+
+No. It means the candidate passed the declared finite scenarios and quality thresholds on
+the supplied data. A weak FP32 reference can remain weak under stress. Absolute task scores,
+optional minimum accuracy, independent recordings and target-device checks still matter.

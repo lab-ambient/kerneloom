@@ -13,9 +13,12 @@
 - [deployment-results](https://lab-ambient.github.io/kerneloom/docs/deployment-results/)
 - [faq](https://lab-ambient.github.io/kerneloom/docs/faq/)
 - [getting-started](https://lab-ambient.github.io/kerneloom/docs/getting-started/)
+- [mixed-precision-results](https://lab-ambient.github.io/kerneloom/docs/mixed-precision-results/)
+- [mixed-precision](https://lab-ambient.github.io/kerneloom/docs/mixed-precision/)
 - [models](https://lab-ambient.github.io/kerneloom/docs/models/)
 - [onnx-quantization-guide](https://lab-ambient.github.io/kerneloom/docs/onnx-quantization-guide/)
 - [roadmap](https://lab-ambient.github.io/kerneloom/docs/roadmap/)
+- [stress-testing](https://lab-ambient.github.io/kerneloom/docs/stress-testing/)
 - [troubleshooting](https://lab-ambient.github.io/kerneloom/docs/troubleshooting/)
 - [validation](https://lab-ambient.github.io/kerneloom/docs/validation/)
 

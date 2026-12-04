@@ -40,7 +40,7 @@ unknown keys and non-finite values are rejected.
 | `seed` | Seed for reproducible calibration selection |
 | `repeats`, `warmup` | Measured invocations and excluded warmup invocations |
 | `threads` | ORT intra-op threads; candidates and baseline share the setting |
-| `max_candidates` | Upper bound on the predefined recipe list, not a promise to generate that many |
+| `max_candidates` | Total candidate-attempt budget (1–32), including probes and failures; not a promise to use it all |
 | `max_relative_l2` | Maximum allowed relative L2 error |
 | `min_cosine` | Minimum allowed cosine similarity |
 | `objective` | `size` minimizes graph bytes; `latency` minimizes measured p50 |
@@ -131,3 +131,26 @@ to 0 (no minimum size budget), and `timing_rounds` to 1. The optional storage re
 after existing candidates; set max_candidates high enough to include it. It stores weights as
 FP16 but restores FP32 computation via Cast; it does not promise half the RAM or faster inference.
 A validation pass is not a guarantee of held-out or target-device performance.
+
+## Mixed precision and stress testing
+
+`demo --run --architecture tcn --mixed-precision --out DIR` runs a complete synthetic beam
+search with explicit input stress scenarios. `--mixed-precision` requires `--run`.
+
+`optimize --stress-suite FILE` applies a strict version-1 perturbation suite during selection.
+`evaluate --run DIR` automatically reuses that suite; an explicitly different `--stress-suite`
+is rejected. Without `--run`, `evaluate --stress-suite FILE` measures an arbitrary comparison
+without development-split provenance checks.
+
+Additional settings:
+
+| Setting | Default | Contract |
+|---|---|---|
+| `search_strategy` | `recipes` | `recipes`, `random`, `greedy`, or `beam` |
+| `beam_width` | `3` | Integer 1–8; used by beam search |
+| `min_accuracy` | `null` | Optional absolute floor 0–1; requires classification policy |
+
+Read the [algorithm and ordering](mixed-precision.md) and [stress schema](stress-testing.md).
+Every declared stress scenario must pass. Evaluation with a prior run returns `quality_pass`
+(or null if classification labels are missing), and `resource_pass: null` because target latency
+is not remeasured by `evaluate`. A zero exit code means evaluation completed, not that quality passed.

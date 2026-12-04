@@ -1,0 +1,29 @@
+name: reproduce-mixed-precision
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: uv sync --locked
+      - name: Reproduce the fixed six-model source protocol
+        run: uv run --with-requirements experiments/dsads/requirements.txt python experiments/dsads/run.py --out artifacts/dsads-v1
+      - name: Run every search arm and independent evaluation
+        run: uv run python experiments/mixed-precision/run.py --source artifacts/dsads-v1 --out artifacts/mixed-precision-v1
+      - name: Publish lossless raw evidence and compact comparison
+        run: uv run python experiments/mixed-precision/summarize.py --input artifacts/mixed-precision-v1/results.json --platform linux --source artifacts/dsads-v1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mixed-precision-study
+          path: |
+            experiments/mixed-precision/results-linux.json
+            experiments/mixed-precision/raw-linux.json.gz
+            docs/mixed-precision-results.md

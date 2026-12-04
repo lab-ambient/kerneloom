@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — budgeted mixed precision
+
+- Joint INT8/FP32 exclusion search with measured sensitivity, bounded greedy/beam proposals and a seeded random baseline.
+- Explicit deterministic noise, offset, gain and input/mask dropout suites; every scenario participates in quality acceptance.
+- Saved-suite and quality-policy reuse during independent evaluation, optional absolute classification accuracy floors.
+- One-command mixed-precision demo, precision-plan/operator evidence and per-scenario HTML reports.
+- Frozen six-model, five-arm DSADS comparison with complete compressed records and matched direct ORT baselines.
+- Regression coverage for joint sensitive-layer restoration, stress determinism, invalid contracts and holdout protection.
+
+
 ## 0.1.0a1 — unreleased
 
 The first version of Kerneloom provides a complete offline ONNX optimization workflow.

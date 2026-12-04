@@ -25,7 +25,8 @@ Kerneloom does not claim better numerical kernels than ORT; it uses ORT's implem
 
 The current calibration sampler groups records by input amplitude and boolean coverage. It
 is a general heuristic, not learned sensor semantics, an activity classifier or a pretrained
-embedding model. Real encoder adapters and labeled task evaluation remain planned work.
+embedding model. Labeled task selection/evaluation and budgeted joint precision search are implemented;
+pretrained encoder adapters remain planned work. See [mixed precision](mixed-precision.md).
 
 
 ## PyTorch export and OpenVINO optimization

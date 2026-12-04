@@ -1,11 +1,15 @@
 # Roadmap
 
 Current capabilities: fixed-shape ONNX inspection, runtime compatibility checks, split checks,
-actual ORT INT8 candidates, coverage sampling, one-node exclusion candidates, per-batch-row
+actual ORT INT8 candidates, coverage sampling, one-node and joint INT8/FP32 exclusion candidates, per-batch-row
 fidelity, latency/size measurement, constraint-based selection and reports. Includes runtime
 diagnostics, one-command synthetic examples across five graph families, explicit labeled
 classification selection/evaluation, repeated timing, deployment budgets, optional FP16
 weight storage with FP32 compute and an optional Ambit package bridge.
+
+Budgeted greedy/beam/random search, explicit seeded noise/offset/gain/dropout suites and
+saved-policy held-out stress evaluation are implemented. See the [mixed-precision guide](mixed-precision.md).
+These capabilities are not an established original algorithm or a universal robustness guarantee.
 
 A separate [UCI HAR case study](../experiments/uci-har/README.md) provides one real-data feature
 classifier example. Its negative selection and latency results are part of the evidence.

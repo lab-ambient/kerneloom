@@ -64,7 +64,7 @@ class Settings:
         if self.min_accuracy is not None and (
             isinstance(self.min_accuracy, bool)
             or not isinstance(self.min_accuracy, (int, float))
-            or not math.isfinite(self.min_accuracy)
+            or (isinstance(self.min_accuracy, float) and not math.isfinite(self.min_accuracy))
             or not 0 <= self.min_accuracy <= 1
             or self.quality_policy != "classification"
         ):
@@ -85,7 +85,11 @@ class Settings:
                 raise ContractError(f"{name} must be an integer in [{lo}, {hi}]")
         for name in ("max_relative_l2", "min_cosine"):
             v = getattr(self, name)
-            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            if (
+                isinstance(v, bool)
+                or not isinstance(v, (int, float))
+                or (isinstance(v, float) and not math.isfinite(v))
+            ):
                 raise ContractError(f"{name} must be finite")
         if not 0 <= self.max_relative_l2 <= 10 or not -1 <= self.min_cosine <= 1:
             raise ContractError("quality thresholds out of range")
@@ -101,7 +105,7 @@ class Settings:
             if (
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
-                or not math.isfinite(value)
+                or (isinstance(value, float) and not math.isfinite(value))
                 or not 0 <= value < 1
             ):
                 raise ContractError(f"{name} must be finite in [0, 1)")
@@ -110,7 +114,7 @@ class Settings:
             if (
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
-                or not math.isfinite(value)
+                or (isinstance(value, float) and not math.isfinite(value))
                 or value <= 0
             ):
                 raise ContractError("max_latency_ratio must be finite and positive")
@@ -145,6 +149,7 @@ def choose(candidates, baseline, settings):
 
 def report_html(report):
     rows = []
+    stress_rows = []
     for c in [report["baseline"], *report["candidates"]]:
         values = [
             c["name"],
@@ -160,20 +165,49 @@ def report_html(report):
             c.get("error", ""),
         ]
         rows.append("<tr>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in values) + "</tr>")
+        for case in c.get("robustness", {}).get("scenarios", []):
+            values = [
+                c["name"],
+                case["name"],
+                case["fidelity"]["max_relative_l2"],
+                case["fidelity"]["min_cosine"],
+                case["fidelity"]["exact_outputs_match"],
+                case.get("task", {}).get("reference", {}).get("accuracy", "not measured"),
+                case.get("task", {}).get("candidate", {}).get("accuracy", "not measured"),
+            ]
+            stress_rows.append(
+                "<tr>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in values) + "</tr>"
+            )
+    stress_table = (
+        (
+            "<h2>Every declared stress scenario</h2><p>Each candidate is compared with FP32 "
+            "on the same perturbed inputs. Reference accuracy can also degrade under stress. "
+            "Passing these finite tests does not establish universal robustness.</p>"
+            '<div class="scroll" tabindex="0" aria-label="Stress measurements"><table><tr>'
+            "<th>Candidate</th><th>Scenario</th><th>Worst relative L2</th><th>Minimum cosine</th>"
+            "<th>Discrete outputs match</th><th>FP32 accuracy</th><th>Candidate accuracy</th></tr>"
+            + "".join(stress_rows)
+            + "</table></div>"
+        )
+        if stress_rows
+        else ""
+    )
     return (
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         "<title>Kerneloom experiment</title><style>body{font:16px system-ui;max-width:1100px;"
-        "margin:40px auto;padding:20px;color:#243128;background:#f7f6f1}"
-        "table{border-collapse:collapse;width:100%}td,th{padding:12px;border-bottom:1px solid #ccd2c8;"
+        "margin:40px auto;padding:20px;color:#222a30;background:#f8f8f5}"
+        "table{border-collapse:collapse;width:100%}td,th{padding:12px;border-bottom:1px solid #d8dde0;"
         "text-align:left} .scroll{overflow:auto}</style><h1>Kerneloom experiment</h1>"
         f"<p>Selection: <strong>{html.escape(report['selected'] or 'no_feasible_candidate')}</strong></p>"
         f"<p>Selection policy: {html.escape(report.get('settings', {}).get('quality_policy', 'fidelity'))}. Development-set evidence only; not held-out testing "
         "or a general speedup claim. Baseline uses ORT optimizations too.</p>"
-        '<div class="scroll"><table><tr><th>Candidate</th><th>Status</th><th>Bytes</th>'
+        '<div class="scroll" tabindex="0" aria-label="Candidates"><table><tr><th>Candidate</th><th>Status</th><th>Bytes</th>'
         "<th>p50 ms</th><th>Worst relative L2</th><th>Quality gate</th><th>Resource gate</th><th>FP32 exclusions</th><th>Stress scenarios</th><th>Validation accuracy</th><th>Error</th></tr>"
         + "".join(rows)
-        + "</table></div><p>See report.json for conditions, hashes, "
+        + "</table></div>"
+        + stress_table
+        + "<p>See report.json for conditions, hashes, "
         "settings, calibration IDs and environment. Timings exclude frontend processing.</p></html>"
     )
 

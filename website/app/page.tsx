@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PrecisionSearch } from "@/components/PrecisionSearch";
 import { MeasuredComparison } from "@/components/MeasuredComparison";
 import { ResultsAtlas } from "@/components/ResultsAtlas";
 import { Weave } from "@/components/Weave";
@@ -66,9 +67,9 @@ export default function Home() {
           <strong>
             Kerneloom is an ONNX optimization toolkit for sensor models.
           </strong>{" "}
-          It uses ONNX Runtime to compare INT8 and optional storage candidates,
-          checks them against explicit constraints, and reports what passed,
-          failed, or changed.
+          It uses ONNX Runtime to compare INT8, joint precision plans and
+          optional storage candidates, checks them against explicit constraints,
+          and reports what passed, failed, or changed.
         </p>
         <span>By Lab Ambient</span>
       </div>
@@ -158,6 +159,7 @@ export default function Home() {
           </li>
         </ol>
       </section>
+      <PrecisionSearch />
       <section className="models">
         <div>
           <h2>

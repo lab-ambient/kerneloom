@@ -9,7 +9,7 @@
 [![Checks](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml/badge.svg)](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml)
 [Apache-2.0](LICENSE) · [Experimental alpha](docs/roadmap.md)
 
-Kerneloom compares **INT8 quantization and optional FP16 weight storage** for your existing
+Kerneloom compares **INT8 quantization, joint INT8/FP32 precision plans and optional FP16 weight storage** for your existing
 ONNX sensor models, then selects a candidate only if your quality and resource budgets pass.
 Get a deployable graph and an auditable report. **No retraining, GPU, account or API key required.**
 
@@ -46,6 +46,29 @@ qualifies. Use a fresh output directory for each run. `uv` can provision Python 
 - **Check what matters to your model.** Numerical fidelity by default; optional labeled accuracy, macro F1 and per-class recall gates.
 - **Reproduce the decision.** Preserve settings, model hashes, calibration IDs, timing rounds and split-contamination checks.
 - **Deploy ordinary ONNX.** Use a compatible ONNX Runtime application, or export a conforming package for [Ambit](https://github.com/lab-ambient/ambit). The optimization toolchain stays offline.
+
+## Budgeted mixed precision
+
+Keep sensitive nodes in FP32, quantize other eligible nodes with INT8, and compare joint
+assignments with greedy, beam or seeded random search. Every sensitivity probe and failed
+candidate counts toward the budget. Optional noise, offset, gain and explicit input-loss
+scenarios must each pass the declared quality policy.
+
+```sh
+uv run kerneloom demo --run --architecture tcn --mixed-precision \
+  --out artifacts/mixed-demo
+```
+
+This is an untrained synthetic demonstration. On your own model, pass a settings file with
+`search_strategy: "beam"` and an explicit `--stress-suite`. Independent evaluation automatically
+reuses the saved suite and selection policy. No retraining is required.
+
+**Evidence boundary:** the six-model DSADS comparison found no joint-search advantage over
+matched direct dynamic INT8. The new mechanism is implemented and tested; research superiority
+is not established. All search arms, costs, failures and raw records are public.
+
+[Algorithm and quickstart](docs/mixed-precision.md) · [Stress schema](docs/stress-testing.md) ·
+[All comparison results](docs/mixed-precision-results.md) · [Reproduce](experiments/mixed-precision/README.md)
 
 ## Measured results
 

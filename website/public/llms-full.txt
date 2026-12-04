@@ -334,7 +334,7 @@ unknown keys and non-finite values are rejected.
 | `seed` | Seed for reproducible calibration selection |
 | `repeats`, `warmup` | Measured invocations and excluded warmup invocations |
 | `threads` | ORT intra-op threads; candidates and baseline share the setting |
-| `max_candidates` | Upper bound on the predefined recipe list, not a promise to generate that many |
+| `max_candidates` | Total candidate-attempt budget (1–32), including probes and failures; not a promise to use it all |
 | `max_relative_l2` | Maximum allowed relative L2 error |
 | `min_cosine` | Minimum allowed cosine similarity |
 | `objective` | `size` minimizes graph bytes; `latency` minimizes measured p50 |
@@ -426,6 +426,29 @@ after existing candidates; set max_candidates high enough to include it. It stor
 FP16 but restores FP32 computation via Cast; it does not promise half the RAM or faster inference.
 A validation pass is not a guarantee of held-out or target-device performance.
 
+## Mixed precision and stress testing
+
+`demo --run --architecture tcn --mixed-precision --out DIR` runs a complete synthetic beam
+search with explicit input stress scenarios. `--mixed-precision` requires `--run`.
+
+`optimize --stress-suite FILE` applies a strict version-1 perturbation suite during selection.
+`evaluate --run DIR` automatically reuses that suite; an explicitly different `--stress-suite`
+is rejected. Without `--run`, `evaluate --stress-suite FILE` measures an arbitrary comparison
+without development-split provenance checks.
+
+Additional settings:
+
+| Setting | Default | Contract |
+|---|---|---|
+| `search_strategy` | `recipes` | `recipes`, `random`, `greedy`, or `beam` |
+| `beam_width` | `3` | Integer 1–8; used by beam search |
+| `min_accuracy` | `null` | Optional absolute floor 0–1; requires classification policy |
+
+Read the [algorithm and ordering](mixed-precision.md) and [stress schema](stress-testing.md).
+Every declared stress scenario must pass. Evaluation with a prior run returns `quality_pass`
+(or null if classification labels are missing), and `resource_pass: null` because target latency
+is not remeasured by `evaluate`. A zero exit code means evaluation completed, not that quality passed.
+
 
 ---
 
@@ -458,7 +481,8 @@ Kerneloom does not claim better numerical kernels than ORT; it uses ORT's implem
 
 The current calibration sampler groups records by input amplitude and boolean coverage. It
 is a general heuristic, not learned sensor semantics, an activity classifier or a pretrained
-embedding model. Real encoder adapters and labeled task evaluation remain planned work.
+embedding model. Labeled task selection/evaluation and budgeted joint precision search are implemented;
+pretrained encoder adapters remain planned work. See [mixed precision](mixed-precision.md).
 
 
 ## PyTorch export and OpenVINO optimization
@@ -916,6 +940,26 @@ passed independent latency confirmation, one failed at 5.2% regression. Equivale
 recipes produce the same graphs. The benefit of Kerneloom is automatically testing and
 selecting under explicit budgets; there is no claim of faster execution than those recipes.
 
+## Does Kerneloom have mixed-precision quantization?
+
+Yes: optional greedy/beam search can retain multiple target nodes in FP32 while applying
+ORT static per-channel INT8 QDQ to other eligible nodes. It is a budgeted two-tier exclusion
+search, not arbitrary bit-width assignment or a custom kernel. FP16 weight storage remains a
+separate option with FP32 computation. See [the complete algorithm](mixed-precision.md).
+
+## Is this an original quantization algorithm?
+
+No originality claim is established. ORT provides the quantizers; sensitivity-guided mixed
+precision and beam search have prior art. The toolkit implements explicit stress-aware
+selection, candidate budgets and reproducible evaluation. Read [all comparison outcomes](mixed-precision-results.md)
+before inferring an advantage over direct recipes or random search.
+
+## Does passing stress tests mean my model is fully robust?
+
+No. It means the candidate passed the declared finite scenarios and quality thresholds on
+the supplied data. A weak FP32 reference can remain weak under stress. Absolute task scores,
+optional minimum accuracy, independent recordings and target-device checks still matter.
+
 
 ---
 
@@ -1009,6 +1053,272 @@ backend. Candidate failures remain visible in the report. See [troubleshooting](
 4. Select development quality thresholds before the optimization experiment.
 5. Run optimization, then compare the chosen graph on independent test data and your labeled task.
 6. Revalidate the graph with the exact runtime and hardware you intend to deploy.
+
+
+---
+
+Source: https://lab-ambient.github.io/kerneloom/docs/mixed-precision-results/
+
+# Mixed-precision search comparison
+
+**The six DSADS MLPs did not establish an advantage for joint search over direct dynamic INT8.**
+All search arms and failed outcomes are included below. This study measures the new capability;
+implementing mixed precision is not itself proof of a better optimization algorithm.
+
+Protocol: six previously trained models, five search arms per platform, at most eight candidates
+per arm. All probes and failed builds count. Every robust arm uses the same clean + three stress
+quality gates; `beam_clean` omits stress at selection and is tested under stress afterward.
+
+The size objective requires ≥10% file reduction, ≤1 percentage point accuracy/macro-F1 loss
+and ≤5 percentage points per-class recall loss in every scenario. **There is no latency gate**
+in this protocol. Smaller candidates can be slower. Calibration uses subject 5, validation
+subject 6, test subjects 7–8 (2,280 windows). These test subjects appeared in earlier studies;
+this is not a fresh external test or validation on ORBIT hardware.
+
+Input tests are noise σ=0.05, offset +0.10 in standardized feature units, and training-mean
+imputation of five statistics for the first channel. They are not raw-sensor failure simulations.
+
+## macos · arm64
+
+Python 3.12.13; ONNX Runtime 1.32.0.
+Source implementation commit: `24eea13b85346a906e6a3868d8bdf644dafcf13d`.
+
+| Model | Search | Attempts | Search seconds | Selected | File reduction | Test quality | p50 / FP32 |
+|---|---|---:|---:|---|---:|---|---:|
+| mlp-128-64-seed-7 | recipes | 6 | 0.993 | dynamic_int8 | 73.11% | PASS | 1.191× |
+| mlp-128-64-seed-7 | random | 8 | 1.308 | dynamic_int8 | 73.11% | PASS | 1.200× |
+| mlp-128-64-seed-7 | greedy | 7 | 1.130 | dynamic_int8 | 73.11% | PASS | 1.200× |
+| mlp-128-64-seed-7 | beam | 8 | 1.257 | dynamic_int8 | 73.11% | PASS | 1.182× |
+| mlp-128-64-seed-7 | beam_clean | 8 | 0.386 | dynamic_int8 | 73.11% | PASS | 1.191× |
+| mlp-128-64-seed-19 | recipes | 6 | 0.996 | dynamic_int8 | 73.11% | PASS | 1.228× |
+| mlp-128-64-seed-19 | random | 8 | 1.269 | dynamic_int8 | 73.11% | PASS | 1.202× |
+| mlp-128-64-seed-19 | greedy | 7 | 1.119 | dynamic_int8 | 73.11% | PASS | 1.193× |
+| mlp-128-64-seed-19 | beam | 8 | 1.260 | dynamic_int8 | 73.11% | PASS | 1.211× |
+| mlp-128-64-seed-19 | beam_clean | 8 | 0.396 | dynamic_int8 | 73.11% | PASS | 1.211× |
+| mlp-128-64-seed-43 | recipes | 6 | 1.048 | dynamic_int8 | 73.11% | PASS | 1.198× |
+| mlp-128-64-seed-43 | random | 8 | 1.288 | dynamic_int8 | 73.11% | PASS | 1.207× |
+| mlp-128-64-seed-43 | greedy | 7 | 1.108 | dynamic_int8 | 73.11% | PASS | 1.194× |
+| mlp-128-64-seed-43 | beam | 8 | 1.328 | dynamic_int8 | 73.11% | PASS | 1.198× |
+| mlp-128-64-seed-43 | beam_clean | 8 | 0.401 | dynamic_int8 | 73.11% | PASS | 1.198× |
+| mlp-512-256-seed-7 | recipes | 6 | 1.253 | dynamic_int8 | 74.54% | PASS | 1.152× |
+| mlp-512-256-seed-7 | random | 8 | 1.620 | dynamic_int8 | 74.54% | PASS | 1.193× |
+| mlp-512-256-seed-7 | greedy | 7 | 1.333 | dynamic_int8 | 74.54% | PASS | 1.181× |
+| mlp-512-256-seed-7 | beam | 8 | 1.574 | dynamic_int8 | 74.54% | PASS | 1.158× |
+| mlp-512-256-seed-7 | beam_clean | 8 | 0.546 | dynamic_int8 | 74.54% | PASS | 1.164× |
+| mlp-512-256-seed-19 | recipes | 6 | 1.250 | dynamic_int8 | 74.54% | PASS | 1.180× |
+| mlp-512-256-seed-19 | random | 8 | 1.629 | dynamic_int8 | 74.54% | PASS | 1.174× |
+| mlp-512-256-seed-19 | greedy | 7 | 1.421 | dynamic_int8 | 74.54% | PASS | 1.186× |
+| mlp-512-256-seed-19 | beam | 8 | 1.679 | dynamic_int8 | 74.54% | PASS | 1.175× |
+| mlp-512-256-seed-19 | beam_clean | 8 | 0.559 | dynamic_int8 | 74.54% | PASS | 1.163× |
+| mlp-512-256-seed-43 | recipes | 6 | 1.184 | dynamic_int8 | 74.54% | PASS | 1.218× |
+| mlp-512-256-seed-43 | random | 8 | 1.586 | dynamic_int8 | 74.54% | PASS | 1.236× |
+| mlp-512-256-seed-43 | greedy | 7 | 1.353 | dynamic_int8 | 74.54% | PASS | 1.236× |
+| mlp-512-256-seed-43 | beam | 8 | 1.722 | dynamic_int8 | 74.54% | PASS | 1.188× |
+| mlp-512-256-seed-43 | beam_clean | 8 | 0.596 | dynamic_int8 | 74.54% | PASS | 1.200× |
+
+A ratio above 1 means **slower** than optimized ORT FP32. Search time includes preparation,
+reference evaluation, quantization and candidate evaluation after dataset loading. Equal upper
+budgets do not imply equal attempts or equal elapsed time; the legacy list and greedy path can exhaust early.
+
+### Absolute task quality of beam selections
+
+The FP32 model can itself lose accuracy under stress. Each cell shows FP32 → candidate accuracy.
+
+| Model | Clean | Noise | Offset | Channel imputation |
+|---|---:|---:|---:|---:|
+| mlp-128-64-seed-7 | 84.69% → 84.65% | 84.74% → 84.74% | 84.30% → 84.34% | 84.39% → 84.43% |
+| mlp-128-64-seed-19 | 85.31% → 85.26% | 85.35% → 85.35% | 85.00% → 85.04% | 85.57% → 85.57% |
+| mlp-128-64-seed-43 | 86.23% → 86.23% | 86.14% → 86.10% | 85.39% → 85.44% | 86.10% → 86.14% |
+| mlp-512-256-seed-7 | 86.27% → 86.32% | 86.36% → 86.36% | 86.49% → 86.45% | 86.58% → 86.58% |
+| mlp-512-256-seed-19 | 86.23% → 86.36% | 86.45% → 86.54% | 86.49% → 86.62% | 86.23% → 86.32% |
+| mlp-512-256-seed-43 | 84.74% → 84.69% | 84.78% → 84.78% | 85.31% → 85.31% | 85.00% → 84.96% |
+
+### Matched direct ONNX Runtime recipes
+
+These are the exact direct dynamic/static recipes inside the candidate pool. Identical selected
+graphs are not a Kerneloom execution advantage. Timings of identical binaries can differ due to noise.
+
+| Model | Direct recipe | Validation stress quality | Test stress quality | File reduction | p50 / FP32 |
+|---|---|---|---|---:|---:|
+| mlp-128-64-seed-7 | dynamic_int8 | PASS | PASS | 73.11% | 1.209× |
+| mlp-128-64-seed-7 | static_stratified | FAIL | PASS | 71.86% | 1.113× |
+| mlp-128-64-seed-19 | dynamic_int8 | PASS | PASS | 73.11% | 1.202× |
+| mlp-128-64-seed-19 | static_stratified | FAIL | PASS | 71.86% | 1.132× |
+| mlp-128-64-seed-43 | dynamic_int8 | PASS | PASS | 73.11% | 1.190× |
+| mlp-128-64-seed-43 | static_stratified | PASS | PASS | 71.86% | 1.121× |
+| mlp-512-256-seed-7 | dynamic_int8 | PASS | PASS | 74.54% | 1.164× |
+| mlp-512-256-seed-7 | static_stratified | PASS | PASS | 74.06% | 1.345× |
+| mlp-512-256-seed-19 | dynamic_int8 | PASS | PASS | 74.54% | 1.169× |
+| mlp-512-256-seed-19 | static_stratified | PASS | PASS | 74.06% | 1.343× |
+| mlp-512-256-seed-43 | dynamic_int8 | PASS | PASS | 74.54% | 1.182× |
+| mlp-512-256-seed-43 | static_stratified | PASS | PASS | 74.06% | 1.388× |
+
+[All candidate records](../experiments/mixed-precision/results-macos.json) · [Complete raw records, gzip](../experiments/mixed-precision/raw-macos.json.gz)
+
+## What the evidence supports
+
+- Joint INT8/FP32 assignments, deterministic stress evaluation and saved-policy holdout checks are implemented.
+- A separate engineered three-branch regression test requires preserving two sensitive branches together;
+  single-node restores fail its fidelity gate while the joint restore passes on separate inputs and halves file size.
+  This is a software mechanism test, **not a real-data performance result**.
+- In this DSADS study, direct dynamic INT8 already meets the declared task gates. Search cannot earn
+  credit for its existing benefits. No reduction in necessary training compute, RAM or energy was established.
+- The small three-layer MLP search space is insufficient to validate search efficiency on deep sensor encoders.
+  New trained encoders, independent subjects/devices and repeated seeds are needed before a research superiority claim.
+
+## Reproduction and limitations
+
+[Protocol, commands and data provenance](../experiments/mixed-precision/README.md). The source
+dataset is UCI Daily and Sports Activities, CC BY 4.0, Billur Barshan and Kerem Altun;
+DOI [10.24432/C5C59F](https://doi.org/10.24432/C5C59F). No pretrained weights are redistributed.
+
+Test timing uses fresh processes, one ORT CPU thread, shuffled path order, three rounds with
+100 warmup and 1,000 measured invocations each. p50 is the median of round p50s. CPU frequency
+and scheduling are uncontrolled; these are local measurements, not a statistical speedup guarantee.
+Linux reproduction retrains its references with the original fixed protocol, so cross-platform rows
+are not execution of identical model binaries. All labels are assumed unchanged by the declared perturbations.
+The source models were not trained for missing sensors; preserving their predictions is not a robustness proof.
+
+
+---
+
+Source: https://lab-ambient.github.io/kerneloom/docs/mixed-precision/
+
+# Budgeted mixed-precision search
+
+Kerneloom can jointly retain multiple ONNX target nodes in FP32 while quantizing other eligible
+nodes with static per-channel INT8 QDQ. A bounded greedy or beam search ranks measured
+candidates using clean and optional stressed-input quality, file size and actual ORT CPU
+latency. The result is standard ONNX, a recorded precision plan and an auditable experiment.
+
+This is a new capability in this toolkit, **not a claim to have invented mixed precision,
+sensitivity search or quantization**. ONNX Runtime supplies the transforms and kernels.
+INT4, arbitrary bit-width assignment, FP16 arithmetic, QAT and custom kernels are not implemented.
+
+## One-command demonstration
+
+```sh
+uv run kerneloom demo --run --architecture tcn --mixed-precision \
+  --out artifacts/mixed-demo
+```
+
+Open `artifacts/mixed-demo/run/report.html`. This uses an **untrained synthetic TCN**, a
+12-candidate beam budget, explicit noise/offset/channel-loss scenarios and separate
+calibration, validation and test data. `stress.json` records the exact perturbations. No GPU,
+training, checkpoint download or account is needed. A rejection is a valid result; the tool
+does not relax thresholds to manufacture a deployable candidate.
+
+## Use your own model
+
+Save these settings as `settings.json`:
+
+```json
+{
+  "search_strategy": "beam",
+  "beam_width": 3,
+  "max_candidates": 16,
+  "calibration_count": 64,
+  "seed": 7,
+  "objective": "size",
+  "max_latency_ratio": 1.05,
+  "min_size_reduction": 0.10,
+  "timing_rounds": 3,
+  "max_relative_l2": 0.10,
+  "min_cosine": 0.99
+}
+```
+
+```sh
+uv run kerneloom optimize \
+  --model encoder.onnx --calibration data/calibration.json \
+  --validation data/validation.json --settings settings.json \
+  --stress-suite stress.json --out artifacts/mixed-run
+
+# Only when selected.onnx exists:
+uv run kerneloom evaluate \
+  --reference encoder.onnx --model artifacts/mixed-run/selected.onnx \
+  --data data/test.json --run artifacts/mixed-run
+```
+
+The second command checks development/test overlap and automatically applies the **saved
+stress suite and selection quality policy**. It reports `quality_pass`; resource confirmation
+is explicitly `null` because this command does not remeasure latency. Rebenchmark on the target.
+Supplying a different suite with `--run` is rejected. Without `--run`, an arbitrary comparison
+is possible but the tool cannot audit its development provenance.
+
+For a classifier, choose `quality_policy: "classification"`, pass validation labels with
+`optimize --labels ... --classification-output ...`, and provide separate test labels to
+`evaluate`. Classification uses accuracy, macro F1 and per-class recall gates instead of
+L2/cosine acceptance. Optional `min_accuracy` sets an absolute accuracy floor across clean
+and every stress scenario. Without this floor, preserving an already-poor FP32 model can pass.
+
+## Four strategies
+
+| Setting | Candidate generation | Intended use |
+|---|---|---|
+| `recipes` (default) | Existing dynamic/static recipes and one-node FP32 exclusions | Backward-compatible simple baseline |
+| `random` | Seeded, unique random nonempty proper exclusion sets | Equal-upper-budget search baseline |
+| `greedy` | Measured singleton probes, then one best parent per exclusion depth | Lower-width adaptive search |
+| `beam` | Measured singleton probes, then up to `beam_width` parents per depth | Explore interacting precision assignments |
+
+All strategies start with dynamic INT8, random-calibrated static QDQ and stratified-calibrated
+static QDQ. Adaptive/random strategies place optional FP16 **storage** next; the legacy
+`recipes` strategy keeps its original ordering, appending storage last. A candidate budget
+can truncate either list. Failed builds and every sensitivity probe consume budget too.
+Maximum `max_candidates` is 32. There is no hidden uncounted search or automatic retraining.
+
+For adaptive search, approximately half the remaining budget is reserved for singleton probes
+and half for joint assignments. If the graph has many eligible nodes, probes cover a prefix
+in graph order, not all nodes. The report lists `singleton_probes` and `target_nodes` so this
+limitation is visible. Two-target graphs have no nontrivial joint exclusion: excluding both
+would leave no target quantized. Untargeted operators already remain in their original form.
+
+Parents are ranked by feasibility, then normalized quality/resource constraint violations,
+then the selected size or measured-latency objective, with stable name tie-breaking. Quality
+ranking uses the worst clean/stress case. Expansion adds one FP32 exclusion at a time and
+round-robins parents to avoid spending an entire partial level on one branch. Duplicate sets
+are skipped. Beam search can miss a better assignment, especially with a small budget or
+non-monotonic layer interactions; it is not a global optimum solver.
+
+`random` samples exclusion-set cardinality uniformly, then nodes without replacement.
+It is not uniform over all subsets. Bounded rejection sampling falls back to deterministic
+completion when the space is small. Seeds reproduce proposals, calibration and perturbations;
+latency-based decisions can still change with host timing noise.
+
+## What the measurements mean
+
+Every candidate uses the same calibration count, reference, ORT threading and declared quality
+policy. Static search candidates share stratified calibration records. Actual ORT `session.run`
+latency includes graph conversion boundaries and fusion behavior; no additive per-layer latency
+prediction is substituted for execution. Timing excludes loading and frontend preprocessing.
+
+`excluded_nodes` and `precision_plan` describe **requested** FP32 exclusions, not a hardware
+instruction trace. `graph_operator_counts` records the emitted graph, including Q/DQ nodes.
+An excluded operator may consume a dequantized tensor shared with another path; exclusion does
+not guarantee isolation from upstream quantization error. ORT decides execution fusion.
+
+`report.json` preserves settings, candidates, failures, numerical/task metrics per stress case,
+model hashes, calibration IDs, search ranks, candidate count, elapsed search time and stop reason.
+The search time includes graph preparation, reference evaluation, candidate generation and
+measurement after dataset loading; it is not just the proposal algorithm's time. Selection
+requires every declared quality scenario, resource budgets and a strict objective improvement.
+
+## Research boundary and related work
+
+- [ONNX Runtime quantization](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
+  documents static/dynamic quantization, exclusions and accuracy debugging.
+- [Mixed Precision Post Training Quantization of Neural Networks with Sensitivity Guided Search](https://arxiv.org/abs/2302.01382)
+  studies sensitivity-guided mixed-precision search.
+- [A Practical Mixed Precision Algorithm for Post-Training Quantization](https://arxiv.org/abs/2302.05397)
+  studies calibration-based precision selection and hardware constraints.
+
+This implementation is not a reproduction of either paper. Its specific engineering scope is
+budgeted ORT INT8/FP32 exclusion search with explicit sensor-input stress policies and
+provenance-preserving evaluation. New scientific advantage must be established by controlled
+experiments, not inferred from implementing these ideas.
+
+Read the [stress suite contract](stress-testing.md) and the
+[search comparison study](mixed-precision-results.md).
 
 
 ---
@@ -1198,11 +1508,15 @@ Source: https://lab-ambient.github.io/kerneloom/docs/roadmap/
 # Roadmap
 
 Current capabilities: fixed-shape ONNX inspection, runtime compatibility checks, split checks,
-actual ORT INT8 candidates, coverage sampling, one-node exclusion candidates, per-batch-row
+actual ORT INT8 candidates, coverage sampling, one-node and joint INT8/FP32 exclusion candidates, per-batch-row
 fidelity, latency/size measurement, constraint-based selection and reports. Includes runtime
 diagnostics, one-command synthetic examples across five graph families, explicit labeled
 classification selection/evaluation, repeated timing, deployment budgets, optional FP16
 weight storage with FP32 compute and an optional Ambit package bridge.
+
+Budgeted greedy/beam/random search, explicit seeded noise/offset/gain/dropout suites and
+saved-policy held-out stress evaluation are implemented. See the [mixed-precision guide](mixed-precision.md).
+These capabilities are not an established original algorithm or a universal robustness guarantee.
 
 A separate [UCI HAR case study](../experiments/uci-har/README.md) provides one real-data feature
 classifier example. Its negative selection and latency results are part of the evidence.
@@ -1218,6 +1532,108 @@ are distinct future capabilities.
 
 Later, only with evidence: structure compression, bounded recovery training, vector codecs,
 measured native frontend/kernels and additional backends. No large pretraining by default.
+
+
+---
+
+Source: https://lab-ambient.github.io/kerneloom/docs/stress-testing/
+
+# Reproducible input stress tests
+
+Kerneloom can require a quantized model to preserve its FP32 reference under explicit input
+perturbations. Each candidate sees the **same perturbed records**. Clean quality cannot mask a
+failed stress scenario. These are finite sensitivity tests, not certification of real-world
+sensor reliability or a guarantee against all distribution shifts.
+
+## Strict suite format
+
+Pass this JSON as `optimize --stress-suite stress.json`. Bindings and axes must match your
+model; the following example is for the built-in `[1, 128, 6]` signal and `[1]` boolean presence
+inputs. Axes refer to one model invocation, **including the batch axis**, not the NPZ record axis.
+
+```json
+{
+  "version": 1,
+  "seed": 7,
+  "scenarios": [
+    {
+      "name": "noise",
+      "transforms": [{"input": "signal", "kind": "noise", "amount": 0.05}]
+    },
+    {
+      "name": "bias_shift",
+      "transforms": [{"input": "signal", "kind": "offset", "amount": 0.10}]
+    },
+    {
+      "name": "gain_shift",
+      "transforms": [{"input": "signal", "kind": "gain", "amount": 1.05}]
+    },
+    {
+      "name": "missing_input",
+      "transforms": [
+        {"input": "signal", "kind": "dropout", "axis": 2, "indices": [0, 1, 2, 3, 4, 5], "fill": 0},
+        {"input": "present", "kind": "dropout", "axis": 0, "indices": [0], "fill": false}
+      ]
+    }
+  ]
+}
+```
+
+| Kind | Meaning | Units |
+|---|---|---|
+| `noise` | Independent zero-mean Gaussian perturbation | `amount` is strictly positive standard deviation in input units |
+| `offset` | Add a constant | `amount` in input units |
+| `gain` | Multiply values | `amount` is the multiplier, not the change from one |
+| `dropout` | Fill explicitly listed axis indices | `fill` must match float32 or bool binding type |
+
+Choose magnitudes from your deployment's sensor specification, normalization and actual
+recordings. The toolkit does not infer physical units or fit scales from test data. For
+standardized features, `0.05` is in standardized feature units; it does not mean 0.05 g or a
+5% raw-sensor error. Offset is a constant bias stress, not a temporal drift process.
+
+Scenarios are independent; transformations **within** one scenario apply sequentially.
+Noise is seeded by suite seed, scenario name, sample ID and transform position, so it is
+stable across candidates and sample reordering. Dataset values are copied on read; source
+archives are never mutated. Seeded generation assumes the recorded NumPy version.
+Unknown keys, invalid/duplicate indices, non-finite amounts, unsupported types and overflow
+are rejected. Limits: 12 scenarios, 16 transformations per scenario; IDs and scenario names
+must be unique within their respective lists. Integer inputs are not perturbed.
+
+Masks are never guessed. If losing a modality requires changing validity, explicitly include
+its boolean binding transformation as well as the value transformation. A model without a
+missing-input contract may not have meaningful behavior when channels are removed. In the
+DSADS study, filling standardized features with zero means training-mean imputation, not
+literal zero sensor readings or a physical dropout simulation.
+
+## Two different questions
+
+1. **How did stress affect the original model?** With labels, each scenario reports FP32's
+   absolute accuracy, macro F1, support and confusion matrix. Compare with its clean metrics.
+2. **Did quantization add unacceptable damage?** The candidate is compared with FP32 on the
+   same stressed inputs. Every scenario must pass the selected quality policy independently.
+
+A quantizer cannot recover a sensor capability the FP32 model never learned. Preserving bad
+reference predictions is not good task performance. Use `min_accuracy` with the classification
+policy when the application has an absolute requirement, and inspect per-condition metrics.
+The current gate evaluates each whole scenario plus per-class recall, not every demographic
+or original condition subgroup independently. Numerical fidelity uses the worst output row.
+
+Labels are assumed invariant under each declared transform. That assumption needs domain
+review: large perturbations can destroy label meaning. Without labels, fidelity is measured,
+not task accuracy. Calibration uses the original calibration dataset; this feature does not
+silently augment calibration or train the model on stress examples.
+
+## Independent evaluation and audit
+
+`evaluate --run DIR` validates sample IDs, source groups and exact input fingerprints against
+both development splits **before** applying perturbations. Renaming a noise scenario cannot
+bypass split checks. The saved suite is reapplied to held-out records and hashed canonically.
+A changed suite is rejected. The holdout report contains all scenario metrics and the saved
+quality-policy decision; it never changes selection. Latency must be confirmed separately.
+
+Keep test records, model hashes, preprocessing, settings, suite and environment with the report.
+Existing exact-duplicate checks do not detect every near duplicate or falsified group label.
+For a new deployment, collect a genuinely independent test set beyond reused public subjects.
 
 
 ---

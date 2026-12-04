@@ -187,3 +187,46 @@ test("homepage comparisons and best-result claims derive from published evidence
   assert.ok(home.includes("best observed"));
   assert.ok(home.includes("Versus optimized ORT FP32"));
 });
+
+test("mixed-precision comparison displays every search outcome and matches recorded values", () => {
+  const html = fs.readFileSync(
+    path.join(root, "docs/mixed-precision-results/index.html"),
+    "utf8",
+  );
+  for (const name of fs
+    .readdirSync("../experiments/mixed-precision")
+    .filter((f) => /^results-.*\.json$/.test(f))) {
+    const record = JSON.parse(
+      fs.readFileSync("../experiments/mixed-precision/" + name, "utf8"),
+    );
+    assert.equal(record.runs.length, 6);
+    for (const row of record.runs) {
+      for (const arm of record.protocol.arms) {
+        const result = row.arms[arm];
+        assert.ok(html.includes(row.model));
+        assert.ok(html.includes(arm));
+        assert.ok(html.includes(result.search.elapsed_seconds.toFixed(3)));
+        if (result.bytes) {
+          assert.ok(
+            html.includes(
+              (100 * (1 - result.bytes / row.reference_bytes)).toFixed(2) + "%",
+            ),
+          );
+          assert.ok(
+            html.includes(
+              (result.test_timing.p50_ms / row.reference_timing.p50_ms).toFixed(
+                3,
+              ) + "×",
+            ),
+          );
+        }
+      }
+    }
+  }
+  assert.match(html, /no latency gate/);
+  assert.match(html, /not a real-data performance result/);
+  assert.match(
+    fs.readFileSync(path.join(root, "index.html"), "utf8"),
+    /illustrative precision plan/,
+  );
+});

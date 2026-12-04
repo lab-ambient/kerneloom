@@ -23,3 +23,9 @@ traceable experiment report. No training is required for the current workflow.
 The documentation describes the alpha in this repository. A runnable demonstration is not a
 claim of pretrained model quality or production readiness. Source changes and evidence updates
 are tracked in the [changelog](../CHANGELOG.md).
+
+## Mixed precision
+
+- [Budgeted INT8/FP32 search](mixed-precision.md) — algorithms, budgets and one-command demo.
+- [Input stress tests](stress-testing.md) — exact schema, units, masks and evaluation semantics.
+- [Comparison results](mixed-precision-results.md) — all arms, baselines and limitations.

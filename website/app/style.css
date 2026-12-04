@@ -1484,3 +1484,130 @@ footer small {
     opacity: 0.25;
   }
 }
+
+.precision-search {
+  padding-block: 96px;
+  border-top: 1px solid var(--line);
+}
+.precision-body {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 64px;
+  margin-top: 48px;
+}
+.precision-plan {
+  padding: 28px;
+  background: var(--surface, #edf0f2);
+  border: 1px solid var(--line);
+}
+.precision-plan .precision-caption {
+  margin: 0 0 32px;
+  color: var(--ink, #222a30);
+  font-size: 14px;
+}
+.precision-nodes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  position: relative;
+}
+.precision-nodes::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid #8798a6;
+}
+.precision-node {
+  background: #f8f8f5;
+  border: 1px solid #8798a6;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 1;
+}
+.precision-node.retained {
+  background: #43596b;
+  color: #fff;
+}
+.precision-node span {
+  font-size: 11px;
+}
+.precision-node strong {
+  font-size: clamp(16px, 2vw, 24px);
+  font-weight: 500;
+}
+.precision-node small {
+  font-size: 11px;
+}
+.precision-plan > p:last-child {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 24px 0 0;
+  max-width: 50ch;
+}
+.precision-contract h3 {
+  font-size: 22px;
+  letter-spacing: -0.5px;
+  margin: 0 0 24px;
+}
+.precision-contract dl {
+  margin: 0;
+}
+.precision-contract dl div {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.precision-contract dt {
+  font-size: 13px;
+  font-weight: 600;
+}
+.precision-contract dd {
+  margin: 0;
+  color: var(--muted, #616b73);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.precision-evidence {
+  margin-top: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+.precision-evidence p {
+  max-width: 74ch;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.precision-evidence .text-link {
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  .precision-search {
+    padding-block: 64px;
+  }
+  .precision-body {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .precision-evidence {
+    display: block;
+  }
+}
+@media (max-width: 420px) {
+  .precision-plan {
+    padding: 18px 14px;
+  }
+  .precision-nodes {
+    gap: 6px;
+  }
+  .precision-node {
+    padding: 12px 6px;
+  }
+}
