@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "purpose": "Prespecified kernel-fusion follow-up to the frozen two-panel layout study",
+  "source_selection": "experiments/mobile/lowlevel/device-selection.json",
+  "change": "Move ReLU before singleton Squeeze, bypass matching inverse Unsqueeze, and retain squeezes required by residual or external consumers.",
+  "rationale": "Host optimized-graph profiles showed repeated NCHWc reorder boundaries and unfused ReLU in the first layout candidates. This follow-up uses kernel diagnostics, not test scores.",
+  "selection": "Exactly one corridor variant per frozen candidate. Preserve the original proposal and all direct controls. Append only if all four validation conditions pass zero quality loss against FP32 and the original frozen proposal; no timing-based replacement and no test reselection.",
+  "conditions": ["clean", "noise_sigma_0.03", "gain_1.05", "first_channel_mean_imputed"],
+  "quality": {"min_accuracy": 0.75, "max_accuracy_drop": 0.0, "max_macro_f1_drop": 0.0, "max_class_recall_drop": 0.05},
+  "equivalence": {"atol": 0.0001, "rtol": 0.0001},
+  "seed": 20261205,
+  "host_timing": {"threads": 1, "rounds": 5, "warmup": 50, "repeats": 500},
+  "scope": "Established algebraic identities. Test cohorts have prior project exposure. Host profiling is separate from uninstrumented timing. Five arms per target panel, at most 40 hardware jobs each. No novel kernel, energy, or memory reduction claim."
+}

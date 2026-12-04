@@ -304,3 +304,85 @@ def equalize_conv_channels(source, output, *, sweeps=3):
                 }
             )
     return graph.save(output, changes, "cross_layer_equalization")
+
+
+def fuse_layout_corridors(source, output):
+    """Commute ReLU through Squeeze and bypass matching Squeeze→Unsqueeze.
+
+    This preserves branches: only inverse consumers bypass a squeeze; remaining
+    rank-three consumers still receive its original value. No hardware-specific
+    operator is emitted. The backend may then fuse Conv/ReLU and keep its packed
+    layout across consecutive convolutions.
+    """
+    graph = _Graph(source)
+    nodes = [copy.deepcopy(n) for n in graph.model.graph.node]
+    outputs = {v.name for v in graph.model.graph.output}
+    constants = dict(graph.weights)
+    for node in nodes:
+        if node.op_type == "Constant" and "value" in _attrs(node):
+            constants[node.output[0]] = numpy_helper.to_array(_attrs(node)["value"])
+
+    def axes(node):
+        value = constants.get(node.input[1]) if len(node.input) == 2 else _attrs(node).get("axes")
+        # Restrict to the explicit singleton insertion axes emitted by lift_conv1d.
+        if value is None or np.asarray(value).shape != (1,) or int(value[0]) not in (2, 3):
+            return None
+        return int(value[0])
+
+    consumers = {}
+    producers = {}
+    for i, node in enumerate(nodes):
+        for name in node.input:
+            consumers.setdefault(name, []).append(i)
+        for name in node.output:
+            producers[name] = i
+    changes = []
+    for i, node in enumerate(nodes):
+        if node.op_type != "Relu":
+            continue
+        parent_index = producers.get(node.input[0])
+        if parent_index is None:
+            continue
+        parent = nodes[parent_index]
+        if parent.op_type != "Squeeze" or axes(parent) is None:
+            continue
+        if parent.output[0] in outputs or consumers[parent.output[0]] != [i]:
+            continue
+        shape = graph.shapes.get(parent.input[0], [])
+        if len(shape) != 4 or shape[axes(parent)] != 1:
+            continue
+        lifted = graph.name((node.name or node.output[0]) + "_lifted_relu")
+        relu = copy.deepcopy(node)
+        relu.input[0], relu.output[0] = parent.input[0], lifted
+        squeeze = copy.deepcopy(parent)
+        squeeze.input[0], squeeze.output[0] = lifted, node.output[0]
+        nodes[parent_index], nodes[i] = relu, squeeze
+        changes.append({"kind": "commute_relu", "node": node.name or node.output[0]})
+    producers = {name: node for node in nodes for name in node.output}
+    aliases = {}
+    kept = []
+    for node in nodes:
+        parent = producers.get(node.input[0]) if node.input else None
+        if (
+            node.op_type == "Unsqueeze"
+            and parent is not None
+            and parent.op_type == "Squeeze"
+            and axes(node) is not None
+            and axes(node) == axes(parent)
+            and node.output[0] not in outputs
+        ):
+            aliases[node.output[0]] = parent.input[0]
+            changes.append({"kind": "bypass_inverse", "node": node.name or node.output[0]})
+        else:
+            kept.append(node)
+    for node in kept:
+        for i, name in enumerate(node.input):
+            while name in aliases:
+                name = aliases[name]
+            node.input[i] = name
+    # Only remove now-unused squeezes. Never erase an original exposed binding.
+    used = {name for node in kept for name in node.input} | outputs
+    kept = [node for node in kept if node.op_type != "Squeeze" or node.output[0] in used]
+    del graph.model.graph.node[:]
+    graph.model.graph.node.extend(kept)
+    return graph.save(output, changes, "fused_layout_corridors")

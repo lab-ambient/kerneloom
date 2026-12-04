@@ -1,0 +1,47 @@
+name: corridor-device-bundles
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dataset: uci-har
+            model: cnn-seed-19
+            source_run: '47443660657'
+          - dataset: dsads
+            model: tcn-seed-7
+            source_run: '47443665412'
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .audit-env
+          uv pip install --python .audit-env/bin/python -r experiments/mobile/requirements.txt pytest
+          .audit-env/bin/python -m pytest tests/test_rewrites.py tests/test_refinement_bundle.py -q
+      - uses: actions/download-artifact@v5
+        with:
+          name: lowlevel-${{ matrix.dataset }}-${{ matrix.model }}
+          run-id: ${{ matrix.source_run }}
+          github-token: ${{ github.token }}
+          path: input
+      - run: .audit-env/bin/python experiments/mobile/corridor_bundle.py --source input/bundle --out artifacts/bundle
+      - run: .audit-env/bin/python experiments/mobile/kernel_audit.py --bundle artifacts/bundle --out artifacts/kernel-audit
+      - uses: actions/upload-artifact@v7
+        with:
+          name: corridor-${{ matrix.dataset }}-${{ matrix.model }}
+          path: |
+            artifacts/bundle/
+            artifacts/kernel-audit/
+          if-no-files-found: error
+          retention-days: 30

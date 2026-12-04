@@ -191,3 +191,25 @@ def test_rewrites_reject_unsupported_options(tmp_path):
         lift_conv1d(source, tmp_path / "out.onnx", axis=True)
     with pytest.raises(ContractError, match="sweeps"):
         equalize_conv_channels(source, tmp_path / "out.onnx", sweeps=0)
+
+
+@pytest.mark.parametrize("branch", [False, True])
+@pytest.mark.parametrize("axis", [2, 3])
+def test_layout_corridor_preserves_outputs_and_residual_branches(tmp_path, branch, axis):
+    from kerneloom.rewrites import fuse_layout_corridors
+
+    source = chain(tmp_path, branch=branch)
+    lifted = tmp_path / "lifted.onnx"
+    fused = tmp_path / "fused.onnx"
+    lift_conv1d(source, lifted, axis=axis)
+    meta = fuse_layout_corridors(lifted, fused)
+    assert any(c["kind"] == "commute_relu" for c in meta["changes"])
+    assert any(c["kind"] == "bypass_inverse" for c in meta["changes"])
+    x = np.random.default_rng(15).normal(size=(1, 3, 13)).astype("f4")
+    for expected, actual in zip(
+        session(source).run(None, {"x": x}), session(fused).run(None, {"x": x}), strict=True
+    ):
+        np.testing.assert_allclose(actual, expected, atol=0.003, rtol=3e-5)
+    ops = [n.op_type for n in onnx.load(fused).graph.node]
+    assert ops.count("Unsqueeze") == 1
+    assert ops.count("Squeeze") == (2 if branch else 1)
