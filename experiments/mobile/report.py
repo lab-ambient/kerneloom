@@ -156,6 +156,28 @@ def summarize(bundle, record, bundle_hash):
                 row["vendor_estimates_ms"] = row.pop("round_p50_ms")
                 for key in ("p95_ms", "p99_ms", "observed_max_ms"):
                     row.pop(key, None)
+        raw_cases = {r["id"]: r for r in record["cases"]}
+        for row in rows:
+            traces = []
+            for profile in raw_cases[row["id"]].get("raw_profiles", []):
+                values = profile.get("execution_summary", {}).get("all_inference_times")
+                if values is None or len(values) == 0:
+                    continue
+                samples = np.asarray(values, dtype=float)
+                if samples.ndim != 1 or not np.isfinite(samples).all() or np.any(samples <= 0):
+                    raise ValueError("invalid vendor inference trace")
+                traces.append(samples / 1000)
+            if traces:
+                row["vendor_trace_round_median_ms"] = [float(np.median(t)) for t in traces]
+                row["vendor_trace_round_p95_ms"] = [float(np.percentile(t, 95)) for t in traces]
+                row["vendor_trace_median_ms"] = float(
+                    np.median(row["vendor_trace_round_median_ms"])
+                )
+                row["vendor_trace_p95_ms"] = float(np.median(row["vendor_trace_round_p95_ms"]))
+                row["vendor_trace_samples"] = sum(len(t) for t in traces)
+                row["vendor_trace_scope"] = (
+                    "All vendor-reported inference samples, including initial calls; median of per-job medians/p95. No samples discarded. Not an independent end-to-end or battery measurement."
+                )
         for comparison in comparisons:
             if "p50_ratio" in comparison:
                 comparison["vendor_estimate_ratio"] = comparison.pop("p50_ratio")
@@ -277,6 +299,15 @@ def render(summary):
                     num(r.get("test", {}).get("accuracy"), True),
                     num(r.get("test", {}).get("macro_f1"), True),
                     num(r.get("vendor_median_estimate_ms") if cloud else r.get("p50_ms")),
+                    *(
+                        [
+                            num(r.get("vendor_trace_median_ms")),
+                            num(r.get("vendor_trace_p95_ms")),
+                            r.get("vendor_trace_samples", "—"),
+                        ]
+                        if cloud
+                        else []
+                    ),
                     r.get("size_bytes", "—"),
                     r.get("test_quality_pass", "—"),
                     r.get("error") or "",
@@ -290,13 +321,19 @@ def render(summary):
 <style>body{font:15px system-ui;background:#f5f3ee;color:#242b30;margin:40px;line-height:1.5}h1{font-size:32px}table{border-collapse:collapse;background:white;font-size:13px}th,td{padding:10px;text-align:left;border-bottom:1px solid #ddd}main{overflow:auto}pre{white-space:pre-wrap}</style><h1>Kerneloom / Device evidence</h1>"""
         + f"<p>{html.escape(summary['kind'])} · Smoke: {summary['smoke_only']} · Complete: {summary['complete']}</p><p>{html.escape(summary['scope'])}</p>"
         + (
-            "<p>Cloud values are vendor estimates, not empirical p50/p95. Device identities, raw profiles and layer placement must be inspected before comparing results.</p>"
+            "<p>Vendor estimates and raw trace statistics are separate. Trace median/p95 summarize all service-reported samples, including initial calls; no samples are discarded. They are not independent end-to-end timings. Inspect device identities and layer placement.</p>"
             if cloud
             else ""
         )
         + "<main><table><thead><tr><th>Case</th><th>Status</th><th>Val accuracy %</th><th>Test accuracy %</th><th>Test macro F1 %</th><th>"
         + heading
-        + "</th><th>Source ONNX bytes</th><th>Test gate</th><th>Error</th></tr></thead><tbody>"
+        + "</th>"
+        + (
+            "<th>Trace median (ms)</th><th>Trace p95 (ms)</th><th>Trace samples</th>"
+            if cloud
+            else ""
+        )
+        + "<th>Source ONNX bytes</th><th>Test gate</th><th>Error</th></tr></thead><tbody>"
         + "".join(lines)
         + "</tbody></table></main><h2>Validation-selected comparisons</h2><pre>"
         + html.escape(json.dumps(summary["comparisons"], indent=2))

@@ -437,3 +437,23 @@ def test_tuned_control_remains_in_direct_pool(tmp_path):
     record = record_for(root, bundle)
     result = summarize(bundle, record, record["bundle_sha256"])
     assert result["comparisons"][0]["direct"] == "model--direct_dynamic_int8"
+
+
+def test_cloud_trace_statistics_do_not_replace_vendor_estimate(tmp_path):
+    root, bundle = fixture_bundle(tmp_path)
+    record = record_for(root, bundle)
+    record["kind"] = "qualcomm_cloud"
+    for row in record["cases"]:
+        row["raw_profiles"] = [{"execution_summary": {"all_inference_times": [1000, 2000, 3000]}}]
+    summary = summarize(bundle, record, record["bundle_sha256"])
+    row = summary["rows"][0]
+    assert row["vendor_median_estimate_ms"] == 2.0
+    assert row["vendor_trace_median_ms"] == 2.0
+    assert row["vendor_trace_p95_ms"] == pytest.approx(2.9)
+    assert row["vendor_trace_samples"] == 3
+    assert "p50_ms" not in row
+    record["cases"][0]["raw_profiles"][0]["execution_summary"]["all_inference_times"] = [
+        float("nan")
+    ]
+    with pytest.raises(ValueError, match="invalid vendor inference trace"):
+        summarize(bundle, record, record["bundle_sha256"])

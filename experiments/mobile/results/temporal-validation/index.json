@@ -1,0 +1,14 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47286616975",
+  "scope": "Validation-only CPU host screening, not physical-device performance. All 96 candidates retained.",
+  "files": {
+    "uci-har.json.gz": {
+      "sha256": "c3763b128a39544c3e546a265204988c050d8397b4e110e72ec3ab5ec0ec5010",
+      "source_commit": "3be9003f9f5bbf976a310f7b45694eddf8e6b353"
+    },
+    "dsads.json.gz": {
+      "sha256": "74a3f115f576c4b9e8fb8211b07b9fcf86e65dab3df913b64c68950b9d2118be",
+      "source_commit": "3be9003f9f5bbf976a310f7b45694eddf8e6b353"
+    }
+  }
+}
