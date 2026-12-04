@@ -1,0 +1,16 @@
+{
+  "checked_on": "2026-12-03",
+  "implementation_commit": "0d266ad",
+  "build_and_reference_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47275536851",
+  "build_result": "Both dataset APK builds and Android lint passed; Linux reference comparisons completed",
+  "emulator_result": "Android API 35 x86_64 instrumentation: 1 test, 0 failures; executes six generated CNN recipe graphs and checks logits against host outputs; seventh SVD candidate is retained as a build failure",
+  "cloud_plan_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47275896903",
+  "cloud_plan_result": "Credentials-free plan generated in GitHub Actions: HAR CNN seed 7, seven planned cases, six executable graphs, maximum 138 service jobs, zero submitted",
+  "apks": {
+    "uci-har": {"bytes": 68936977, "sha256": "f8570fa2196b9722cfceb8e84cccded0cc16801e7b4d900c9dfc7ea97e828aa0", "artifact_id": 15812009949},
+    "dsads": {"bytes": 134224965, "sha256": "7c02bdc4cfca47a363aa9be02e91b2803115f81c244ac03440aca5f271bc003f", "artifact_id": 15813219038}
+  },
+  "physical_android": "not run; phone not connected",
+  "qualcomm_hardware": "not run; account registration/API credential pending",
+  "energy_and_battery": "not measured"
+}

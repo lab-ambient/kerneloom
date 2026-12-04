@@ -301,3 +301,22 @@ def test_no_strict_win_for_truncated_timing(tmp_path):
         row["rounds"][0]["samples_ms"] = [1.0]
     summary = summarize(bundle, record, record["bundle_sha256"])
     assert not summary["comparisons"][0]["strict_exploratory_win"]
+
+
+def test_published_mobile_host_evidence_is_recomputable():
+    import gzip
+
+    results = MOBILE / "results"
+    if not results.exists():
+        pytest.skip("host publication not present in this checkout")
+    for dataset in ("uci-har", "dsads"):
+        saved = json.loads((results / f"host-{dataset}.json").read_text())
+        raw = results / saved["evidence"]["raw"]
+        assert digest(raw) == saved["evidence"]["raw_gzip_sha256"]
+        record = json.loads(gzip.decompress(raw.read_bytes()))
+        regenerated = summarize(record["manifest"], record["result"], saved["bundle_sha256"])
+        assert regenerated == {k: v for k, v in saved.items() if k != "evidence"}
+        assert regenerated["kind"] == "host_cpu"
+        assert len(regenerated["rows"]) == 42
+        assert len(regenerated["comparisons"]) == 6
+        assert not regenerated["smoke_only"]

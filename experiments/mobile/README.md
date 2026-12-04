@@ -5,6 +5,8 @@ Python on the phone, retraining, or local model preparation is required for that
 Actual Android hardware results still require a phone run; actual Qualcomm results require
 an AI Hub account/API token. Emulator checks and Linux timings are explicitly separate.
 
+[Published Linux reference results](../../docs/mobile-host-results.md) include all cases and raw records; physical-device evidence is tracked separately.
+
 ## What is compared
 
 Two datasets × six frozen models × seven arms = **84 planned model/recipe cases**:
@@ -27,6 +29,15 @@ held-out quality policy for a positive claim; a failed test does not trigger res
 All arms, confusion matrices, per-class recall, file sizes, build costs and failures are
 retained. This initial study is clean-input classification, not the existing stress-suite
 study, live sensor acquisition, or an adaptive event-detection experiment.
+
+## Verification record
+
+[Build/run evidence and APK SHA-256](validation.json) records the successful cloud builds,
+Android API 35 x86_64 instrumentation check, and credentials-free Qualcomm plan workflow.
+The instrumentation test executes six CNN candidate graphs and checks every output value
+against host expectations; an ineligible ordinary-SVD candidate stays a failed build row.
+It does not certify every architecture/device combination. No physical Android or
+Qualcomm-hosted inference result is claimed until the corresponding job has actually run.
 
 ## 1. Cloud build: get an APK and experiment data
 
@@ -135,6 +146,15 @@ award paired-round strict wins. Requested NPU execution is not proof of full del
 inspect `execution_detail` compute units in each raw profile. ONNX may fall back to CPU;
 QNN conversion/operator failures are retained. Source ONNX bytes and compiled artifact bytes
 are distinct. An improvement from Qualcomm compilation itself is not Kerneloom originality.
+
+As of 2026-12-03, the [official Workbench FAQ](https://workbench.aihub.qualcomm.com/docs/hub/faq.html)
+states that the platform is currently free to use. An API token is an account credential,
+not a purchased inference-token balance; no promotional credit code is needed for the
+published free service. Account access, available devices and job limits still apply.
+The separate [Qualcomm Device Cloud](https://qdc.qualcomm.com/support/faq) offers free device
+minutes, including a time-limited new-user Snapdragon X Elite allocation described in its
+FAQ. Other/additional minutes are requested from Devices → Request Minutes and require
+approval. No specific minute allocation has been verified or claimed for this account.
 
 Cloud results have not been generated merely by successfully generating a plan or passing
 SDK-contract tests. Current account quotas, supported devices, backend versions and service
