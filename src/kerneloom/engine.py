@@ -10,7 +10,13 @@ from dataclasses import asdict, dataclass
 import numpy as np
 import onnx
 import onnxruntime as ort
-from onnxruntime.quantization import QuantFormat, QuantType, quantize_dynamic, quantize_static
+from onnxruntime.quantization import (
+    CalibrationMethod,
+    QuantFormat,
+    QuantType,
+    quantize_dynamic,
+    quantize_static,
+)
 from onnxruntime.quantization.shape_inference import quant_pre_process
 
 from . import __version__
@@ -25,8 +31,10 @@ from .contracts import (
     sha256,
     write_json,
 )
+from .factorization import FactorizationProfile
 from .metrics import benchmark, fidelity, outputs
 from .policy import quality_pass, resource_pass
+from .recipes import options_for
 from .robustness import StressEvaluator, load_suite
 from .search import rank, recipes
 from .storage import fp16_weight_storage
@@ -64,10 +72,31 @@ class Settings:
     search_strategy: str = "recipes"
     beam_width: int = 3
     min_accuracy: float | None = None
+    factorization_method: str = "weighted"
+    factorization_energies: tuple[float, ...] = (0.99, 0.999, 0.9999)
+    factorization_tokens: int = 64
 
     def validate(self):
-        if self.search_strategy not in ("recipes", "greedy", "beam", "random"):
-            raise ContractError("search_strategy must be recipes, greedy, beam or random")
+        if self.search_strategy not in (
+            "recipes",
+            "greedy",
+            "beam",
+            "random",
+            "structural",
+            "ort_tuned",
+        ):
+            raise ContractError("unknown search_strategy")
+        if self.factorization_method not in ("weighted", "svd"):
+            raise ContractError("factorization_method must be weighted or svd")
+        if (
+            not isinstance(self.factorization_energies, (list, tuple))
+            or not 1 <= len(self.factorization_energies) <= 3
+            or any(not _finite_number(v) or not 0 < v <= 1 for v in self.factorization_energies)
+            or len(set(self.factorization_energies)) != len(self.factorization_energies)
+        ):
+            raise ContractError("factorization_energies needs 1..3 unique values in (0, 1]")
+        if type(self.factorization_tokens) is not int or not 1 <= self.factorization_tokens <= 1024:
+            raise ContractError("factorization_tokens must be an integer in [1, 1024]")
         if type(self.beam_width) is not int or not 1 <= self.beam_width <= 8:
             raise ContractError("beam_width must be an integer in [1, 8]")
         if self.min_accuracy is not None and (
@@ -297,7 +326,13 @@ def optimize(
                 "strategy": settings.search_strategy,
                 "target_nodes": quantizable,
                 "budget": settings.max_candidates,
-                "scope": "INT8/FP32 target-node exclusions; no INT4 or FP16 compute",
+                "scope": (
+                    "structural low-rank graph rewrites plus direct ORT recipes"
+                    if settings.search_strategy == "structural"
+                    else "tuned direct ORT recipe grid"
+                    if settings.search_strategy == "ort_tuned"
+                    else "INT8/FP32 target-node exclusions; no INT4 or FP16 compute"
+                ),
             },
             "validation_labels_sha256": sha256(labels) if labels is not None else None,
             "classification_output": classification_output,
@@ -323,6 +358,8 @@ def optimize(
                 "Timing is local and order-sensitive; no RSS or energy measurement.",
             ],
         }
+        factor_profile = None
+        factor_sources = {}
         for name, method, excluded, strategy in recipes(
             quantizable, settings, report["candidates"], base
         ):
@@ -331,16 +368,47 @@ def optimize(
             candidate = {
                 "name": name,
                 "method": method,
+                "recipe_options": options_for(name, settings),
                 "excluded_nodes": excluded,
-                "calibration_strategy": strategy if method == "static" else None,
+                "calibration_strategy": strategy
+                if method in ("static", "factor_fp32", "factor_int8")
+                else None,
                 "calibration_ids": [calibration.samples[i]["id"] for i in indices]
-                if method == "static"
+                if method in ("static", "factor_fp32", "factor_int8")
                 else [],
                 "status": "failed",
             }
             start = time.perf_counter()
             try:
-                if method == "fp16_storage":
+                source = prepared
+                options = candidate["recipe_options"]
+                if method in ("factor_fp32", "factor_int8"):
+                    if factor_profile is None:
+                        profile_start = time.perf_counter()
+                        factor_profile = FactorizationProfile(
+                            prepared,
+                            calibration,
+                            indices,
+                            method=settings.factorization_method,
+                            tokens=settings.factorization_tokens,
+                        )
+                        report["factorization_profile"] = {
+                            "method": settings.factorization_method,
+                            "seconds": time.perf_counter() - profile_start,
+                            "target_nodes": [t["name"] for t in factor_profile.targets],
+                            "calibration_ids": [calibration.samples[i]["id"] for i in indices],
+                            "tokens_per_record": settings.factorization_tokens,
+                        }
+                    energy = options["energy"]
+                    if energy not in factor_sources:
+                        factor_path = root / f"factor_source_{len(factor_sources)}.onnx"
+                        evidence = factor_profile.write(factor_path, energy)
+                        factor_sources[energy] = (factor_path, evidence)
+                    source, evidence = factor_sources[energy]
+                    candidate["factorization"] = evidence
+                if method == "factor_fp32":
+                    shutil.copyfile(source, path)
+                elif method == "fp16_storage":
                     candidate["stored_weight_tensors"] = fp16_weight_storage(prepared, path)
                     candidate["compute_precision"] = (
                         "FP32 restored by Cast; storage-only compression"
@@ -354,18 +422,29 @@ def optimize(
                     )
                 else:
                     quantize_static(
-                        prepared,
+                        source,
                         path,
                         Reader(calibration, indices),
                         quant_format=QuantFormat.QDQ,
-                        activation_type=QuantType.QInt8,
+                        activation_type=QuantType.QUInt8
+                        if options.get("activation") == "uint8"
+                        else QuantType.QInt8,
                         weight_type=QuantType.QInt8,
                         per_channel=True,
                         op_types_to_quantize=["MatMul", "Gemm", "Conv"],
                         nodes_to_exclude=excluded,
+                        reduce_range=options.get("reduce_range", False),
+                        calibrate_method={
+                            "entropy": CalibrationMethod.Entropy,
+                            "percentile": CalibrationMethod.Percentile,
+                        }.get(options.get("calibration"), CalibrationMethod.MinMax),
+                        extra_options={
+                            "CalibPercentile": options.get("percentile", 99.99),
+                            "ActivationSymmetric": options.get("activation_symmetric", False),
+                        },
                     )
                 transformed = onnx.load(path)
-                if method != "fp16_storage" and not any(
+                if method not in ("fp16_storage", "factor_fp32") and not any(
                     n.op_type in ("QuantizeLinear", "DynamicQuantizeLinear", "MatMulInteger")
                     for n in transformed.graph.node
                 ):

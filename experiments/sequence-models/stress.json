@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "seed": 20261203,
+  "scenarios": [
+    {"name": "standardized_noise_0.03", "transforms": [{"input": "signal", "kind": "noise", "amount": 0.03}]},
+    {"name": "gain_1.05", "transforms": [{"input": "signal", "kind": "gain", "amount": 1.05}]},
+    {"name": "first_channel_mean_imputation", "transforms": [{"input": "signal", "kind": "dropout", "axis": 1, "indices": [0], "fill": 0}]}
+  ]
+}

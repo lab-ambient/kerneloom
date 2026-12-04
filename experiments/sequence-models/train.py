@@ -313,7 +313,7 @@ def main():
                     "export_max_abs_error": max(errors),
                 }
             )
-            write_json(args.out / "training.json", summary)
+            write_json(args.out / "training-summary.json", summary)
     print(json.dumps({"complete": str(args.out), "models": len(summary["models"])}))
 
 
