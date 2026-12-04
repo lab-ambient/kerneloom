@@ -1,0 +1,41 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47302072523",
+  "records": [
+    {
+      "bundle_run": "47287403083",
+      "bundle_artifact": "refined-dsads-cnn-seed-19",
+      "bundle_sha256": "5c0bef84f9462857ce819c85102092ae49637b3c0e1ce8c7201d1624f5637670",
+      "apk_sha256": "86474d0318be43ebbcfe347180d2ce07d2fc152f0a0c38bbea1b55dd0ba4e8c4",
+      "apk_bytes": 121896520,
+      "native_arms_accepted": 4,
+      "scope": "ARM64/x86_64 installable APK; x86_64 emulator functional smoke only. No physical HONOR timing, energy, or full-split accuracy claim.",
+      "native_evidence": "refined-dsads-cnn-seed-19.json.gz",
+      "native_evidence_sha256": "04050076f364827a5eedfbc21918492decd8d227e0050da53c12bddb2f2cbd5d",
+      "artifact_name": "android-refined-dsads-cnn-seed-19"
+    },
+    {
+      "bundle_run": "47287403083",
+      "bundle_artifact": "refined-dsads-cnn-seed-7",
+      "bundle_sha256": "4462be48ab2c4ab2e7d24f439c2ac1a605b1e4287291c4c9dcfd1d9e164b732a",
+      "apk_sha256": "e59fb3c21c6c87a72ff5f6cae591e7d6852517a0807a7552f25b7a532554e9f8",
+      "apk_bytes": 121896496,
+      "native_arms_accepted": 4,
+      "scope": "ARM64/x86_64 installable APK; x86_64 emulator functional smoke only. No physical HONOR timing, energy, or full-split accuracy claim.",
+      "native_evidence": "refined-dsads-cnn-seed-7.json.gz",
+      "native_evidence_sha256": "491fe1247fb3fef25838b541df406f34d0f51fc28f77631cee9d3d0bf3026354",
+      "artifact_name": "android-refined-dsads-cnn-seed-7"
+    },
+    {
+      "bundle_run": "47287403083",
+      "bundle_artifact": "refined-uci-har-cnn-seed-19",
+      "bundle_sha256": "a9c28c95135aa1a66c56096c49026ce2c58de5c4b4a75927598966efc7929e94",
+      "apk_sha256": "c75e4fb6559438c38069b668afff5b0f11676292b8e6668cd5cf373d81196017",
+      "apk_bytes": 62762900,
+      "native_arms_accepted": 4,
+      "scope": "ARM64/x86_64 installable APK; x86_64 emulator functional smoke only. No physical HONOR timing, energy, or full-split accuracy claim.",
+      "native_evidence": "refined-uci-har-cnn-seed-19.json.gz",
+      "native_evidence_sha256": "2ee5c9b1946f8204abf4550529c29b4f3ecf3da58fdfeb999d9ac2e474c691cb",
+      "artifact_name": "android-refined-uci-har-cnn-seed-19"
+    }
+  ]
+}

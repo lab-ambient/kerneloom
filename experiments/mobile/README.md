@@ -98,6 +98,22 @@ reproduction. The source retains the deterministic preparation code and frozen c
 The debug APK is an internal benchmark application, not a Play Store release. It contains
 ARM64 and x86_64 native ORT 1.23.2 libraries. Android 9/API 28 or later is required.
 
+### Frozen temporal-candidate APKs
+
+For the exact four-arm comparisons used in the new cloud experiment, download an
+`android-refined-*` artifact from the [verified package run](https://github.com/lab-ambient/kerneloom/actions/runs/47302072523).
+It contains `android/app/build/outputs/apk/debug/app-debug.apk` and `package.json`.
+There are separate bundles for UCI HAR CNN seed 19, DSADS CNN seed 7 and DSADS CNN seed 19.
+Each includes original FP32, direct dynamic INT8, direct static QDQ and the frozen temporal candidate,
+with the complete labeled validation/test splits. Model selection is not rerun during packaging.
+
+[Package hashes and native evidence](results/temporal-android/index.json) record all three builds.
+The embedded manifest was byte-checked against the frozen source bundle, and all twelve native
+arms passed the Android API 35 x86_64 emulator functional check. This is installation and
+execution evidence, not physical-phone timing or complete-split accuracy. The same APKs contain
+ARM64 libraries for the later HONOR Magic V3 comparison. Rebuild with `temporal-android.yml`
+and `bundle_run_id=47287403083` while the source artifacts remain available.
+
 ## 2. Run on HONOR Magic V3 (or another compatible phone)
 
 Download/install the APK, open **Kerneloom Bench**, and choose:

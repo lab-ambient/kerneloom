@@ -127,5 +127,12 @@
     "completed_jobs": 48,
     "raw": "experiments/mobile/results/qualcomm-full/original-har7/index.json",
     "supplementary_timing": "Existing validation/test job traces collected with zero new submissions; see quality-profiles.json.gz and docs/qualcomm-results.md."
+  },
+  "temporal_android": {
+    "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47302072523",
+    "evidence": "experiments/mobile/results/temporal-android/index.json",
+    "packages": 3,
+    "native_arms_accepted": 12,
+    "scope": "Frozen cloud-comparison graphs; API 35 x86_64 emulator functional checks. ARM64 APKs available; physical HONOR not run."
   }
 }
