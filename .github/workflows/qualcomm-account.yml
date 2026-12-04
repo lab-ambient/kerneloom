@@ -42,9 +42,14 @@ jobs:
               raise SystemExit("Qualcomm rejected authentication after whitespace/recognized CLI cleanup. Replace QAI_HUB_API_TOKEN with the current token from the Workbench Account page. No hardware jobs submitted.") from None
           Path("devices.json").write_text(json.dumps([{"name": d.name, "description": str(d)} for d in devices], indent=2))
           print(json.dumps({"authenticated": True, "device_count": len(devices), "s24_devices": [d.name for d in devices if "S24" in d.name], "honor_devices": [d.name for d in devices if "HONOR" in d.name.upper()]}))
+          jobs = [{"id": j.job_id, "name": j.name, "status": str(j.status), "url": j.url, "device": j.device_name} for j in client.get_job_summaries(limit=100) if j.name.startswith("kerneloom-")]
+          Path("jobs.json").write_text(json.dumps(jobs, indent=2))
+          print(json.dumps({"kerneloom_jobs": jobs}))
           PY
       - uses: actions/upload-artifact@v7
         with:
           name: qualcomm-device-catalog
-          path: devices.json
+          path: |
+            devices.json
+            jobs.json
           if-no-files-found: error
