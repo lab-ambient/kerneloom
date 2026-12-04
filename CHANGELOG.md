@@ -6,7 +6,7 @@
 - Explicit deterministic noise, offset, gain and input/mask dropout suites; every scenario participates in quality acceptance.
 - Saved-suite and quality-policy reuse during independent evaluation, optional absolute classification accuracy floors.
 - One-command mixed-precision demo, precision-plan/operator evidence and per-scenario HTML reports.
-- Frozen six-model, five-arm DSADS comparison with complete compressed records and matched direct ORT baselines.
+- Frozen six-model, five-arm, two-platform DSADS comparison with complete compressed records and matched direct ORT baselines.
 - Regression coverage for joint sensitive-layer restoration, stress determinism, invalid contracts and holdout protection.
 
 
@@ -28,5 +28,5 @@ The version identifies the source package; no PyPI release is published.
 
 - UCI HAR and six-model DSADS studies with matched direct baselines, complete outcomes and reproducible protocols.
 - Separate macOS ARM and Linux x86_64 measurements, including failed quality and resource checks.
-- 93 behavioral tests; Python 3.12/3.13 CI on Linux and macOS; clean-wheel installation checks.
+- 128 behavioral tests; Python 3.12/3.13 CI on Linux and macOS; clean-wheel installation checks.
 - Website, installation and integration guides, downloadable experiment records and machine-readable documentation.

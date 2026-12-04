@@ -17,6 +17,83 @@ this is not a fresh external test or validation on ORBIT hardware.
 Input tests are noise σ=0.05, offset +0.10 in standardized feature units, and training-mean
 imputation of five statistics for the first channel. They are not raw-sensor failure simulations.
 
+## linux · x86_64
+
+Python 3.12.16; ONNX Runtime 1.32.0.
+Source implementation commit: `4239fe350e52ef8c3c1b52bc8cc55532e0555996`.
+
+| Model | Search | Attempts | Search seconds | Selected | File reduction | Test quality | p50 / FP32 |
+|---|---|---:|---:|---|---:|---|---:|
+| mlp-128-64-seed-7 | recipes | 6 | 2.126 | dynamic_int8 | 73.11% | PASS | 1.082× |
+| mlp-128-64-seed-7 | random | 8 | 2.699 | dynamic_int8 | 73.11% | PASS | 1.077× |
+| mlp-128-64-seed-7 | greedy | 7 | 2.416 | dynamic_int8 | 73.11% | PASS | 1.079× |
+| mlp-128-64-seed-7 | beam | 8 | 2.710 | dynamic_int8 | 73.11% | PASS | 1.104× |
+| mlp-128-64-seed-7 | beam_clean | 8 | 0.757 | dynamic_int8 | 73.11% | PASS | 1.104× |
+| mlp-128-64-seed-19 | recipes | 6 | 2.106 | dynamic_int8 | 73.11% | PASS | 1.108× |
+| mlp-128-64-seed-19 | random | 8 | 2.725 | dynamic_int8 | 73.11% | PASS | 1.114× |
+| mlp-128-64-seed-19 | greedy | 7 | 2.409 | dynamic_int8 | 73.11% | PASS | 1.105× |
+| mlp-128-64-seed-19 | beam | 8 | 2.732 | dynamic_int8 | 73.11% | PASS | 1.095× |
+| mlp-128-64-seed-19 | beam_clean | 8 | 0.754 | dynamic_int8 | 73.11% | PASS | 1.121× |
+| mlp-128-64-seed-43 | recipes | 6 | 2.217 | dynamic_int8 | 73.11% | PASS | 1.086× |
+| mlp-128-64-seed-43 | random | 8 | 2.675 | dynamic_int8 | 73.11% | PASS | 1.069× |
+| mlp-128-64-seed-43 | greedy | 7 | 2.453 | dynamic_int8 | 73.11% | PASS | 1.076× |
+| mlp-128-64-seed-43 | beam | 8 | 2.677 | dynamic_int8 | 73.11% | PASS | 1.046× |
+| mlp-128-64-seed-43 | beam_clean | 8 | 0.851 | dynamic_int8 | 73.11% | PASS | 1.046× |
+| mlp-512-256-seed-7 | recipes | 6 | 2.608 | dynamic_int8 | 74.54% | PASS | 0.539× |
+| mlp-512-256-seed-7 | random | 8 | 3.397 | dynamic_int8 | 74.54% | PASS | 0.530× |
+| mlp-512-256-seed-7 | greedy | 7 | 3.039 | dynamic_int8 | 74.54% | PASS | 0.547× |
+| mlp-512-256-seed-7 | beam | 8 | 3.415 | dynamic_int8 | 74.54% | PASS | 0.540× |
+| mlp-512-256-seed-7 | beam_clean | 8 | 1.215 | dynamic_int8 | 74.54% | PASS | 0.548× |
+| mlp-512-256-seed-19 | recipes | 6 | 2.613 | dynamic_int8 | 74.54% | PASS | 0.549× |
+| mlp-512-256-seed-19 | random | 8 | 3.390 | dynamic_int8 | 74.54% | PASS | 0.548× |
+| mlp-512-256-seed-19 | greedy | 7 | 3.015 | dynamic_int8 | 74.54% | PASS | 0.541× |
+| mlp-512-256-seed-19 | beam | 8 | 3.396 | dynamic_int8 | 74.54% | PASS | 0.554× |
+| mlp-512-256-seed-19 | beam_clean | 8 | 1.256 | dynamic_int8 | 74.54% | PASS | 0.553× |
+| mlp-512-256-seed-43 | recipes | 6 | 2.829 | dynamic_int8 | 74.54% | PASS | 0.540× |
+| mlp-512-256-seed-43 | random | 8 | 3.389 | dynamic_int8 | 74.54% | PASS | 0.554× |
+| mlp-512-256-seed-43 | greedy | 7 | 3.008 | dynamic_int8 | 74.54% | PASS | 0.554× |
+| mlp-512-256-seed-43 | beam | 8 | 3.392 | dynamic_int8 | 74.54% | PASS | 0.563× |
+| mlp-512-256-seed-43 | beam_clean | 8 | 1.088 | dynamic_int8 | 74.54% | PASS | 0.538× |
+
+A ratio above 1 means **slower** than optimized ORT FP32. Search time includes preparation,
+reference evaluation, quantization and candidate evaluation after dataset loading. Equal upper
+budgets do not imply equal attempts or equal elapsed time; the legacy list and greedy path can exhaust early.
+
+### Absolute task quality of beam selections
+
+The FP32 model can itself lose accuracy under stress. Each cell shows FP32 → candidate accuracy.
+
+| Model | Clean | Noise | Offset | Channel imputation |
+|---|---:|---:|---:|---:|
+| mlp-128-64-seed-7 | 84.61% → 84.61% | 84.65% → 84.65% | 84.39% → 84.34% | 84.43% → 84.43% |
+| mlp-128-64-seed-19 | 85.31% → 85.26% | 85.35% → 85.35% | 85.00% → 85.04% | 85.57% → 85.57% |
+| mlp-128-64-seed-43 | 86.23% → 86.23% | 86.14% → 86.10% | 85.39% → 85.44% | 86.10% → 86.14% |
+| mlp-512-256-seed-7 | 86.27% → 86.23% | 86.18% → 86.14% | 86.14% → 86.10% | 86.36% → 86.32% |
+| mlp-512-256-seed-19 | 86.14% → 86.10% | 86.32% → 86.23% | 86.54% → 86.49% | 86.27% → 86.27% |
+| mlp-512-256-seed-43 | 85.09% → 85.18% | 85.31% → 85.31% | 85.61% → 85.66% | 85.44% → 85.39% |
+
+### Matched direct ONNX Runtime recipes
+
+These are the exact direct dynamic/static recipes inside the candidate pool. Identical selected
+graphs are not a Kerneloom execution advantage. Timings of identical binaries can differ due to noise.
+
+| Model | Direct recipe | Validation stress quality | Test stress quality | File reduction | p50 / FP32 |
+|---|---|---|---|---:|---:|
+| mlp-128-64-seed-7 | dynamic_int8 | PASS | PASS | 73.11% | 1.098× |
+| mlp-128-64-seed-7 | static_stratified | PASS | PASS | 71.86% | 1.383× |
+| mlp-128-64-seed-19 | dynamic_int8 | PASS | PASS | 73.11% | 1.119× |
+| mlp-128-64-seed-19 | static_stratified | FAIL | PASS | 71.86% | 1.401× |
+| mlp-128-64-seed-43 | dynamic_int8 | PASS | PASS | 73.11% | 1.056× |
+| mlp-128-64-seed-43 | static_stratified | PASS | PASS | 71.86% | 1.338× |
+| mlp-512-256-seed-7 | dynamic_int8 | PASS | PASS | 74.54% | 0.545× |
+| mlp-512-256-seed-7 | static_stratified | PASS | PASS | 74.06% | 0.695× |
+| mlp-512-256-seed-19 | dynamic_int8 | PASS | PASS | 74.54% | 0.563× |
+| mlp-512-256-seed-19 | static_stratified | PASS | PASS | 74.06% | 0.724× |
+| mlp-512-256-seed-43 | dynamic_int8 | PASS | PASS | 74.54% | 0.551× |
+| mlp-512-256-seed-43 | static_stratified | PASS | PASS | 74.06% | 0.714× |
+
+[All candidate records](../experiments/mixed-precision/results-linux.json) · [Complete raw records, gzip](../experiments/mixed-precision/raw-linux.json.gz)
+
 ## macos · arm64
 
 Python 3.12.13; ONNX Runtime 1.32.0.

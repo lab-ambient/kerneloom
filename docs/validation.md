@@ -5,7 +5,7 @@ Software tests, task benchmarks and native runtime conformance cover different p
 
 ## Software and installation
 
-The suite contains **93 passing tests**, covering:
+The suite contains **128 passing tests**, covering:
 
 - Actual ONNX transformations and five synthetic architecture fixtures.
 - Model and archive boundaries, malformed inputs, batch-row fidelity and bounded metric memory.
@@ -13,8 +13,11 @@ The suite contains **93 passing tests**, covering:
 - Storage conversion, latency/size budgets, repeated timing and candidate selection.
 - CLI behavior, report escaping, failed-candidate records and no-overwrite guarantees.
 - Optional native package verification and cleanup when validation fails.
+- Joint restoration of independently sensitive branches; budget accounting and seeded search.
+- Deterministic stress views, invalid transform rejection, absolute task floors and saved-suite holdout checks.
+- Candidate failure after successful clean inference, numerical overflow and complete evidence hashes.
 
-[Cross-platform CI](https://github.com/lab-ambient/kerneloom/actions/runs/47246765457)
+[Cross-platform CI](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml)
 passed on Linux and macOS with Python 3.12 and 3.13. Ruff checks, source distribution and
 wheel builds passed. A clean environment installed the wheel and ran the CLI example outside
 the checkout. The website build, TypeScript checks, links and published-data consistency checks
@@ -52,6 +55,19 @@ Environment: macOS ARM64, Python 3.12.13, NumPy 2.5.5, ONNX 1.23.2 and ONNX Runt
 CPUExecutionProvider. Reproduce the workflow using the README quick start and a fresh output
 directory. This synthetic result exercises the pipeline and does not establish sensor-task
 accuracy or inference speed. Reports capture exact versions and hashes.
+
+## Mixed-precision comparison
+
+[All five search arms](mixed-precision-results.md) are evaluated on six DSADS models.
+The macOS run selects dynamic INT8 in every arm; joint search provides no measured selection
+advantage over that recipe. Linux reproduces the same selections across all five arms.
+In its beam arm, the three larger models have 43.7–46.0% lower p50 than optimized FP32;
+the smaller models are slower. These are direct INT8 benefits, not a search-algorithm speedup.
+Files shrink 73.11–74.54%, while these size-focused candidates
+run slower than optimized FP32 on this ARM machine. This protocol has no latency gate.
+A separate engineered three-branch test demonstrates joint-restoration behavior, not a
+real-data accuracy result. The untrained mixed-precision TCN demo was also installed from a
+clean wheel, run outside the checkout, exported and validated with the native Ambit binary.
 
 ## Native runtime conformance
 

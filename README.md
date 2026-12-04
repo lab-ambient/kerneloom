@@ -147,8 +147,8 @@ identical input records. The [CLI reference](docs/cli.md) covers settings and ex
 | :--------- | :---------------------------------------------------------------------------------------------------- |
 | Graphs     | Fixed-shape, self-contained ONNX; stock operators; float32, bool and int64 bindings                   |
 | Recipes    | Dynamic INT8 MatMul/Gemm; static QDQ MatMul/Gemm/Conv; optional FP16 weight storage with FP32 compute |
-| Search     | Random or coverage-stratified calibration; single-node exclusions; bounded candidates                 |
-| Evaluation | Fidelity, exact discrete outputs, optional classification metrics, bytes and warmed CPU p50/p95       |
+| Search     | Coverage-stratified calibration; budgeted random/greedy/beam INT8/FP32 joint search                 |
+| Evaluation | Clean + explicit stress scenarios; fidelity/task gates; bytes and warmed CPU p50/p95       |
 | Runtime    | ONNX Runtime CPUExecutionProvider; optional gated Ambit export                                        |
 
 [Model coverage](docs/models.md) · [Dataset contract](docs/data-contract.md) · [CLI reference](docs/cli.md)

@@ -74,3 +74,12 @@ Absolute FP32 and candidate task scores are reported so reference degradation re
   same protocol: these are not identical binaries across platforms.
 - Three-layer MLPs are a small search space. This is not evidence of beam-search scaling on
   large sensor transformers, novel quantization math, or real-world sensing robustness.
+
+## Linux reproduction
+
+[GitHub Actions run 47261665852](https://github.com/lab-ambient/kerneloom/actions/runs/47261665852)
+completed the same frozen protocol. All 30 Linux arm selections chose dynamic INT8 and passed
+the clean + three stress quality gates on test subjects. Three larger models in the beam arm
+measured 43.7–46.0% lower p50 than optimized FP32; smaller models remained slower. These are
+benefits of the matched direct INT8 recipe, not faster Kerneloom kernels or superior joint search.
+Together the macOS and Linux records contain 60 model/arm configurations.

@@ -2,7 +2,9 @@
 
 `contracts` validates model/data; `calibration` chooses records; `engine` builds and evaluates
 bounded candidates; `metrics` measures fidelity/timing; `bridge` writes an optional Ambit
-package; `cli` exposes the workflow. No Runtime reimplementation or training dependency.
+package; `cli` exposes the workflow. `search` proposes bounded joint INT8/FP32 assignments;
+`robustness` validates explicit input stress suites and generates deterministic views.
+No Runtime reimplementation or training dependency.
 
 Optimization runs snapshot the reference, preserve every candidate failure in the report,
 and never overwrite a previous experiment. Report publication is staged; crashes may leave
@@ -22,3 +24,9 @@ Fidelity uses worst-case relative L2 with a 1e-8 denominator floor and worst cos
 float outputs and each batch row per invocation. Zero-to-zero cosine is 1; zero-to-nonzero is 0. This can be strict near
 zero and can reject otherwise useful candidates. Adjust development thresholds transparently.
 We do not substitute representation similarity for labeled task evaluation.
+
+With a stress suite, reference outputs are cached per scenario and candidate outputs are
+compared against the corresponding reference. Every declared scenario must pass. A late
+stress-execution failure leaves a failed candidate record and removes that graph; it cannot
+be selected based on its earlier clean-input metrics. Independent evaluation reloads the
+saved suite/policy and audits unperturbed source provenance before generating any stress view.

@@ -64,7 +64,9 @@ Source: https://lab-ambient.github.io/kerneloom/docs/architecture/
 
 `contracts` validates model/data; `calibration` chooses records; `engine` builds and evaluates
 bounded candidates; `metrics` measures fidelity/timing; `bridge` writes an optional Ambit
-package; `cli` exposes the workflow. No Runtime reimplementation or training dependency.
+package; `cli` exposes the workflow. `search` proposes bounded joint INT8/FP32 assignments;
+`robustness` validates explicit input stress suites and generates deterministic views.
+No Runtime reimplementation or training dependency.
 
 Optimization runs snapshot the reference, preserve every candidate failure in the report,
 and never overwrite a previous experiment. Report publication is staged; crashes may leave
@@ -84,6 +86,12 @@ Fidelity uses worst-case relative L2 with a 1e-8 denominator floor and worst cos
 float outputs and each batch row per invocation. Zero-to-zero cosine is 1; zero-to-nonzero is 0. This can be strict near
 zero and can reject otherwise useful candidates. Adjust development thresholds transparently.
 We do not substitute representation similarity for labeled task evaluation.
+
+With a stress suite, reference outputs are cached per scenario and candidate outputs are
+compared against the corresponding reference. Every declared scenario must pass. A late
+stress-execution failure leaves a failed candidate record and removes that graph; it cannot
+be selected based on its earlier clean-input metrics. Independent evaluation reloads the
+saved suite/policy and audits unperturbed source provenance before generating any stress view.
 
 
 ---
@@ -1078,6 +1086,83 @@ this is not a fresh external test or validation on ORBIT hardware.
 Input tests are noise σ=0.05, offset +0.10 in standardized feature units, and training-mean
 imputation of five statistics for the first channel. They are not raw-sensor failure simulations.
 
+## linux · x86_64
+
+Python 3.12.16; ONNX Runtime 1.32.0.
+Source implementation commit: `4239fe350e52ef8c3c1b52bc8cc55532e0555996`.
+
+| Model | Search | Attempts | Search seconds | Selected | File reduction | Test quality | p50 / FP32 |
+|---|---|---:|---:|---|---:|---|---:|
+| mlp-128-64-seed-7 | recipes | 6 | 2.126 | dynamic_int8 | 73.11% | PASS | 1.082× |
+| mlp-128-64-seed-7 | random | 8 | 2.699 | dynamic_int8 | 73.11% | PASS | 1.077× |
+| mlp-128-64-seed-7 | greedy | 7 | 2.416 | dynamic_int8 | 73.11% | PASS | 1.079× |
+| mlp-128-64-seed-7 | beam | 8 | 2.710 | dynamic_int8 | 73.11% | PASS | 1.104× |
+| mlp-128-64-seed-7 | beam_clean | 8 | 0.757 | dynamic_int8 | 73.11% | PASS | 1.104× |
+| mlp-128-64-seed-19 | recipes | 6 | 2.106 | dynamic_int8 | 73.11% | PASS | 1.108× |
+| mlp-128-64-seed-19 | random | 8 | 2.725 | dynamic_int8 | 73.11% | PASS | 1.114× |
+| mlp-128-64-seed-19 | greedy | 7 | 2.409 | dynamic_int8 | 73.11% | PASS | 1.105× |
+| mlp-128-64-seed-19 | beam | 8 | 2.732 | dynamic_int8 | 73.11% | PASS | 1.095× |
+| mlp-128-64-seed-19 | beam_clean | 8 | 0.754 | dynamic_int8 | 73.11% | PASS | 1.121× |
+| mlp-128-64-seed-43 | recipes | 6 | 2.217 | dynamic_int8 | 73.11% | PASS | 1.086× |
+| mlp-128-64-seed-43 | random | 8 | 2.675 | dynamic_int8 | 73.11% | PASS | 1.069× |
+| mlp-128-64-seed-43 | greedy | 7 | 2.453 | dynamic_int8 | 73.11% | PASS | 1.076× |
+| mlp-128-64-seed-43 | beam | 8 | 2.677 | dynamic_int8 | 73.11% | PASS | 1.046× |
+| mlp-128-64-seed-43 | beam_clean | 8 | 0.851 | dynamic_int8 | 73.11% | PASS | 1.046× |
+| mlp-512-256-seed-7 | recipes | 6 | 2.608 | dynamic_int8 | 74.54% | PASS | 0.539× |
+| mlp-512-256-seed-7 | random | 8 | 3.397 | dynamic_int8 | 74.54% | PASS | 0.530× |
+| mlp-512-256-seed-7 | greedy | 7 | 3.039 | dynamic_int8 | 74.54% | PASS | 0.547× |
+| mlp-512-256-seed-7 | beam | 8 | 3.415 | dynamic_int8 | 74.54% | PASS | 0.540× |
+| mlp-512-256-seed-7 | beam_clean | 8 | 1.215 | dynamic_int8 | 74.54% | PASS | 0.548× |
+| mlp-512-256-seed-19 | recipes | 6 | 2.613 | dynamic_int8 | 74.54% | PASS | 0.549× |
+| mlp-512-256-seed-19 | random | 8 | 3.390 | dynamic_int8 | 74.54% | PASS | 0.548× |
+| mlp-512-256-seed-19 | greedy | 7 | 3.015 | dynamic_int8 | 74.54% | PASS | 0.541× |
+| mlp-512-256-seed-19 | beam | 8 | 3.396 | dynamic_int8 | 74.54% | PASS | 0.554× |
+| mlp-512-256-seed-19 | beam_clean | 8 | 1.256 | dynamic_int8 | 74.54% | PASS | 0.553× |
+| mlp-512-256-seed-43 | recipes | 6 | 2.829 | dynamic_int8 | 74.54% | PASS | 0.540× |
+| mlp-512-256-seed-43 | random | 8 | 3.389 | dynamic_int8 | 74.54% | PASS | 0.554× |
+| mlp-512-256-seed-43 | greedy | 7 | 3.008 | dynamic_int8 | 74.54% | PASS | 0.554× |
+| mlp-512-256-seed-43 | beam | 8 | 3.392 | dynamic_int8 | 74.54% | PASS | 0.563× |
+| mlp-512-256-seed-43 | beam_clean | 8 | 1.088 | dynamic_int8 | 74.54% | PASS | 0.538× |
+
+A ratio above 1 means **slower** than optimized ORT FP32. Search time includes preparation,
+reference evaluation, quantization and candidate evaluation after dataset loading. Equal upper
+budgets do not imply equal attempts or equal elapsed time; the legacy list and greedy path can exhaust early.
+
+### Absolute task quality of beam selections
+
+The FP32 model can itself lose accuracy under stress. Each cell shows FP32 → candidate accuracy.
+
+| Model | Clean | Noise | Offset | Channel imputation |
+|---|---:|---:|---:|---:|
+| mlp-128-64-seed-7 | 84.61% → 84.61% | 84.65% → 84.65% | 84.39% → 84.34% | 84.43% → 84.43% |
+| mlp-128-64-seed-19 | 85.31% → 85.26% | 85.35% → 85.35% | 85.00% → 85.04% | 85.57% → 85.57% |
+| mlp-128-64-seed-43 | 86.23% → 86.23% | 86.14% → 86.10% | 85.39% → 85.44% | 86.10% → 86.14% |
+| mlp-512-256-seed-7 | 86.27% → 86.23% | 86.18% → 86.14% | 86.14% → 86.10% | 86.36% → 86.32% |
+| mlp-512-256-seed-19 | 86.14% → 86.10% | 86.32% → 86.23% | 86.54% → 86.49% | 86.27% → 86.27% |
+| mlp-512-256-seed-43 | 85.09% → 85.18% | 85.31% → 85.31% | 85.61% → 85.66% | 85.44% → 85.39% |
+
+### Matched direct ONNX Runtime recipes
+
+These are the exact direct dynamic/static recipes inside the candidate pool. Identical selected
+graphs are not a Kerneloom execution advantage. Timings of identical binaries can differ due to noise.
+
+| Model | Direct recipe | Validation stress quality | Test stress quality | File reduction | p50 / FP32 |
+|---|---|---|---|---:|---:|
+| mlp-128-64-seed-7 | dynamic_int8 | PASS | PASS | 73.11% | 1.098× |
+| mlp-128-64-seed-7 | static_stratified | PASS | PASS | 71.86% | 1.383× |
+| mlp-128-64-seed-19 | dynamic_int8 | PASS | PASS | 73.11% | 1.119× |
+| mlp-128-64-seed-19 | static_stratified | FAIL | PASS | 71.86% | 1.401× |
+| mlp-128-64-seed-43 | dynamic_int8 | PASS | PASS | 73.11% | 1.056× |
+| mlp-128-64-seed-43 | static_stratified | PASS | PASS | 71.86% | 1.338× |
+| mlp-512-256-seed-7 | dynamic_int8 | PASS | PASS | 74.54% | 0.545× |
+| mlp-512-256-seed-7 | static_stratified | PASS | PASS | 74.06% | 0.695× |
+| mlp-512-256-seed-19 | dynamic_int8 | PASS | PASS | 74.54% | 0.563× |
+| mlp-512-256-seed-19 | static_stratified | PASS | PASS | 74.06% | 0.724× |
+| mlp-512-256-seed-43 | dynamic_int8 | PASS | PASS | 74.54% | 0.551× |
+| mlp-512-256-seed-43 | static_stratified | PASS | PASS | 74.06% | 0.714× |
+
+[All candidate records](../experiments/mixed-precision/results-linux.json) · [Complete raw records, gzip](../experiments/mixed-precision/raw-linux.json.gz)
+
 ## macos · arm64
 
 Python 3.12.13; ONNX Runtime 1.32.0.
@@ -1366,9 +1451,10 @@ The current dynamic INT8 recipe targets `MatMul` and `Gemm`. Static QDQ recipes 
 floating point. In particular, `LSTM`, `GRU` and `RNN` operators are not quantized by the
 current recipes. Runtime optimizations and executed kernels are backend-dependent.
 
-Single-node exclusions are bounded experiments around that operator set. Kerneloom does not
-currently implement structural pruning, recovery training, learned cross-sensor embeddings,
-whole-model automatic mixed-precision search or target-specific compiled kernels.
+Single-node and joint exclusions are bounded experiments around that operator set. Optional
+[greedy/beam search](mixed-precision.md) chooses INT8/FP32 exclusion combinations using measured
+quality and resources. Kerneloom does not implement arbitrary bit-width search, structural
+pruning, recovery training, learned cross-sensor embeddings or target-specific compiled kernels.
 
 ## A new model needs its own evidence
 
@@ -1677,7 +1763,7 @@ Software tests, task benchmarks and native runtime conformance cover different p
 
 ## Software and installation
 
-The suite contains **93 passing tests**, covering:
+The suite contains **128 passing tests**, covering:
 
 - Actual ONNX transformations and five synthetic architecture fixtures.
 - Model and archive boundaries, malformed inputs, batch-row fidelity and bounded metric memory.
@@ -1685,8 +1771,11 @@ The suite contains **93 passing tests**, covering:
 - Storage conversion, latency/size budgets, repeated timing and candidate selection.
 - CLI behavior, report escaping, failed-candidate records and no-overwrite guarantees.
 - Optional native package verification and cleanup when validation fails.
+- Joint restoration of independently sensitive branches; budget accounting and seeded search.
+- Deterministic stress views, invalid transform rejection, absolute task floors and saved-suite holdout checks.
+- Candidate failure after successful clean inference, numerical overflow and complete evidence hashes.
 
-[Cross-platform CI](https://github.com/lab-ambient/kerneloom/actions/runs/47246765457)
+[Cross-platform CI](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml)
 passed on Linux and macOS with Python 3.12 and 3.13. Ruff checks, source distribution and
 wheel builds passed. A clean environment installed the wheel and ran the CLI example outside
 the checkout. The website build, TypeScript checks, links and published-data consistency checks
@@ -1724,6 +1813,19 @@ Environment: macOS ARM64, Python 3.12.13, NumPy 2.5.5, ONNX 1.23.2 and ONNX Runt
 CPUExecutionProvider. Reproduce the workflow using the README quick start and a fresh output
 directory. This synthetic result exercises the pipeline and does not establish sensor-task
 accuracy or inference speed. Reports capture exact versions and hashes.
+
+## Mixed-precision comparison
+
+[All five search arms](mixed-precision-results.md) are evaluated on six DSADS models.
+The macOS run selects dynamic INT8 in every arm; joint search provides no measured selection
+advantage over that recipe. Linux reproduces the same selections across all five arms.
+In its beam arm, the three larger models have 43.7–46.0% lower p50 than optimized FP32;
+the smaller models are slower. These are direct INT8 benefits, not a search-algorithm speedup.
+Files shrink 73.11–74.54%, while these size-focused candidates
+run slower than optimized FP32 on this ARM machine. This protocol has no latency gate.
+A separate engineered three-branch test demonstrates joint-restoration behavior, not a
+real-data accuracy result. The untrained mixed-precision TCN demo was also installed from a
+clean wheel, run outside the checkout, exported and validated with the native Ambit binary.
 
 ## Native runtime conformance
 

@@ -39,9 +39,10 @@ The current dynamic INT8 recipe targets `MatMul` and `Gemm`. Static QDQ recipes 
 floating point. In particular, `LSTM`, `GRU` and `RNN` operators are not quantized by the
 current recipes. Runtime optimizations and executed kernels are backend-dependent.
 
-Single-node exclusions are bounded experiments around that operator set. Kerneloom does not
-currently implement structural pruning, recovery training, learned cross-sensor embeddings,
-whole-model automatic mixed-precision search or target-specific compiled kernels.
+Single-node and joint exclusions are bounded experiments around that operator set. Optional
+[greedy/beam search](mixed-precision.md) chooses INT8/FP32 exclusion combinations using measured
+quality and resources. Kerneloom does not implement arbitrary bit-width search, structural
+pruning, recovery training, learned cross-sensor embeddings or target-specific compiled kernels.
 
 ## A new model needs its own evidence
 
