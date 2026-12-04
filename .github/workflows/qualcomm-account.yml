@@ -1,0 +1,50 @@
+name: qualcomm-account-check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .cloud-env
+          uv pip install --python .cloud-env/bin/python qai-hub==0.59.0
+      - name: Check credential format and query available devices
+        env:
+          QAI_HUB_API_TOKEN: ${{ secrets.QAI_HUB_API_TOKEN }}
+        run: |
+          .cloud-env/bin/python - <<'PY'
+          import json, os, shlex
+          from pathlib import Path
+          import qai_hub as hub
+          raw = os.environ.get("QAI_HUB_API_TOKEN", "")
+          token = raw.strip()
+          command = token.startswith("qai-hub ")
+          print(json.dumps({"secret_present": bool(token), "surrounding_whitespace": raw != token, "contains_cli_command": command}))
+          if command:
+              parts = shlex.split(token)
+              if len(parts) == 4 and parts[:3] == ["qai-hub", "configure", "--api_token"]:
+                  token = parts[3]
+              else:
+                  raise SystemExit("Secret must contain the API token only; no shell script is executed.")
+          if not token or any(c.isspace() for c in token):
+              raise SystemExit("Secret is empty or contains internal whitespace. Copy the API token only.")
+          client = hub.Client(config=hub.ClientConfig(api_token=token))
+          try:
+              devices = client.get_devices()
+          except hub.UserError:
+              raise SystemExit("Qualcomm rejected authentication after whitespace/recognized CLI cleanup. Replace QAI_HUB_API_TOKEN with the current token from the Workbench Account page. No hardware jobs submitted.") from None
+          Path("devices.json").write_text(json.dumps([{"name": d.name, "description": str(d)} for d in devices], indent=2))
+          print(json.dumps({"authenticated": True, "device_count": len(devices), "s24_devices": [d.name for d in devices if "S24" in d.name], "honor_devices": [d.name for d in devices if "HONOR" in d.name.upper()]}))
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qualcomm-device-catalog
+          path: devices.json
+          if-no-files-found: error
