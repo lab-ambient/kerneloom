@@ -48,6 +48,8 @@ jobs:
               summaries.extend(page)
               if len(page) < 100:
                   break
+          # New submissions can shift offset pages; count each immutable job ID once.
+          summaries = list({j.job_id: j for j in summaries}.values())
           jobs = [{"id": j.job_id, "name": j.name, "status": str(j.status), "url": j.url, "device": j.device_name} for j in summaries if j.name.startswith("kerneloom-")]
           Path("jobs.json").write_text(json.dumps(jobs, indent=2))
           print(json.dumps({"kerneloom_jobs": jobs}))
