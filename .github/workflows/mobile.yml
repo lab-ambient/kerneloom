@@ -107,7 +107,7 @@ jobs:
           disable-animations: true
           script: |
             gradle -p android --no-daemon -PbundleDir="$GITHUB_WORKSPACE/artifacts/bundle" :app:connectedDebugAndroidTest
-            adb exec-out run-as com.labambient.kerneloom.bench sh -c 'cd files && tar cf - instrumentation-*' > artifacts/android-instrumentation.tar
+            adb exec-out run-as com.labambient.kerneloom.bench tar -C files -cf - . > artifacts/android-instrumentation.tar
       - uses: actions/upload-artifact@v7
         if: always()
         with:
