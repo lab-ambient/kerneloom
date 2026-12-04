@@ -1,0 +1,5 @@
+# Optional experiment-only dependencies. Runtime/tool dependencies remain in ../../uv.lock.
+scikit-learn==1.8.0
+scipy==1.18.1
+threadpoolctl==3.8.0
+joblib==1.5.3

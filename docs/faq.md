@@ -3,7 +3,7 @@
 ## What is Kerneloom?
 
 Kerneloom is an open-source offline optimization toolkit for existing ONNX sensor models. It
-runs a bounded set of quantization experiments, measures output fidelity and CPU performance,
+runs a bounded set of quantization and weight-storage experiments, measures output fidelity and CPU performance,
 and selects a candidate only when explicit quality and resource constraints pass.
 
 ## Does Kerneloom train a sensor foundation model?
@@ -18,7 +18,7 @@ that is not a pretrained sensor foundation model.
 
 ONNX Runtime supplies the quantization algorithms and execution backend. Kerneloom adds a
 repeatable workflow around them: data contracts, split checks, calibration sampling, candidate
-limits, numerical selection rules, failure records and reports. Users who only need one known
+limits, explicit quality/resource policies, failure records and reports. Users who only need one known
 quantization recipe may prefer calling ONNX Runtime directly.
 
 ## How is it related to Ambit?
@@ -55,7 +55,8 @@ embedding coordinates.
 No. Operator coverage, graph overhead, hardware, shape and backend all matter. Kerneloom
 measures the candidates it can execute, retains failures and may return
 `no_feasible_candidate`. File size is measured separately from latency; peak memory and energy
-are not measured by the current implementation.
+are not measured by the core optimizer. The DSADS experiment harness separately records
+whole-process peak RSS; it did not establish a consistent RAM benefit.
 
 ## Does it work without ORBIT hardware?
 
@@ -74,3 +75,12 @@ without a production-support SLA.
 No published PyPI release is claimed. Install from the repository or a locally built wheel
 using the [installation guide](getting-started.md). The repository and CI are the source of
 truth for the current implementation.
+
+## What advantage has been measured?
+
+See [all deployment results](deployment-results.md). Three larger Linux MLPs selected INT8:
+74.5% smaller files and 9.5–21.4% lower p50 latency than ORT FP32, within task budgets.
+Six ARM storage candidates reduced files 49.3–49.8% with unchanged test accuracy; five
+passed independent latency confirmation, one failed at 5.2% regression. Equivalent direct
+recipes produce the same graphs. The benefit of Kerneloom is automatically testing and
+selecting under explicit budgets; there is no claim of faster execution than those recipes.

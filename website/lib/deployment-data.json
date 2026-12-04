@@ -1,0 +1,219 @@
+{
+  "comparisons": [
+    {
+      "id": "linux-128-7",
+      "platform": "linux",
+      "model": "128→64",
+      "seed": 7,
+      "recipe": "fp16_storage",
+      "baseline": {
+        "bytes": 154191,
+        "latency": 0.006451,
+        "accuracy": 0.8460526315789474
+      },
+      "selected": {
+        "bytes": 78185,
+        "latency": 0.006042499999999999,
+        "accuracy": 0.8460526315789474
+      },
+      "passed": true
+    },
+    {
+      "id": "linux-128-19",
+      "platform": "linux",
+      "model": "128→64",
+      "seed": 19,
+      "recipe": "fp16_storage",
+      "baseline": {
+        "bytes": 154191,
+        "latency": 0.006157,
+        "accuracy": 0.8530701754385965
+      },
+      "selected": {
+        "bytes": 78185,
+        "latency": 0.006255,
+        "accuracy": 0.8530701754385965
+      },
+      "passed": true
+    },
+    {
+      "id": "linux-128-43",
+      "platform": "linux",
+      "model": "128→64",
+      "seed": 43,
+      "recipe": null,
+      "baseline": {
+        "bytes": 154191,
+        "latency": 0.00629,
+        "accuracy": 0.862280701754386
+      },
+      "selected": null,
+      "passed": false
+    },
+    {
+      "id": "linux-512-7",
+      "platform": "linux",
+      "model": "512→256",
+      "seed": 7,
+      "recipe": "dynamic_int8",
+      "baseline": {
+        "bytes": 1008212,
+        "latency": 0.0130205,
+        "accuracy": 0.8644736842105263
+      },
+      "selected": {
+        "bytes": 256711,
+        "latency": 0.011782,
+        "accuracy": 0.8644736842105263
+      },
+      "passed": true
+    },
+    {
+      "id": "linux-512-19",
+      "platform": "linux",
+      "model": "512→256",
+      "seed": 19,
+      "recipe": "dynamic_int8",
+      "baseline": {
+        "bytes": 1008212,
+        "latency": 0.014633,
+        "accuracy": 0.8640350877192983
+      },
+      "selected": {
+        "bytes": 256711,
+        "latency": 0.011495,
+        "accuracy": 0.8653508771929824
+      },
+      "passed": true
+    },
+    {
+      "id": "linux-512-43",
+      "platform": "linux",
+      "model": "512→256",
+      "seed": 43,
+      "recipe": "dynamic_int8",
+      "baseline": {
+        "bytes": 1008212,
+        "latency": 0.013335,
+        "accuracy": 0.8491228070175438
+      },
+      "selected": {
+        "bytes": 256711,
+        "latency": 0.01143,
+        "accuracy": 0.8486842105263158
+      },
+      "passed": true
+    },
+    {
+      "id": "macos-128-7",
+      "platform": "macos",
+      "model": "128→64",
+      "seed": 7,
+      "recipe": "fp16_storage",
+      "baseline": {
+        "bytes": 154191,
+        "latency": 0.00425,
+        "accuracy": 0.8469298245614035
+      },
+      "selected": {
+        "bytes": 78185,
+        "latency": 0.004208,
+        "accuracy": 0.8469298245614035
+      },
+      "passed": true
+    },
+    {
+      "id": "macos-128-19",
+      "platform": "macos",
+      "model": "128→64",
+      "seed": 19,
+      "recipe": "fp16_storage",
+      "baseline": {
+        "bytes": 154191,
+        "latency": 0.004,
+        "accuracy": 0.8530701754385965
+      },
+      "selected": {
+        "bytes": 78185,
+        "latency": 0.004208,
+        "accuracy": 0.8530701754385965
+      },
+      "passed": false
+    },
+    {
+      "id": "macos-128-43",
+      "platform": "macos",
+      "model": "128→64",
+      "seed": 43,
+      "recipe": "fp16_storage",
+      "baseline": {
+        "bytes": 154191,
+        "latency": 0.004042,
+        "accuracy": 0.862280701754386
+      },
+      "selected": {
+        "bytes": 78185,
+        "latency": 0.004042,
+        "accuracy": 0.862280701754386
+      },
+      "passed": true
+    },
+    {
+      "id": "macos-512-7",
+      "platform": "macos",
+      "model": "512→256",
+      "seed": 7,
+      "recipe": "fp16_storage",
+      "baseline": {
+        "bytes": 1008212,
+        "latency": 0.006208,
+        "accuracy": 0.862719298245614
+      },
+      "selected": {
+        "bytes": 506351,
+        "latency": 0.006291,
+        "accuracy": 0.862719298245614
+      },
+      "passed": true
+    },
+    {
+      "id": "macos-512-19",
+      "platform": "macos",
+      "model": "512→256",
+      "seed": 19,
+      "recipe": "fp16_storage",
+      "baseline": {
+        "bytes": 1008212,
+        "latency": 0.006375,
+        "accuracy": 0.862280701754386
+      },
+      "selected": {
+        "bytes": 506351,
+        "latency": 0.00625,
+        "accuracy": 0.862280701754386
+      },
+      "passed": true
+    },
+    {
+      "id": "macos-512-43",
+      "platform": "macos",
+      "model": "512→256",
+      "seed": 43,
+      "recipe": "fp16_storage",
+      "baseline": {
+        "bytes": 1008212,
+        "latency": 0.006667,
+        "accuracy": 0.8473684210526315
+      },
+      "selected": {
+        "bytes": 506351,
+        "latency": 0.006584,
+        "accuracy": 0.8473684210526315
+      },
+      "passed": true
+    }
+  ],
+  "bestLatencyId": "linux-512-19",
+  "bestLatencyGain": 21.44467983325361,
+  "bestSize": 74.53799399332681
+}

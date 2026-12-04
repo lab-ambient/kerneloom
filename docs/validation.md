@@ -1,85 +1,72 @@
-# Local validation — 2026-12-03
+# Validation and test coverage
 
-This is evidence for the initial alpha implementation, not a sensor-model benchmark.
+This record describes the current source version, verified December 3, 2026.
+Software tests, task benchmarks and native runtime conformance cover different properties.
 
-## Initial implementation checks
+## Software and installation
 
-- 36 pytest cases passed, including actual INT8 transformations for synthetic MLP and Conv
-  graphs, split contamination, malformed datasets, numerical checks, candidate backend
-  failures, report escaping and no-overwrite behavior.
-- Ruff checks passed.
-- Both source distribution and wheel built successfully.
-- Installed the wheel into a new Python 3.12 environment with no editable source install.
-  The installed CLI created fixtures, optimized a model and exported an Ambit package.
-- The existing local Ambit native binary (`ambit/build/ambit`, ONNX Runtime CPU backend)
-  validated all 24 exported conformance cases. These compare the optimized graph across
-  backends; they do not establish fidelity to the original graph or task accuracy.
-- GitHub CI configuration is included but has not run remotely.
+The suite contains **93 passing tests**, covering:
 
-## One reproducible synthetic example
+- Actual ONNX transformations and five synthetic architecture fixtures.
+- Model and archive boundaries, malformed inputs, batch-row fidelity and bounded metric memory.
+- Split contamination, label alignment, classification metrics and per-class quality gates.
+- Storage conversion, latency/size budgets, repeated timing and candidate selection.
+- CLI behavior, report escaping, failed-candidate records and no-overwrite guarantees.
+- Optional native package verification and cleanup when validation fails.
 
-The seeded untrained MLP fixture selected dynamic INT8 under the default size objective.
-The original graph was 410,234 bytes; the candidate was 104,363 bytes (about 74.6% smaller).
-On the 24 development validation examples, worst relative L2 was 0.02159 and minimum cosine
-similarity was 0.999774. Discrete validity outputs matched exactly.
+[Cross-platform CI](https://github.com/lab-ambient/kerneloom/actions/runs/47246765457)
+passed on Linux and macOS with Python 3.12 and 3.13. Ruff checks, source distribution and
+wheel builds passed. A clean environment installed the wheel and ran the CLI example outside
+the checkout. The website build, TypeScript checks, links and published-data consistency checks
+passed; desktop/mobile checks covered accessibility, overflow and evidence downloads.
 
-Environment: macOS ARM64, Python 3.12.13, NumPy 2.5.5, ONNX 1.23.2,
-ONNX Runtime 1.32.0, CPUExecutionProvider. Versions are captured by each report and uv.lock.
-Graph sizes may vary across tool versions. No speedup claim is made from this small local test.
+## Sensor deployment measurements
 
-Reproduce from the README quick start. Use fresh output directories. The test suite also
-exercises held-out evaluation; development quality figures above are selection metrics.
-This initial synthetic run used no real sensor dataset, pretrained encoder, retrieval
-benchmark, frozen task head, memory benchmark or clinical evaluation. The real-data follow-up
-below is a separate experiment.
+The [DSADS study](deployment-results.md) evaluates two trained feature-MLP sizes with three
+seeds on each platform. It includes all candidate decisions, matched direct ORT/storage
+baselines and fresh-process timing measurements.
 
+| Environment | Measured outcome |
+|---|---|
+| Linux x86_64, three larger models | 74.5% smaller files; 9.5–21.4% lower p50 than ORT FP32; task and resource budgets pass |
+| macOS ARM, six models | 49.3–49.8% smaller files; accuracy unchanged; five of six independent resource checks pass |
 
-## Repository hardening follow-up
+One ARM run measured 5.2% latency regression; one smaller Linux model had no feasible candidate.
+Both are retained. The storage and INT8-only protocols share test subjects, so the storage
+comparison is not an independent external test. Equivalent direct recipes produce the same
+graphs. No consistent RAM improvement was established.
 
-- The expanded suite passed 51 cases, adding batch-row fidelity regression coverage,
-  bounded NPY header inspection, external tensor-attribute rejection, clean CLI error paths,
-  runtime self-test and the complete one-command example.
-- `kerneloom doctor` executes a small CPU backend self-test and reports dependency versions.
-- `kerneloom demo --run` generates fixtures in `data/`, experiments in `run/`, and a separate
-  `evaluation.json` when a candidate is selected.
-- CI now covers Python 3.12/3.13 on Linux/macOS and installs a built wheel into a clean
-  environment before running the example. Configuration is not a claim that every remote
-  job has passed; check the repository's current Actions results.
+The [UCI HAR study](../experiments/uci-har/README.md) evaluates a trained classifier over
+561 supplied features on 2,947 held-out examples. It includes direct ORT and scikit-learn
+baselines. On macOS, all candidates fail the default numerical gates. The Linux reproduction
+selects a single-node exclusion but does not establish a speed benefit over ORT FP32.
+See the separate device records rather than merging measurements across environments.
 
+## Synthetic workflow example
 
-## Real-data follow-up
+A seeded, untrained MLP selected dynamic INT8 under the default size objective. Its graph
+changed from 410,234 to 104,363 bytes (74.6% smaller). On 24 validation examples, worst relative
+L2 was 0.02159 and minimum cosine similarity was 0.999774; discrete outputs matched exactly.
 
-The [UCI HAR case study](../experiments/uci-har/README.md) uses a small trained classifier over
-561 supplied features and subject-disjoint training, calibration, validation and test splits.
-It reports labeled test accuracy, serialized size and local latency for FP32, direct ORT recipes
-and Kerneloom candidates. It is neither a pretrained sensor encoder nor a new SOTA result.
+Environment: macOS ARM64, Python 3.12.13, NumPy 2.5.5, ONNX 1.23.2 and ONNX Runtime 1.32.0,
+CPUExecutionProvider. Reproduce the workflow using the README quick start and a fresh output
+directory. This synthetic result exercises the pipeline and does not establish sensor-task
+accuracy or inference speed. Reports capture exact versions and hashes.
 
-The default Kerneloom gates reject all attempted candidates in that case. Quantized graphs
-are smaller, but slower on the measured local CPU; the report retains these negative results
-instead of weakening thresholds or claiming a universal optimization benefit. Reproduction
-instructions, provenance and machine-readable measurements are in the experiment directory.
+## Native runtime conformance
 
-## Model and task evaluation follow-up
+The local Ambit native runtime validated 24 conformance cases each for exported MLP, TCN
+and LSTM examples. These compare the selected graph across backends, not its quality relative
+to the original model. The attention example failed numerical conformance; the verification
+gate rejected export and left no destination directory.
 
-The integrated local suite now contains 71 passing tests, including five architecture fixtures,
-classification confusion matrices and batch behavior, label alignment, bounded metric memory,
-compatibility CLI execution, and readable malformed-input failures. This count is a dated local
-result, not a promise that remote CI or all platforms have passed.
+Native ORT 1.23.2 and Python ORT 1.32.0 produced different attention results. Disabling Python
+graph optimization brought a sampled output close to native, while extended/all optimizations
+diverged. This suggests different optimization paths; a specific fusion/kernel cause is not
+established. Use `export-ambit --verify-with /path/to/ambit` on the intended runtime.
 
-The real-data [UCI HAR experiment](../experiments/uci-har/README.md) trains a modest feature-based
-classifier and evaluates 2,947 held-out examples. It includes direct ORT and scikit-learn baselines,
-repeated timings, and classification-metric parity checks. All six optimization candidates were
-rejected by the predeclared default quality constraints; the result is intentionally preserved.
+## Scope
 
-## Native deployment gate and Linux reproduction
-
-The final local integrated suite passes **77 tests**. Optional `export-ambit --verify-with`
-executes native validation before committing a package; real TCN export passed, while the
-attention mismatch rejected the export and left no destination directory. Investigation found
-native ORT 1.23.2 versus Python ORT 1.32.0: disabling Python graph optimization brought a sampled
-output close to native, while extended/all optimizations diverged. This suggests differing
-optimization paths, but a specific fusion/kernel root cause is not established.
-
-The same real-data protocol completed on a clean Ubuntu x86_64 runner; its separate result
-file records an accepted single-node exclusion under unchanged thresholds. See the experiment
-README for the environmental and retraining differences. Do not merge results across devices.
+The trained studies use feature classifiers, not pretrained sensor foundation models.
+Pretrained checkpoint validation, retrieval quality, startup cost, energy and clinical
+performance are outside this evidence. See [model coverage](models.md) and [methodology](benchmark-methodology.md).

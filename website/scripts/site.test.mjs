@@ -53,3 +53,137 @@ test("crawler assets contain source links and no invented ratings", () => {
       .includes("aggregateRating"),
   );
 });
+
+test("benchmark downloads match original evidence and rendered metrics match each record", () => {
+  const html = fs.readFileSync(
+    path.join(root, "docs/benchmarks/index.html"),
+    "utf8",
+  );
+  for (const file of ["results.json", "results-linux-x86_64.json"]) {
+    const source = fs.readFileSync("../experiments/uci-har/" + file);
+    assert.deepEqual(fs.readFileSync(path.join(root, "data", file)), source);
+    const record = JSON.parse(source);
+    for (const row of Object.values(record.results).filter((r) =>
+      Number.isFinite(r.median_p50_ms),
+    )) {
+      assert.ok(html.includes(row.median_p50_ms.toFixed(6)));
+      assert.ok(html.includes(row.median_p95_ms.toFixed(6)));
+      assert.ok(html.includes((row.accuracy * 100).toFixed(3) + "%"));
+      assert.ok(
+        html.includes(
+          (record.results.ort_fp32.median_p50_ms / row.median_p50_ms).toFixed(
+            2,
+          ) + "×",
+        ),
+      );
+    }
+    for (const c of record.selection.candidates)
+      assert.ok(html.includes(c.fidelity.max_relative_l2.toFixed(6)));
+  }
+  assert.ok(html.includes("Not in these experiments"));
+  assert.ok(html.includes("No optimized candidate selected"));
+  assert.ok(html.includes("not a gain over ORT"));
+});
+
+test("deployment evidence retains all platforms, baselines and failed budgets", () => {
+  const html = fs.readFileSync(
+    path.join(root, "docs/deployment-results/index.html"),
+    "utf8",
+  );
+  for (const suffix of ["macos", "linux"]) {
+    for (const stage of ["int8", "storage"]) {
+      const name = `results-${stage}-${suffix}.json`;
+      const source = fs.readFileSync(`../experiments/dsads/${name}`);
+      assert.deepEqual(
+        fs.readFileSync(path.join(root, "data", "dsads-" + name)),
+        source,
+      );
+      if (stage !== "storage") continue;
+      const record = JSON.parse(source);
+      assert.equal(record.runs.length, 6);
+      for (const run of record.runs) {
+        for (const result of Object.values(run.results)) {
+          assert.ok(
+            html.includes(result.isolated_measurement.p50_ms.toFixed(6)),
+          );
+          assert.ok(
+            html.includes(result.isolated_measurement.p95_ms.toFixed(6)),
+          );
+          assert.ok(
+            html.includes(
+              (result.task.candidate.accuracy * 100).toFixed(3) + "%",
+            ),
+          );
+          assert.ok(html.includes(result.bytes.toLocaleString("en-US")));
+        }
+        const selected = run.results.kerneloom_selected;
+        if (selected) {
+          const equivalent =
+            run.selection.selected === "fp16_storage"
+              ? "direct_fp16_storage"
+              : "ort_dynamic";
+          assert.equal(selected.sha256, run.results[equivalent].sha256);
+        }
+      }
+    }
+  }
+  assert.ok(html.includes("5.2% regression"));
+  assert.ok(html.includes("FAIL"));
+  assert.ok(html.includes("No feasible candidate"));
+  assert.ok(html.includes("not over an equivalent direct INT8 call"));
+  assert.ok(html.includes("not an independent external test"));
+});
+
+test("homepage comparisons and best-result claims derive from published evidence", () => {
+  const data = JSON.parse(fs.readFileSync("lib/deployment-data.json", "utf8"));
+  assert.equal(data.comparisons.length, 12);
+  for (const row of data.comparisons) {
+    const source = JSON.parse(
+      fs.readFileSync(
+        `../experiments/dsads/results-storage-${row.platform}.json`,
+        "utf8",
+      ),
+    );
+    const run = source.runs.find(
+      (r) =>
+        r.architecture.slice(1, -1).join("→") === row.model &&
+        r.seed === row.seed,
+    );
+    assert.ok(run);
+    assert.equal(row.baseline.bytes, run.results.ort_fp32.bytes);
+    assert.equal(
+      row.baseline.latency,
+      run.results.ort_fp32.isolated_measurement.p50_ms,
+    );
+    assert.equal(row.selected?.bytes, run.results.kerneloom_selected?.bytes);
+    assert.equal(
+      row.selected?.latency,
+      run.results.kerneloom_selected?.isolated_measurement.p50_ms,
+    );
+    assert.equal(
+      row.selected?.accuracy,
+      run.results.kerneloom_selected?.task.candidate.accuracy,
+    );
+    assert.equal(
+      row.passed,
+      Boolean(run.test_quality_pass && run.test_resource_pass),
+    );
+  }
+  const pass = data.comparisons.filter((r) => r.selected && r.passed);
+  assert.equal(
+    data.bestLatencyGain,
+    Math.max(
+      ...pass.map((r) => 100 * (1 - r.selected.latency / r.baseline.latency)),
+    ),
+  );
+  assert.equal(
+    data.bestSize,
+    Math.max(
+      ...pass.map((r) => 100 * (1 - r.selected.bytes / r.baseline.bytes)),
+    ),
+  );
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(home.includes(data.bestLatencyGain.toFixed(1) + "%"));
+  assert.ok(home.includes("best observed"));
+  assert.ok(home.includes("Versus optimized ORT FP32"));
+});

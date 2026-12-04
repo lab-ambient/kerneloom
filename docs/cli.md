@@ -84,9 +84,9 @@ matrices, plus candidate-minus-reference deltas, prediction agreement and condit
 The [label contract](data-contract.md#optional-classification-labels) requires an explicit
 finite float `[batch, classes]` output and exactly matched sample IDs.
 
-These are measurements, not automatic acceptance gates. Current `optimize` selection uses
-numerical fidelity and the chosen size/latency objective. `evaluate` does not reselect the
-model or turn a poor task result into a successful task-quality certification.
+`evaluate` reports measurements and does not reselect the model. `optimize` uses numerical
+fidelity by default; the explicit classification policy below can instead gate selection on
+validation labels. Test labels belong only in independent evaluation.
 
 
 ## Check a supplied model
@@ -101,3 +101,33 @@ real input cases. Target eligibility does not guarantee a successful transformat
 quality, task accuracy or a resource benefit; run `optimize` and independent evaluation next.
 
 `export-ambit --verify-with /absolute/path/to/ambit` runs native validation before committing the output directory. Validation failure or timeout aborts export. Omit it only when you will validate the package separately on the target.
+
+## Explicit deployment policies
+
+The default `quality_policy` remains `fidelity`. To choose on supervised validation metrics,
+set `quality_policy` to `classification` and pass `optimize --labels VALIDATION_LABELS
+--classification-output values`. These are **validation labels**, not final-test labels.
+The same strict labels format used by evaluate applies. All classes need validation support.
+
+```json
+{
+  "quality_policy": "classification",
+  "max_accuracy_drop": 0.01,
+  "max_macro_f1_drop": 0.01,
+  "max_class_recall_drop": 0.05,
+  "objective": "size",
+  "max_latency_ratio": 1.05,
+  "min_size_reduction": 0.10,
+  "timing_rounds": 5,
+  "include_fp16_storage": true,
+  "max_candidates": 7
+}
+```
+
+Drops are absolute fractions: 0.01 means one percentage point. The task policy explicitly
+replaces numeric L2/cosine acceptance, not discrete-output matching; all numerical metrics
+remain recorded. `max_latency_ratio` defaults to null (no latency budget), `min_size_reduction`
+to 0 (no minimum size budget), and `timing_rounds` to 1. The optional storage recipe is appended
+after existing candidates; set max_candidates high enough to include it. It stores weights as
+FP16 but restores FP32 computation via Cast; it does not promise half the RAM or faster inference.
+A validation pass is not a guarantee of held-out or target-device performance.

@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "dataset": "UCI Daily and Sports Activities (256)",
+  "training_subjects": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "calibration_subjects": [
+    5
+  ],
+  "validation_subjects": [
+    6
+  ],
+  "test_subjects": [
+    7,
+    8
+  ],
+  "features": "Per channel mean, std, min, max, RMS of each original 125x45 window; StandardScaler fitted only on training subjects",
+  "architectures": [
+    [
+      128,
+      64
+    ],
+    [
+      512,
+      256
+    ]
+  ],
+  "training_seeds": [
+    7,
+    19,
+    43
+  ],
+  "epochs": 40,
+  "batch_size": 128,
+  "quality_policy": "classification",
+  "max_accuracy_drop": 0.01,
+  "max_macro_f1_drop": 0.01,
+  "max_class_recall_drop": 0.05,
+  "objective": "size",
+  "max_latency_ratio": 1.05,
+  "min_size_reduction": 0.1,
+  "calibration_examples": 128,
+  "max_candidates": 7,
+  "selection_warmup": 100,
+  "selection_repeats": 1000,
+  "timing_rounds": 5,
+  "timing_warmup_per_round": 100,
+  "timing_repeats_per_round": 1000,
+  "timing_threads": 1,
+  "baselines": [
+    "optimized ORT FP32",
+    "matched direct ORT dynamic INT8",
+    "matched direct ORT static QDQ INT8",
+    "direct standard FP16-storage / FP32-compute transform, identical to the storage candidate"
+  ],
+  "reporting": "Publish all six runs, all candidates and validation decisions. Evaluate test only after selection. Do not change settings in response to held-out outcomes. Distinguish task gates from earlier fidelity gates. Feature extraction excluded from inference latency. Same-process and subprocess measurements reported separately. No universal speedup or algorithm superiority claim.",
+  "include_fp16_storage": true,
+  "development_disclosure": "Follow-up motivated by validation latency failures in v1. Same fixed trained references and data splits, unchanged task/resource thresholds. Test subjects were reported in v1; this is not a previously unseen external test. No test-driven threshold or hyperparameter tuning."
+}

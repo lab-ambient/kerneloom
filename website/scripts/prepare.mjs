@@ -1,3 +1,5 @@
+import "./deployment-results.mjs";
+import "./benchmarks.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -29,16 +31,16 @@ fs.writeFileSync(
       )
       .join("\n\n---\n\n"),
 );
-const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#f5f3eb"/><path d="M5 7v18M12 7v18M19 7v18M26 7v18M3 10h26M3 16h26M3 22h26" stroke="#44513b" stroke-width="2.3"/><path d="m6 22 19-12" stroke="#f5f3eb" stroke-width="5"/><path d="m6 22 19-12" stroke="#44513b" stroke-width="2.3"/></svg>`;
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#f8f8f5"/><path d="M5 7v18M12 7v18M19 7v18M26 7v18M3 10h26M3 16h26M3 22h26" stroke="#43596b" stroke-width="2.3"/><path d="m6 22 19-12" stroke="#f8f8f5" stroke-width="5"/><path d="m6 22 19-12" stroke="#43596b" stroke-width="2.3"/></svg>`;
 fs.writeFileSync("public/icon.svg", icon);
 const threads = Array.from(
   { length: 30 },
   (_, i) =>
-    `<path d="M ${750 + i * 10} 80 C ${560 + i * 10} 220 ${1150 - i * 9} 390 ${750 + i * 10} 560" fill="none" stroke="${i % 4 === 0 ? "#a65332" : "#8d9874"}" stroke-width="2"/>`,
+    `<path d="M ${750 + i * 10} 80 C ${560 + i * 10} 220 ${1150 - i * 9} 390 ${750 + i * 10} 560" fill="none" stroke="${i % 4 === 0 ? "#a3483d" : "#95a3ae"}" stroke-width="2"/>`,
 ).join("");
 await sharp(
   Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#f5f3eb"/>${threads}<text x="64" y="115" font-family="sans-serif" font-size="28" fill="#44513b">Lab Ambient / Open source</text><text x="60" y="275" font-family="sans-serif" font-size="88" fill="#292e25">Kerneloom</text><text x="64" y="355" font-family="sans-serif" font-size="32" fill="#44513b">A lighter model. A measured step.</text><text x="64" y="530" font-family="sans-serif" font-size="22" fill="#626758">Measured ONNX optimization for sensor models.</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#f8f8f5"/>${threads}<text x="64" y="115" font-family="sans-serif" font-size="28" fill="#43596b">Lab Ambient / Open source</text><text x="60" y="275" font-family="sans-serif" font-size="88" fill="#222a30">Kerneloom</text><text x="64" y="355" font-family="sans-serif" font-size="32" fill="#43596b">A lighter model. A measured step.</text><text x="64" y="530" font-family="sans-serif" font-size="22" fill="#616b73">Measured ONNX optimization for sensor models.</text></svg>`,
   ),
 )
   .png()

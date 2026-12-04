@@ -26,6 +26,9 @@ from .contracts import (
     write_json,
 )
 from .metrics import benchmark, fidelity, outputs
+from .policy import quality_pass, resource_pass
+from .storage import fp16_weight_storage
+from .tasks import classification
 
 
 @dataclass(frozen=True)
@@ -39,8 +42,18 @@ class Settings:
     max_relative_l2: float = 0.1
     min_cosine: float = 0.99
     objective: str = "size"
+    quality_policy: str = "fidelity"
+    max_accuracy_drop: float = 0.01
+    max_macro_f1_drop: float = 0.01
+    max_class_recall_drop: float = 0.05
+    max_latency_ratio: float | None = None
+    min_size_reduction: float = 0.0
+    timing_rounds: int = 1
+    include_fp16_storage: bool = False
 
     def validate(self):
+        if type(self.include_fp16_storage) is not bool:
+            raise ContractError("include_fp16_storage must be boolean")
         for name, lo, hi in [
             ("calibration_count", 1, 10000),
             ("seed", 0, 2**32 - 1),
@@ -48,6 +61,7 @@ class Settings:
             ("warmup", 0, 10000),
             ("threads", 1, 64),
             ("max_candidates", 1, 32),
+            ("timing_rounds", 1, 20),
         ]:
             v = getattr(self, name)
             if type(v) is not int or not lo <= v <= hi:
@@ -58,6 +72,31 @@ class Settings:
                 raise ContractError(f"{name} must be finite")
         if not 0 <= self.max_relative_l2 <= 10 or not -1 <= self.min_cosine <= 1:
             raise ContractError("quality thresholds out of range")
+        if self.quality_policy not in ("fidelity", "classification"):
+            raise ContractError("quality_policy must be fidelity or classification")
+        for name in (
+            "max_accuracy_drop",
+            "max_macro_f1_drop",
+            "max_class_recall_drop",
+            "min_size_reduction",
+        ):
+            value = getattr(self, name)
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or not 0 <= value < 1
+            ):
+                raise ContractError(f"{name} must be finite in [0, 1)")
+        if self.max_latency_ratio is not None:
+            value = self.max_latency_ratio
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or value <= 0
+            ):
+                raise ContractError("max_latency_ratio must be finite and positive")
         if self.objective not in ("size", "latency"):
             raise ContractError("objective must be size or latency")
 
@@ -79,7 +118,10 @@ def choose(candidates, baseline, settings):
     eligible = [
         c
         for c in candidates
-        if c["status"] == "ok" and feasible(c["fidelity"], settings) and key(c) < key(baseline)
+        if c["status"] == "ok"
+        and quality_pass(c, settings)
+        and resource_pass(c, baseline, settings)
+        and key(c) < key(baseline)
     ]
     return min(eligible, key=key)["name"] if eligible else None
 
@@ -93,6 +135,9 @@ def report_html(report):
             c.get("size_bytes", "—"),
             c.get("timing", {}).get("p50_ms", "—"),
             c.get("fidelity", {}).get("max_relative_l2", "—"),
+            c.get("quality_pass", "reference"),
+            c.get("resource_pass", "reference"),
+            c.get("task", {}).get("candidate", {}).get("accuracy", "not measured"),
             c.get("error", ""),
         ]
         rows.append("<tr>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in values) + "</tr>")
@@ -104,19 +149,51 @@ def report_html(report):
         "table{border-collapse:collapse;width:100%}td,th{padding:12px;border-bottom:1px solid #ccd2c8;"
         "text-align:left} .scroll{overflow:auto}</style><h1>Kerneloom experiment</h1>"
         f"<p>Selection: <strong>{html.escape(report['selected'] or 'no_feasible_candidate')}</strong></p>"
-        "<p>Development-set representation fidelity only. Not task accuracy, held-out testing, "
+        f"<p>Selection policy: {html.escape(report.get('settings', {}).get('quality_policy', 'fidelity'))}. Development-set evidence only; not held-out testing "
         "or a general speedup claim. Baseline uses ORT optimizations too.</p>"
         '<div class="scroll"><table><tr><th>Candidate</th><th>Status</th><th>Bytes</th>'
-        "<th>p50 ms</th><th>Worst relative L2</th><th>Error</th></tr>"
+        "<th>p50 ms</th><th>Worst relative L2</th><th>Quality gate</th><th>Resource gate</th><th>Validation accuracy</th><th>Error</th></tr>"
         + "".join(rows)
         + "</table></div><p>See report.json for conditions, hashes, "
         "settings, calibration IDs and environment. Timings exclude frontend processing.</p></html>"
     )
 
 
-def optimize(model_path, calibration_manifest, validation_manifest, destination, settings=None):
+def optimize(
+    model_path,
+    calibration_manifest,
+    validation_manifest,
+    destination,
+    settings=None,
+    *,
+    labels=None,
+    classification_output=None,
+):
     settings = settings or Settings()
     settings.validate()
+    if settings.quality_policy == "classification" and (
+        labels is None or classification_output is None
+    ):
+        raise ContractError(
+            "classification selection requires validation labels and classification_output"
+        )
+    if settings.quality_policy == "fidelity" and (
+        labels is not None or classification_output is not None
+    ):
+        raise ContractError("selection labels require explicit classification quality_policy")
+
+    def measure(sess, data):
+        rounds = [
+            benchmark(sess, data, settings.repeats, settings.warmup)
+            for _ in range(settings.timing_rounds)
+        ]
+        return {
+            **rounds[0],
+            "p50_ms": float(np.median([r["p50_ms"] for r in rounds])),
+            "p95_ms": float(np.median([r["p95_ms"] for r in rounds])),
+            "rounds": rounds,
+        }
+
     info = inspect_model(model_path)
     calibration = Dataset(calibration_manifest, info["inputs"])
     validation = Dataset(validation_manifest, info["inputs"])
@@ -145,9 +222,17 @@ def optimize(model_path, calibration_manifest, validation_manifest, destination,
             "status": "ok",
             "size_bytes": reference_path.stat().st_size,
             "sha256": sha256(reference_path),
-            "timing": benchmark(baseline_session, validation, settings.repeats, settings.warmup),
+            "timing": measure(baseline_session, validation),
             "fidelity": fidelity(reference_outputs, reference_outputs, validation.samples),
         }
+        if labels is not None:
+            base["task"] = classification(
+                reference_outputs,
+                reference_outputs,
+                validation.samples,
+                labels,
+                classification_output,
+            )
         recipes = [
             ("dynamic_int8", "dynamic", [], "random"),
             ("static_random", "static", [], "random"),
@@ -156,10 +241,14 @@ def optimize(model_path, calibration_manifest, validation_manifest, destination,
         quantizable = [n.name for n in model.graph.node if n.op_type in ("MatMul", "Gemm", "Conv")]
         for i, name in enumerate(quantizable):
             recipes.append((f"static_exclude_{i}", "static", [name], "stratified"))
+        if settings.include_fp16_storage:
+            recipes.append(("fp16_storage", "fp16_storage", [], "random"))
         report = {
             "format_version": 1,
             "kerneloom_version": __version__,
             "settings": asdict(settings),
+            "validation_labels_sha256": sha256(labels) if labels is not None else None,
+            "classification_output": classification_output,
             "model": info,
             "calibration": calibration.provenance,
             "validation": validation.provenance,
@@ -176,7 +265,7 @@ def optimize(model_path, calibration_manifest, validation_manifest, destination,
             "candidates": [],
             "selected": None,
             "limitations": [
-                "No labels: fidelity is not task accuracy.",
+                "Selection uses the explicitly recorded quality_policy; fidelity and task gates are different.",
                 "Validation selects candidates; run independent held-out evaluation.",
                 "Calibration strata use input amplitude and boolean-mask coverage.",
                 "Timing is local and order-sensitive; no RSS or energy measurement.",
@@ -197,7 +286,12 @@ def optimize(model_path, calibration_manifest, validation_manifest, destination,
             }
             start = time.perf_counter()
             try:
-                if method == "dynamic":
+                if method == "fp16_storage":
+                    candidate["stored_weight_tensors"] = fp16_weight_storage(prepared, path)
+                    candidate["compute_precision"] = (
+                        "FP32 restored by Cast; storage-only compression"
+                    )
+                elif method == "dynamic":
                     quantize_dynamic(
                         prepared,
                         path,
@@ -217,22 +311,30 @@ def optimize(model_path, calibration_manifest, validation_manifest, destination,
                         nodes_to_exclude=excluded,
                     )
                 transformed = onnx.load(path)
-                if not any(
+                if method != "fp16_storage" and not any(
                     n.op_type in ("QuantizeLinear", "DynamicQuantizeLinear", "MatMulInteger")
                     for n in transformed.graph.node
                 ):
                     raise ContractError("no quantizable operators transformed")
                 sess = session(path, settings.threads)
+                candidate_outputs = outputs(sess, validation)
                 candidate.update(
                     status="ok",
                     size_bytes=path.stat().st_size,
                     sha256=sha256(path),
-                    fidelity=fidelity(
-                        reference_outputs, outputs(sess, validation), validation.samples
-                    ),
-                    timing=benchmark(sess, validation, settings.repeats, settings.warmup),
+                    fidelity=fidelity(reference_outputs, candidate_outputs, validation.samples),
+                    timing=measure(sess, validation),
                 )
-                candidate["quality_pass"] = feasible(candidate["fidelity"], settings)
+                if labels is not None:
+                    candidate["task"] = classification(
+                        reference_outputs,
+                        candidate_outputs,
+                        validation.samples,
+                        labels,
+                        classification_output,
+                    )
+                candidate["quality_pass"] = quality_pass(candidate, settings)
+                candidate["resource_pass"] = resource_pass(candidate, base, settings)
             except Exception as error:  # noqa: BLE001 -- isolate backend candidate failures
                 candidate["error"] = f"{type(error).__name__}: {error}"[:2000]
                 path.unlink(missing_ok=True)

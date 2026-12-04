@@ -26,7 +26,7 @@ uv run kerneloom demo --architecture lstm --run --out artifacts/lstm-example
 uv run kerneloom demo --architecture attention --run --out artifacts/attention-example
 ```
 
-On the local development environment, these three added fixtures executed dynamic INT8
+On the local development environment, the TCN, LSTM and attention fixtures executed dynamic INT8
 candidates within default numerical thresholds. Their stratified static candidates executed
 but did not all satisfy those thresholds. Reports preserve the measurements; successful graph
 execution alone is not a successful quality result. Re-run on your own backend before relying
@@ -58,3 +58,12 @@ be tried today, but a broad assertion that all exported models are supported wou
 ## Native deployment is a separate gate
 
 Local Ambit native conformance passed 24 cases each for the TCN and LSTM selected fixtures. The attention candidate failed with numerical mismatch despite passing Python/ORT optimization. Use `export-ambit --verify-with /path/to/ambit` before relying on a package; no architecture-wide native compatibility claim is made.
+
+## FP16 weight storage (optional)
+
+`include_fp16_storage` adds storage-only compression for constant float32 weight tensors used
+by MatMul, Gemm or Conv (at least 256 values). Explicit Cast nodes restore float32 for compute.
+It rejects non-finite float16 conversion and still runs the selected quality/resource gates.
+This is not a float16 execution backend and does not certify cross-runtime compatibility.
+See [deployment results](deployment-results.md) for six trained DSADS feature models and the
+one independent latency-budget miss, alongside the successful file-size reductions.
