@@ -523,6 +523,45 @@ def test_published_evidence_recomputes_and_detects_tampering(tmp_path):
         },
     )
     assert verify(root) == {"verified": True, "complete": True, "cases": 3}
+    import hashlib
+
+    profile = {
+        "execution_summary": {"all_inference_times": [100, 200], "estimated_inference_time": 100}
+    }
+    extra = {
+        "index": {
+            "bundle_sha256": record["bundle_sha256"],
+            "records": [
+                {
+                    "file": "profile.json",
+                    "status": "ok",
+                    "trace_samples": 2,
+                    "trace_median_ms": 0.15,
+                    "trace_p95_ms": 0.195,
+                    "trace_min_ms": 0.1,
+                    "vendor_estimate_ms": 0.1,
+                    "sha256": hashlib.sha256(
+                        (json.dumps(profile, indent=2) + "\n").encode()
+                    ).hexdigest(),
+                }
+            ],
+        },
+        "profiles": {"profile.json": profile},
+    }
+
+    def store_extra():
+        file = root / "quality-profiles.json.gz"
+        file.write_bytes(gzip.compress(json.dumps(extra).encode()))
+        index = json.loads((root / "index.json").read_text())
+        index["files"][file.name] = {"bytes": file.stat().st_size, "sha256": digest(file)}
+        write(root / "index.json", index)
+
+    store_extra()
+    assert verify(root)["verified"]
+    extra["index"]["records"][0]["trace_median_ms"] = 0.4
+    store_extra()
+    with pytest.raises(ValueError, match="supplementary statistics"):
+        verify(root)
     with (root / "collected.json.gz").open("ab") as stream:
         stream.write(b"tampered")
     with pytest.raises(ValueError, match="checksum mismatch"):

@@ -195,6 +195,12 @@ inspect `execution_detail` compute units in each raw profile. ONNX may fall back
 QNN conversion/operator failures are retained. Source ONNX bytes and compiled artifact bytes
 are distinct. An improvement from Qualcomm compilation itself is not Kerneloom originality.
 
+The separate `qualcomm-quality-profiles.yml` workflow can read supplementary timing from
+completed validation/test jobs using a completed comparison's `run_id`. It downloads existing
+profiles only and submits zero hardware jobs. The original primary profile rounds and candidate
+selection remain unchanged; input count and raw timing sample count are both retained without
+assuming a per-input timing mapping.
+
 As of 2026-12-03, the [official Workbench FAQ](https://workbench.aihub.qualcomm.com/docs/hub/faq.html)
 states that the platform is currently free to use. An API token is an account credential,
 not a purchased inference-token balance; no promotional credit code is needed for the

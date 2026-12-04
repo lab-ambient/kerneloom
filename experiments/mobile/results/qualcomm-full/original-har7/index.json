@@ -27,7 +27,12 @@
     "summary.json": {
       "sha256": "43bb76b78011b9cf1b587f9905ff4154bfdac626f667906839170f3a98e72ecd",
       "bytes": 20838
+    },
+    "quality-profiles.json.gz": {
+      "sha256": "8eed545311c59da9eaeed64a81447907162fd2dda3fd76d7f987853f66bd71a0",
+      "bytes": 18069
     }
   },
-  "scope": "Full cloud CPU panel. Every validation/test window retained. Five vendor profile jobs per executable arm. Collected output predictions and raw profiles allow score/timing recomputation without downloading source input tensors. The cloud-state archive preserves compiled models and raw output tensors. No energy or battery measurement."
+  "scope": "Full cloud CPU panel. Every validation/test window retained. Five vendor profile jobs per executable arm. Collected output predictions and raw profiles allow score/timing recomputation without downloading source input tensors. The cloud-state archive preserves compiled models and raw output tensors. No energy or battery measurement.",
+  "supplementary_workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47299726123"
 }

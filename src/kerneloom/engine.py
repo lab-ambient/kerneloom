@@ -292,7 +292,17 @@ def optimize(
         if len({n.name for n in model.graph.node}) != len(model.graph.node):
             raise ContractError("node names must be unique for optimization recipes")
         prepared = root / "prepared.onnx"
-        quant_pre_process(model, prepared, skip_optimization=True, skip_symbolic_shape=True)
+        # ORT 1.23.2's ModelProto branch loses the input when both symbolic
+        # inference and optimization are skipped. Its file-path branch preserves
+        # named nodes and works across the supported runtime versions.
+        named_input = root / "_named-input.onnx"
+        onnx.save(model, named_input)
+        try:
+            quant_pre_process(
+                str(named_input), str(prepared), skip_optimization=True, skip_symbolic_shape=True
+            )
+        finally:
+            named_input.unlink(missing_ok=True)
         baseline_session = session(reference_path, settings.threads)
         reference_outputs = outputs(baseline_session, validation)
         base = {

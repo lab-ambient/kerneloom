@@ -27,6 +27,21 @@ jobs:
       - run: uv run ruff check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py
       - run: uv run ruff format --check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py
       - run: uv run pytest
+  minimum-ort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+          enable-cache: true
+      - run: uv sync --locked --group dev
+      - name: Exercise the declared minimum ONNX Runtime version
+        run: |
+          uv pip install --python .venv/bin/python onnxruntime==1.23.2
+          uv run --no-sync python -c "import onnxruntime; assert onnxruntime.__version__ == '1.23.2'"
+          uv run --no-sync pytest
   wheel:
     runs-on: ubuntu-latest
     timeout-minutes: 15

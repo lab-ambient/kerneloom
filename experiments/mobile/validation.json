@@ -78,7 +78,7 @@
       "device_catalog_validation": "pending authenticated device listing"
     }
   ],
-  "core_validation": "188 passed, 1 optional SDK test skipped in core environment; 27 mobile/temporal tests passed with pinned SDK installed",
+  "core_validation": "190 passed with pinned ONNX Runtime 1.23.2 and qai-hub 0.59.0 installed; 189 passed and one optional SDK test skipped in the locked default environment. Minimum-ORT coverage is now included in CI.",
   "physical_android": "not run; phone not connected",
   "qualcomm_hardware": "Full original UCI HAR CNN seed-7 CPU panel completed: 48/48 service jobs, full validation/test outputs, five profiles per executable arm. Direct static QDQ selected; no general superiority. Three frozen temporal panels still running.",
   "energy_and_battery": "not measured",
@@ -125,6 +125,7 @@
   "cloud_full_panel": {
     "evidence": "docs/qualcomm-results.md",
     "completed_jobs": 48,
-    "raw": "experiments/mobile/results/qualcomm-full/original-har7/index.json"
+    "raw": "experiments/mobile/results/qualcomm-full/original-har7/index.json",
+    "supplementary_timing": "Existing validation/test job traces collected with zero new submissions; see quality-profiles.json.gz and docs/qualcomm-results.md."
   }
 }

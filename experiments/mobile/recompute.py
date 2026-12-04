@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import numpy as np
 from audit_temporal import audit
 from common import digest, safe_path
 from report import summarize
@@ -26,6 +27,40 @@ def verify(folder):
     result = summarize(bundle, record, bundle_hash)
     if result != json.loads((folder / "summary.json").read_text()):
         raise ValueError("published summary differs from recomputed measurements")
+    supplementary = folder / "quality-profiles.json.gz"
+    if supplementary.exists():
+        extra = json.loads(gzip.decompress(supplementary.read_bytes()))
+        if extra["index"]["bundle_sha256"] != bundle_hash:
+            raise ValueError("supplementary bundle identity mismatch")
+        for row in extra["index"]["records"]:
+            raw_profile = extra["profiles"][row["file"]]
+            raw_bytes = (json.dumps(raw_profile, indent=2, allow_nan=False) + "\n").encode()
+            if hashlib.sha256(raw_bytes).hexdigest() != row["sha256"]:
+                raise ValueError("supplementary profile checksum mismatch")
+            values = np.asarray(
+                raw_profile.get("execution_summary", {}).get("all_inference_times", []), dtype=float
+            )
+            if values.ndim != 1 or not np.isfinite(values).all() or np.any(values <= 0):
+                raise ValueError("invalid supplementary trace")
+            if not len(values):
+                if row["status"] != "timing_unavailable":
+                    raise ValueError("supplementary timing incorrectly available")
+                continue
+            expected = {
+                "status": "ok",
+                "trace_samples": len(values),
+                "trace_median_ms": float(np.median(values) / 1000),
+                "trace_p95_ms": float(np.percentile(values, 95) / 1000),
+                "trace_min_ms": float(np.min(values) / 1000),
+            }
+            estimate = raw_profile.get("execution_summary", {}).get("estimated_inference_time")
+            expected["vendor_estimate_ms"] = (
+                estimate / 1000
+                if type(estimate) in (int, float) and np.isfinite(estimate) and estimate > 0
+                else None
+            )
+            if any(row.get(k) != v for k, v in expected.items()):
+                raise ValueError("supplementary statistics differ from raw trace")
     audit_file = folder / "audit.json"
     if audit_file.exists() and audit(result, bundle["protocol"]["quality"]) != json.loads(
         audit_file.read_text()

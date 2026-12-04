@@ -53,6 +53,23 @@ Weighted FP32 matches the host output tolerance on every evaluated output elemen
 
 No measured energy, battery life, steady-state thermal result or end-to-end pipeline benefit is claimed. Compiled bytes are file size, not peak RAM.
 
+## Supplementary timing from the existing labeled jobs
+
+The [read-only collection workflow](https://github.com/lab-ambient/kerneloom/actions/runs/47299726123) downloaded time statistics from the twelve already completed validation/test jobs. **No new hardware jobs were submitted.** These jobs used `profile=False`; [the SDK still returns inference-time statistics while omitting the extra per-layer profiling pass](https://workbench.aihub.qualcomm.com/docs/hub/faq.html#what-is-the-difference-between-profile-true-and-profile-false-in-submit-inference-job). They supplied the full labeled splits, and returned 1,109 timing samples for each validation job and 2,947 for each test job. We do not assume a timing-to-label row mapping.
+
+| Recipe | Validation-job median µs | Test-job median µs | Test-job p95 µs |
+| --- | ---: | ---: | ---: |
+| `fp32` | 51 | 52 | 59 |
+| `direct_dynamic_int8` | 54 | 64 | 71 |
+| `direct_static_qdq` | 29 | 29 | 34 |
+| `weighted_fp32` | 39 | 41 | 55 |
+| `weighted_dynamic_int8` | 40 | 41 | 45 |
+| `weighted_static_qdq` | 40 | 42 | 51 |
+
+These supplementary observations also favor weighted FP32 over direct dynamic INT8: 54→39 µs in the validation job (27.78% lower) and 64→41 µs in the test job (35.94% lower), with the same measured test accuracy. Direct static QDQ remains faster at 29 µs and has the lower accuracy reported above. This is supporting evidence from one validation and one test job per arm, not a replacement for the primary five-profile comparison, a new recipe selection, or an independent paired experiment.
+
+The full supplementary traces and their provenance are archived in `quality-profiles.json.gz`. The offline recomputation command verifies their raw checksums and recomputes the summary statistics, too.
+
 ## Temporal compute reduction: full panels pending
 
 The [frozen validation experiment](temporal-tail.md) halves the terminal convolution's positions without reducing parameter count. All three eligible checkpoints are now undergoing full CPU comparisons:
