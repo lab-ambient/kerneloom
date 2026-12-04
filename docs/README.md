@@ -19,6 +19,7 @@ traceable experiment report. No training is required for the current workflow.
 | Understand implementation boundaries                      | [Architecture](architecture.md)                                 |
 | Reproduce the real-data feature-classifier case           | [UCI HAR experiment](../experiments/uci-har/README.md)          |
 | Check evidence and planned work                           | [Validation](validation.md) · [Roadmap](roadmap.md)             |
+| Understand the hardware and continuous-sensing research plan | [Deployment research](sensor-deployment-research.md)         |
 
 The documentation describes the alpha in this repository. A runnable demonstration is not a
 claim of pretrained model quality or production readiness. Source changes and evidence updates

@@ -1,5 +1,17 @@
 # Roadmap
 
+## Current research priority
+
+The [continuous sensor deployment plan](sensor-deployment-research.md) now guides new
+research: Android ARM64 hardware measurements first, then causal adaptive inference
+against fixed-rate and simple-gate controls, with backend-aware graph work driven by
+measured bottlenecks. Cloud Qualcomm profiling can supplement physical-phone tests.
+Energy, peak-memory and event-delay evidence are separate gates; desktop compression
+does not establish wearable deployment. This is planned work, not implemented support.
+"Hardware-aware Sensor Intelligence Compiler" remains a long-term direction.
+
+## Implemented capabilities
+
 Current capabilities: fixed-shape ONNX inspection, runtime compatibility checks, split checks,
 actual ORT INT8 candidates, coverage sampling, one-node and joint INT8/FP32 exclusion candidates, per-batch-row
 fidelity, latency/size measurement, constraint-based selection and reports. Includes runtime
@@ -17,7 +29,7 @@ classifier example. Its negative selection and latency results are part of the e
 The [DSADS study](deployment-results.md) adds six models on macOS ARM and Linux x86_64,
 with fresh-process latency/RSS, positive file-size results and retained failed budgets.
 
-Next: vetted pretrained sensor encoder adapters and checkpoint provenance; frozen-head
+Additional research backlog: vetted pretrained sensor encoder adapters and checkpoint provenance; frozen-head
 training protocols and retrieval metrics; stronger held-out contamination audit;
 broader process-isolated timing/RSS beyond the DSADS experiment harness; additional hardware
 and pretrained encoders. Classification score evaluation is implemented; head training and retrieval
@@ -31,7 +43,7 @@ measured native frontend/kernels and additional backends. No large pretraining b
 Calibration-weighted low-rank Conv1D/MatMul/Gemm rewrites and a 12-candidate direct-ORT control
 are implemented. The [24 model/platform cases](sequence-results.md) contain one strict win
 and retain all failures. This is a useful experimental capability, not comprehensive superiority.
-Next priorities: validation-driven layer/rank allocation (the current energy sweep rewrites all
+Structural research backlog: validation-driven layer/rank allocation (the current energy sweep rewrites all
 eligible layers together), established pretrained sensor checkpoints, new external cohorts and
 embedding/retrieval metrics. Any recovery or adaptive policy needs a new frozen protocol and
 independent test evidence; this study's failures must not be optimized against and relabeled as unseen.
