@@ -29,6 +29,10 @@ on:
         description: Maximum new jobs in this invocation; pending jobs can be resumed
         type: number
         default: 24
+      watch_seconds:
+        description: Maximum collection time in seconds (0 to 14400); resume retains completed jobs
+        type: number
+        default: 1200
       resume_run_id:
         description: Previous Qualcomm workflow run whose state should be resumed (optional)
         type: string
@@ -45,7 +49,7 @@ concurrency:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 250
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -84,6 +88,7 @@ jobs:
           BACKEND: ${{ inputs.backend }}
           MODEL: ${{ inputs.model }}
           JOB_BUDGET: ${{ inputs.max_new_jobs }}
+          WATCH_SECONDS: ${{ inputs.watch_seconds }}
         run: |
           if [ -z "$QAI_HUB_API_TOKEN" ]; then
             echo '::error::Add QAI_HUB_API_TOKEN as a repository Actions secret. No hardware jobs were submitted.'
@@ -91,7 +96,7 @@ jobs:
           fi
           args=()
           if [ "$MODEL" != all ]; then args+=(--models "$MODEL"); fi
-          .mobile-env/bin/python experiments/mobile/cloud.py run --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" --max-new-jobs "$JOB_BUDGET" --watch-seconds 1200 "${args[@]}"
+          .mobile-env/bin/python experiments/mobile/cloud.py run --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" --max-new-jobs "$JOB_BUDGET" --watch-seconds "$WATCH_SECONDS" "${args[@]}"
       - name: Render partial or complete cloud evidence
         if: always()
         run: |
