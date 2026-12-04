@@ -230,3 +230,48 @@ test("mixed-precision comparison displays every search outcome and matches recor
     /illustrative precision plan/,
   );
 });
+
+test("structural evidence keeps all 24 cases and derives scoped claims from measurements", () => {
+  const data = JSON.parse(fs.readFileSync("lib/sequence-data.json", "utf8"));
+  assert.equal(data.records.length, 24);
+  const html = fs.readFileSync(
+    path.join(root, "docs/sequence-results/index.html"),
+    "utf8",
+  );
+  for (const row of data.records) {
+    const source = JSON.parse(
+      fs.readFileSync(
+        `../experiments/sequence-models/results-${row.record}.json`,
+        "utf8",
+      ),
+    );
+    const record = source.runs.find((r) => r.name === row.model);
+    assert.equal(
+      row.strict_win,
+      record.arms.weighted.comparison_vs_tuned_ort.strict_win,
+    );
+    assert.equal(row.quality_pass, record.arms.weighted.test_quality_pass);
+    assert.equal(row.direct_bytes, record.arms.ort_tuned.bytes);
+    assert.equal(row.weighted_bytes, record.arms.weighted.bytes);
+    assert.equal(row.weighted_p50_ms, record.timing.weighted.p50_ms);
+    assert.equal(
+      row.reduction,
+      record.arms.weighted.comparison_vs_tuned_ort.file_reduction,
+    );
+    assert.equal(
+      row.speedup,
+      record.arms.weighted.comparison_vs_tuned_ort.speedup_p50,
+    );
+    assert.ok(html.includes(row.model));
+    assert.ok(html.includes(row.weighted_p50_ms.toFixed(6)));
+    assert.ok(html.includes((row.reduction * 100).toFixed(2) + "%"));
+  }
+  assert.equal(data.wins.length, 1);
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(home, /1<!-- -->\/<!-- -->24|1\/24/);
+  assert.match(home, /Linux has no strict wins/);
+  assert.ok(home.includes((data.wins[0].reduction * 100).toFixed(2)));
+  assert.ok(home.includes((100 * (1 - 1 / data.wins[0].speedup)).toFixed(2)));
+  assert.match(html, /Separate-process confirmation/);
+  assert.match(html, /FAIL/);
+});

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StructuralEvidence } from "@/components/StructuralEvidence";
 import { PrecisionSearch } from "@/components/PrecisionSearch";
 import { MeasuredComparison } from "@/components/MeasuredComparison";
 import { ResultsAtlas } from "@/components/ResultsAtlas";
@@ -41,9 +42,9 @@ export default function Home() {
             <span>A measured step.</span>
           </h1>
           <p>
-            Ship smaller sensor models. Compare quantization and storage
-            options, protect task quality, and choose against your deployment
-            budget.
+            Ship smaller sensor models. Compare structural compression,
+            quantization and storage options, protect task quality, and choose
+            against your deployment budget.
           </p>
           <div className="actions">
             <Link className="button" href="/docs/getting-started/">
@@ -67,12 +68,14 @@ export default function Home() {
           <strong>
             Kerneloom is an ONNX optimization toolkit for sensor models.
           </strong>{" "}
-          It uses ONNX Runtime to compare INT8, joint precision plans and
-          optional storage candidates, checks them against explicit constraints,
-          and reports what passed, failed, or changed.
+          It rewrites eligible operators into low-rank factors, compares INT8,
+          joint precision plans and storage candidates using ONNX Runtime,
+          checks them against explicit constraints, and reports what passed,
+          failed, or changed.
         </p>
         <span>By Lab Ambient</span>
       </div>
+      <StructuralEvidence />
       <ResultsAtlas />
       <section className="comparison-section" id="model-comparison">
         <div className="comparison-story">
@@ -138,6 +141,7 @@ export default function Home() {
             <div className="recipe-paths">
               <span>Dynamic INT8</span>
               <span>Static QDQ</span>
+              <span>Low-rank factors</span>
               <span>FP16 weight storage</span>
             </div>
             <p>
@@ -168,8 +172,8 @@ export default function Home() {
             model’s path.
           </h2>
           <p>
-            Five synthetic graph families exercise the workflow. Compatibility
-            follows the exported operators and bindings.
+            Twelve trained sequence checkpoints complement five synthetic graph
+            families. Compatibility follows the exported operators and bindings.
           </p>
           <Link className="text-link" href="/docs/models/">
             Explore model coverage ↗
@@ -235,8 +239,9 @@ export default function Home() {
           <details>
             <summary>Is Kerneloom a new inference engine?</summary>
             <p>
-              No. Kerneloom organizes optimization experiments around ONNX
-              Runtime. Ambit is the separate deployment runtime.{" "}
+              No. Kerneloom rewrites eligible graphs and measures optimization
+              candidates using ONNX Runtime. Ambit is the separate deployment
+              runtime.{" "}
               <Link href="/docs/comparison/">
                 Compare the responsibilities.
               </Link>

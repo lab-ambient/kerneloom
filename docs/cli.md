@@ -146,7 +146,7 @@ Additional settings:
 
 | Setting | Default | Contract |
 |---|---|---|
-| `search_strategy` | `recipes` | `recipes`, `random`, `greedy`, or `beam` |
+| `search_strategy` | `recipes` | `recipes`, `random`, `greedy`, `beam`, `structural`, or `ort_tuned` |
 | `beam_width` | `3` | Integer 1–8; used by beam search |
 | `min_accuracy` | `null` | Optional absolute floor 0–1; requires classification policy |
 
@@ -154,3 +154,19 @@ Read the [algorithm and ordering](mixed-precision.md) and [stress schema](stress
 Every declared stress scenario must pass. Evaluation with a prior run returns `quality_pass`
 (or null if classification labels are missing), and `resource_pass: null` because target latency
 is not remeasured by `evaluate`. A zero exit code means evaluation completed, not that quality passed.
+
+## Structural compression and tuned ORT
+
+`search_strategy: "structural"` compares six direct recipes and two factor graphs per energy
+(FP32 and INT8). `search_strategy: "ort_tuned"` uses a 12-candidate direct ORT grid. Both include
+FP16 storage in their common six independently of `include_fp16_storage`. Set `max_candidates`
+to 12 to attempt the full default grids; all failures consume attempts.
+
+| Setting | Default | Contract |
+|---|---|---|
+| `factorization_method` | `weighted` | Calibration second-moment weighting, or `svd` for the weight-only control |
+| `factorization_energies` | `[0.99, 0.999, 0.9999]` | 1–3 unique finite numbers in `(0,1]`; rank-energy targets, not accuracy guarantees |
+| `factorization_tokens` | `64` | Integer 1–1,024; caps sampled activation positions |
+
+`compatibility` also lists structural targets. Workspace limits, skipped operators, complete
+classification settings and independent evaluation are in the [structural guide](structural-compression.md).

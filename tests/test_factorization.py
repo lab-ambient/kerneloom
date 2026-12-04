@@ -126,3 +126,118 @@ def test_candidate_caps_are_matched_and_common_grid_is_identical():
     structural = structural_recipes(Settings(search_strategy="structural", max_candidates=12))
     assert len(direct) == len(structural) == 12
     assert direct[:6] == structural[:6]
+
+
+@pytest.mark.parametrize("energy", [True, False, 0, -1, 1.1, float("nan"), "0.99"])
+def test_invalid_energy_is_rejected(energy):
+    with pytest.raises(ContractError):
+        factorize_matrix(np.eye(8), None, energy)
+
+
+def test_no_compression_is_explicit_and_output_is_not_overwritten(tmp_path):
+    from kerneloom.factorization import factorize
+
+    fixture(tmp_path)
+    out = tmp_path / "out.onnx"
+    factorize(tmp_path / "reference.onnx", tmp_path / "calibration.json", out, energy=0.999)
+    before = out.read_bytes()
+    with pytest.raises(ContractError, match="already exists"):
+        factorize(tmp_path / "reference.onnx", tmp_path / "calibration.json", out)
+    assert out.read_bytes() == before
+    assert factorize_matrix(np.eye(8), None, 1.0) is None
+
+
+def test_profile_failure_preserves_optimizer_report_and_common_candidates(tmp_path, monkeypatch):
+    from kerneloom import engine
+
+    fixture(tmp_path)
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("profile unavailable")
+
+    monkeypatch.setattr(engine, "FactorizationProfile", fail)
+    result = optimize(
+        tmp_path / "reference.onnx",
+        tmp_path / "calibration.json",
+        tmp_path / "validation.json",
+        tmp_path / "run",
+        Settings(search_strategy="structural", max_candidates=8, repeats=2, warmup=1),
+    )
+    assert len(result["candidates"]) == 8
+    assert all(c["status"] == "failed" for c in result["candidates"][6:])
+    assert all("profile unavailable" in c["error"] for c in result["candidates"][6:])
+    assert any(c["status"] == "ok" for c in result["candidates"][:6])
+
+
+def test_covariance_workspace_is_bounded(tmp_path, monkeypatch):
+    import kerneloom.factorization as module
+
+    data = fixture(tmp_path)
+    monkeypatch.setattr(module, "MAX_COVARIANCE_BYTES", 1)
+    with pytest.raises(ContractError, match="workspace"):
+        FactorizationProfile(tmp_path / "reference.onnx", data, [0])
+
+
+def test_frozen_references_have_valid_shapes_and_documented_hashes():
+    from pathlib import Path
+
+    from kerneloom.contracts import read_json, sha256
+
+    root = Path(__file__).resolve().parents[1] / "experiments/sequence-models/checkpoints"
+    for manifest in root.glob("*/manifest.json"):
+        record = read_json(manifest)
+        assert len(record["models"]) == 6
+        assert sha256(manifest.parent / "normalization.npz") == record["normalization_sha256"]
+        for model in record["models"]:
+            graph = manifest.parent / model["name"] / "reference.onnx"
+            info = inspect_model(graph)
+            assert info["sha256"] == model["sha256"]
+            inputs = {k: np.zeros(v["shape"], dtype=v["dtype"]) for k, v in info["inputs"].items()}
+            assert all(np.isfinite(v).all() for v in session(graph).run(None, inputs))
+
+
+@pytest.mark.parametrize("method", ["weighted", "svd"])
+def test_batched_matmul_keeps_shared_weight_output_and_avoids_tensor_name_collisions(
+    tmp_path, method
+):
+    rng = np.random.default_rng(19)
+    weight = (rng.normal(size=(8, 2)) @ rng.normal(size=(2, 12))).astype("f4")
+    graph = helper.make_model(
+        helper.make_graph(
+            [helper.make_node("MatMul", ["x", "w"], ["kerneloom_rank_0_out"], name="projection")],
+            "batched-shared-weight",
+            [helper.make_tensor_value_info("x", TensorProto.FLOAT, [2, 3, 8])],
+            [
+                helper.make_tensor_value_info(
+                    "kerneloom_rank_0_out", TensorProto.FLOAT, [2, 3, 12]
+                ),
+                helper.make_tensor_value_info("w", TensorProto.FLOAT, [8, 12]),
+            ],
+            [numpy_helper.from_array(weight, "w")],
+        ),
+        opset_imports=[helper.make_opsetid("", 18)],
+        ir_version=10,
+    )
+    onnx.save(graph, tmp_path / "model.onnx")
+    np.savez(tmp_path / "inputs.npz", x=rng.normal(size=(6, 2, 3, 8)).astype("f4"))
+    write_json(
+        tmp_path / "inputs.json",
+        {
+            "version": 1,
+            "arrays": "inputs.npz",
+            "samples": [
+                {"id": f"record-{i}", "group": "calibration", "condition": "normal"}
+                for i in range(6)
+            ],
+        },
+    )
+    data = Dataset(tmp_path / "inputs.json", inspect_model(tmp_path / "model.onnx")["inputs"])
+    profile = FactorizationProfile(tmp_path / "model.onnx", data, list(range(6)), method=method)
+    evidence = profile.write(tmp_path / "factors.onnx", 0.9999)
+    assert evidence["layers"][0]["rank"] == 2
+    original, rewritten = session(tmp_path / "model.onnx"), session(tmp_path / "factors.onnx")
+    for i in range(6):
+        a, b = original.run(None, data.feed(i)), rewritten.run(None, data.feed(i))
+        np.testing.assert_allclose(a[0], b[0], atol=2e-5, rtol=1e-5)
+        np.testing.assert_array_equal(a[1], b[1])
+    assert "w" in {w.name for w in onnx.load(tmp_path / "factors.onnx").graph.initializer}

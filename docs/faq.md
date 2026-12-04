@@ -9,7 +9,7 @@ and selects a candidate only when explicit quality and resource constraints pass
 ## Does Kerneloom train a sensor foundation model?
 
 No. The core workflow starts with an exported model. It does not pretrain, distill or fine-tune
-models, and does not bundle pretrained weights. Quick-start examples use untrained synthetic
+models, and does not bundle third-party pretrained weights. Quick-start examples use untrained synthetic
 graphs so anyone can exercise the pipeline without dataset access or a training budget. A
 separate UCI HAR experiment trains a small feature classifier to create a real-data baseline;
 that is not a pretrained sensor foundation model.
@@ -104,3 +104,14 @@ before inferring an advantage over direct recipes or random search.
 No. It means the candidate passed the declared finite scenarios and quality thresholds on
 the supplied data. A weak FP32 reference can remain weak under stress. Absolute task scores,
 optional minimum accuracy, independent recordings and target-device checks still matter.
+
+## What does structural compression add beyond calling ORT?
+
+It uses calibration activations to rewrite eligible Conv1D/MatMul/Gemm operators as two smaller
+factors before quantization. ORT still executes the resulting ONNX graph. Weighted SVD is
+established mathematics; this is a graph-optimization capability, not an invented kernel.
+
+The repository includes 12 original trained sequence checkpoints for reproduction without
+training. Across 24 model/platform cases, one macOS HAR CNN is 39.87% smaller and has 7.40%
+lower p50 than the tuned direct-ORT deployment, passing all independent quality gates. Linux
+has no strict wins. See [all outcomes](sequence-results.md) and [supported scope](structural-compression.md).

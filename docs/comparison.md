@@ -11,7 +11,7 @@ at different points in a model's lifecycle.
 | Organizes sensor-window manifests | Yes, explicit local JSON/NPZ contract | Caller prepares the calibration reader | Caller supplies package input contract |
 | Records candidate quality and failures | Built-in experiment report | Caller can build a workflow around APIs | Package conformance is a different check |
 | Required on the deployed device | No | A compatible execution backend is needed | Only when you choose Ambit deployment |
-| Current evidence here | Synthetic workflow and local validation | Upstream documentation and project | Native validation of exported synthetic cases |
+| Current evidence here | Trained sequence and feature studies, with failed outcomes | Upstream documentation and project | Native validation of exported synthetic cases |
 
 ONNX Runtime supports preprocessing, dynamic/static quantization and quantization debugging.
 Static quantization uses calibration data; dynamic quantization computes activation parameters
@@ -49,3 +49,15 @@ not benchmarked OpenVINO head to head. See the [official OpenVINO optimization g
 There are no verified cross-framework speed or accuracy rankings in this repository. A fair
 comparison would use the same model, input contract, hardware, splits and labeled task metrics,
 and include failed conversions and backend-specific constraints.
+
+## Can it beat a tuned direct ORT recipe?
+
+The [structural method](structural-compression.md) changes eligible operator ranks before ORT
+quantization. It can reduce the work the backend executes. Its weighted-SVD mathematics has
+prior art; this repository does not claim a new inference kernel or original quantization math.
+
+The [frozen sequence study](sequence-results.md) compares equal 12-attempt budgets against
+an expanded direct-ORT grid and ordinary SVD. One HAR CNN on macOS ARM has 39.87% smaller
+files and 7.40% lower p50 than tuned ORT while passing independent clean/stress quality gates.
+Only 1/24 model/platform cases meets the strict win criterion; Linux has no strict wins.
+It is evidence of a scoped additional capability, not a reason to replace direct ORT universally.

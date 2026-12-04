@@ -1611,3 +1611,107 @@ footer small {
     padding: 12px 6px;
   }
 }
+
+.structural-study {
+  padding-block: 96px;
+  border-top: 1px solid var(--line);
+}
+.structural-result {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 64px;
+  margin-top: 48px;
+  padding: 36px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.structural-scope .eyebrow {
+  font-size: 12px;
+  color: var(--accent);
+}
+.structural-scope h3 {
+  font-size: 26px;
+  line-height: 1.35;
+  margin: 18px 0 24px;
+}
+.structural-scope > p:not(.eyebrow) {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.structural-metric + .structural-metric {
+  margin-top: 36px;
+}
+.structural-metric-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+}
+.structural-metric-title h3 {
+  font-size: 15px;
+}
+.structural-metric-title p {
+  font-size: 12px;
+  color: var(--result);
+}
+.structural-metric-title strong {
+  font-size: 26px;
+  font-weight: 700;
+}
+.structural-metric dl {
+  margin: 20px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.structural-metric dl > div:not(.structural-bar) {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.structural-metric dd {
+  margin: 0;
+}
+.structural-bar {
+  height: 6px;
+  margin: 8px 0 16px;
+  background: var(--line);
+}
+.structural-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  width: 100%;
+}
+.structural-bar.optimized i {
+  background: var(--result);
+}
+.structural-boundary {
+  margin-top: 28px;
+  max-width: 100ch;
+  font-size: 13px;
+}
+.structural-boundary p + p {
+  margin-top: 12px;
+}
+.structural-boundary .text-link {
+  margin-top: 18px;
+}
+@media (max-width: 800px) {
+  .structural-study {
+    padding-block: 64px;
+  }
+  .structural-result {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 24px;
+  }
+}
+@media (max-width: 420px) {
+  .structural-result {
+    padding: 18px 14px;
+  }
+  .structural-metric-title {
+    display: block;
+  }
+}

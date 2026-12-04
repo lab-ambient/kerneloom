@@ -68,3 +68,19 @@ It rejects non-finite float16 conversion and still runs the selected quality/res
 This is not a float16 execution backend and does not certify cross-runtime compatibility.
 See [deployment results](deployment-results.md) for six trained DSADS feature models and the
 one independent latency-budget miss, alongside the successful file-size reductions.
+
+## Frozen trained sequence checkpoints
+
+The [sequence study](sequence-results.md) includes 12 original, small trained ONNX models:
+two datasets (UCI HAR and DSADS), three families (CNN, residual TCN and two-block attention),
+and seeds 7/19. They consume provided sensor windows with saved train-only normalization.
+Exact model hashes, data fingerprints, training protocol and export checks are included.
+These are experimental baselines, not pretrained foundation encoders or named SOTA reproductions.
+
+[Prepare exact inputs and run without training](../experiments/sequence-models/README.md).
+Logits outputs do not directly satisfy Ambit's `values`/`valid` contract.
+
+Structural compression supports constant-weight MatMul, Gemm without transA and explicit-padding,
+ungrouped Conv1D. Dynamic attention products, grouped/depthwise Conv, Conv2D and recurrent
+operators are not structurally rewritten. Eligibility does not establish speed or quality:
+[algorithm and limits](structural-compression.md).

@@ -29,3 +29,9 @@ are tracked in the [changelog](../CHANGELOG.md).
 - [Budgeted INT8/FP32 search](mixed-precision.md) — algorithms, budgets and one-command demo.
 - [Input stress tests](stress-testing.md) — exact schema, units, masks and evaluation semantics.
 - [Comparison results](mixed-precision-results.md) — all arms, baselines and limitations.
+
+## Structural compression and trained sequence models
+
+- [Calibration-weighted low-rank compression](structural-compression.md) — supported rewrites, budgets and runnable settings.
+- [All sequence-model results](sequence-results.md) — 12 trained models on two platforms, tuned ORT and ordinary-SVD controls.
+- [Reproduce frozen checkpoints](../experiments/sequence-models/README.md) — exact model binaries and input fingerprints, no retraining.

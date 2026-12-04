@@ -7,6 +7,7 @@ bias in the pointwise factor; all original output bindings remain unchanged.
 
 import copy
 import math
+import os
 import tempfile
 from pathlib import Path
 
@@ -31,6 +32,8 @@ def targets(model):
     result = []
     for index, node in enumerate(model.graph.node):
         if node.op_type not in ("MatMul", "Gemm", "Conv") or len(node.input) < 2:
+            continue
+        if node.input[0] in weights:
             continue
         weight = weights.get(node.input[1])
         if weight is None or weight.dtype != np.float32 or not np.isfinite(weight).all():
@@ -93,8 +96,38 @@ def _rows(value, target, tokens):
 
 def factorize_matrix(weight, covariance, energy, ridge=1e-4):
     """Minimize covariance-weighted reconstruction error at the chosen SVD rank."""
-    if not 0 < energy <= 1 or not math.isfinite(energy):
+    if (
+        isinstance(energy, bool)
+        or not isinstance(energy, (int, float))
+        or not 0 < energy <= 1
+        or not math.isfinite(energy)
+    ):
         raise ContractError("retained energy must be in (0, 1]")
+    if (
+        isinstance(ridge, bool)
+        or not isinstance(ridge, (int, float))
+        or not 0 < ridge <= 1
+        or not math.isfinite(ridge)
+    ):
+        raise ContractError("ridge must be finite in (0, 1]")
+    if (
+        not isinstance(weight, np.ndarray)
+        or weight.ndim != 2
+        or min(weight.shape) < 1
+        or max(weight.shape) > MAX_DIMENSION
+        or weight.dtype.kind != "f"
+        or not np.isfinite(weight).all()
+    ):
+        raise ContractError("factorization needs a finite bounded float matrix")
+    weight = weight.astype(np.float64)
+    if covariance is not None and (
+        not isinstance(covariance, np.ndarray)
+        or covariance.shape != (weight.shape[0], weight.shape[0])
+        or covariance.dtype.kind != "f"
+        or not np.isfinite(covariance).all()
+        or not np.allclose(covariance, covariance.T, rtol=1e-8, atol=1e-10)
+    ):
+        raise ContractError("invalid factorization second-moment matrix")
     if covariance is None:
         transform = None
         whitened = weight
@@ -194,6 +227,9 @@ class FactorizationProfile:
         graph = copy.deepcopy(self.model)
         used = {n for node in graph.graph.node for n in [node.name, *node.input, *node.output]}
         used.update(w.name for w in graph.graph.initializer)
+        used.update(
+            v.name for v in [*graph.graph.input, *graph.graph.output, *graph.graph.value_info]
+        )
 
         def unique(base):
             name = base
@@ -269,7 +305,8 @@ class FactorizationProfile:
             "energy_target": energy,
             "ridge": 1e-4,
             "layers": records,
-            "calibration_indices": self.indices,
+            "calibration_indices": self.indices if self.method == "weighted" else [],
+            "uses_calibration_moments": self.method == "weighted",
             "scope": "approximate graph rewrite, not a guaranteed task-quality or speed improvement",
         }
 
@@ -288,8 +325,16 @@ def factorize(
     info = inspect_model(model_path)
     data = Dataset(calibration_manifest, info["inputs"])
     path = Path(destination)
-    if path.exists():
+    if path.exists() or path.is_symlink():
         raise ContractError("factorization output already exists")
     indices = select(data, count, seed)
     profile = FactorizationProfile(model_path, data, indices, method=method)
-    return profile.write(path, energy)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".kerneloom-factor-", dir=path.parent) as folder:
+        staged = Path(folder) / "model.onnx"
+        evidence = profile.write(staged, energy)
+        try:
+            os.link(staged, path)
+        except FileExistsError as error:
+            raise ContractError("factorization output already exists") from error
+    return evidence

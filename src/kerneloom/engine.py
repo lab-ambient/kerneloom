@@ -396,7 +396,9 @@ def optimize(
                             "method": settings.factorization_method,
                             "seconds": time.perf_counter() - profile_start,
                             "target_nodes": [t["name"] for t in factor_profile.targets],
-                            "calibration_ids": [calibration.samples[i]["id"] for i in indices],
+                            "calibration_ids": [calibration.samples[i]["id"] for i in indices]
+                            if settings.factorization_method == "weighted"
+                            else [],
                             "tokens_per_record": settings.factorization_tokens,
                         }
                     energy = options["energy"]

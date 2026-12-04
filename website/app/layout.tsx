@@ -49,7 +49,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <nav aria-label="Main navigation">
             <Link href="/docs/getting-started/">Docs</Link>
             <Link href="/docs/models/">Models</Link>
-            <Link href="/docs/deployment-results/">Evidence</Link>
+            <Link href="/docs/sequence-results/">Evidence</Link>
             <a href={repo}>
               GitHub <span aria-hidden="true">↗</span>
             </a>

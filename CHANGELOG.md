@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — structural compression and sequence evidence
+
+- Calibration-weighted low-rank Conv1D, MatMul and Gemm rewrites, with ordinary SVD as an ablation.
+- Matched 12-attempt structural and tuned-direct-ORT grids, including calibration/dtype/range controls.
+- Twelve trained CNN/TCN/attention checkpoints, exact data fingerprints and a no-training reproduction path.
+- Complete macOS ARM / Linux x86_64 study: 24 model/platform cases, three arms, all failures and lossless raw evidence.
+- One scoped positive result over tuned ORT, with separate-process confirmation; no universal-speedup claim.
+- Structural operator, failure, workspace, artifact and published-evidence regression coverage.
+
 ## Unreleased — budgeted mixed precision
 
 - Joint INT8/FP32 exclusion search with measured sensitivity, bounded greedy/beam proposals and a seeded random baseline.

@@ -23,5 +23,15 @@ broader process-isolated timing/RSS beyond the DSADS experiment harness; additio
 and pretrained encoders. Classification score evaluation is implemented; head training and retrieval
 are distinct future capabilities.
 
-Later, only with evidence: structure compression, bounded recovery training, vector codecs,
+Later, only with evidence: bounded recovery training, vector codecs,
 measured native frontend/kernels and additional backends. No large pretraining by default.
+
+## Structural capability and remaining research
+
+Calibration-weighted low-rank Conv1D/MatMul/Gemm rewrites and a 12-candidate direct-ORT control
+are implemented. The [24 model/platform cases](sequence-results.md) contain one strict win
+and retain all failures. This is a useful experimental capability, not comprehensive superiority.
+Next priorities: validation-driven layer/rank allocation (the current energy sweep rewrites all
+eligible layers together), established pretrained sensor checkpoints, new external cohorts and
+embedding/retrieval metrics. Any recovery or adaptive policy needs a new frozen protocol and
+independent test evidence; this study's failures must not be optimized against and relabeled as unseen.

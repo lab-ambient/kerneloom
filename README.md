@@ -9,7 +9,7 @@
 [![Checks](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml/badge.svg)](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml)
 [Apache-2.0](LICENSE) · [Experimental alpha](docs/roadmap.md)
 
-Kerneloom compares **INT8 quantization, joint INT8/FP32 precision plans and optional FP16 weight storage** for your existing
+Kerneloom compares **calibration-weighted low-rank compression, INT8 quantization, joint INT8/FP32 plans and FP16 weight storage** for your existing
 ONNX sensor models, then selects a candidate only if your quality and resource budgets pass.
 Get a deployable graph and an auditable report. **No retraining, GPU, account or API key required.**
 
@@ -46,6 +46,33 @@ qualifies. Use a fresh output directory for each run. `uv` can provision Python 
 - **Check what matters to your model.** Numerical fidelity by default; optional labeled accuracy, macro F1 and per-class recall gates.
 - **Reproduce the decision.** Preserve settings, model hashes, calibration IDs, timing rounds and split-contamination checks.
 - **Deploy ordinary ONNX.** Use a compatible ONNX Runtime application, or export a conforming package for [Ambit](https://github.com/lab-ambient/ambit). The optimization toolchain stays offline.
+
+## Beyond a direct ORT recipe
+
+Kerneloom now **rewrites supported Conv1D / MatMul / Gemm operators into smaller low-rank factors**
+using calibration activations, then measures FP32 and INT8 versions. This changes the graph's
+work; execution still uses ORT. The weighted-SVD mathematics is established prior art.
+
+**12 trained sequence models × 2 platforms × 3 comparison arms.** CNNs, residual TCNs and
+compact attention models on UCI HAR and DSADS; frozen checkpoints included, no retraining
+needed. Compare with a **12-candidate tuned direct-ORT grid** and ordinary SVD under the same
+attempt cap. All outcomes are retained.
+
+| Scoped positive case: HAR CNN, seed 19, macOS ARM | Tuned direct ORT | Weighted structural + INT8 |
+|---|---:|---:|
+| ONNX file bytes | 67,134 | **40,367 · 39.87% smaller** |
+| Independent p50 | 0.016333 ms | **0.015125 ms · 7.40% lower** |
+| Clean test accuracy | 91.79% | 91.65% |
+| Clean + all three stress quality gates | PASS | PASS |
+
+**1 of 24 model/platform cases meets the strict win criterion. Linux: 0 of 12.** Ordinary SVD
+did not improve this positive case. A separate-process timing confirmation retained >1.05×
+speedup in all five paired rounds. Other cases include no benefit, slower candidates and test
+quality failures. These are small experimental classifiers, not certified foundation encoders;
+this is a narrow measured advantage, not general superiority or a new quantization algorithm.
+
+[Run structural compression](docs/structural-compression.md) · [All 24 outcomes and costs](docs/sequence-results.md) ·
+[Frozen models, protocol and raw evidence](experiments/sequence-models/README.md)
 
 ## Budgeted mixed precision
 
@@ -106,7 +133,7 @@ Your trained ONNX model + representative windows + budgets
 ```
 
 Kerneloom uses [ONNX Runtime](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
-for quantization and execution. Its value is **automated experimentation, quality gates and
+for quantization and execution. It adds **calibration-aware structural rewrites, bounded search, quality gates and
 traceable selection**. It is not a new inference engine, quantization algorithm or model trainer.
 See [Kerneloom vs ONNX Runtime vs Ambit](docs/comparison.md).
 
@@ -147,6 +174,7 @@ identical input records. The [CLI reference](docs/cli.md) covers settings and ex
 | :--------- | :---------------------------------------------------------------------------------------------------- |
 | Graphs     | Fixed-shape, self-contained ONNX; stock operators; float32, bool and int64 bindings                   |
 | Recipes    | Dynamic INT8 MatMul/Gemm; static QDQ MatMul/Gemm/Conv; optional FP16 weight storage with FP32 compute |
+| Structure  | Calibration-weighted low-rank constant-weight MatMul/Gemm and ungrouped Conv1D; FP32/INT8 factors |
 | Search     | Coverage-stratified calibration; budgeted random/greedy/beam INT8/FP32 joint search                 |
 | Evaluation | Clean + explicit stress scenarios; fidelity/task gates; bytes and warmed CPU p50/p95       |
 | Runtime    | ONNX Runtime CPUExecutionProvider; optional gated Ambit export                                        |

@@ -5,6 +5,7 @@ from collections import Counter
 import onnx
 
 from .contracts import Dataset, inspect_model, session
+from .factorization import targets
 from .metrics import outputs
 
 
@@ -36,6 +37,7 @@ def model_compatibility(model, data=None):
         }
         for name, operators in target_operators.items()
     }
+    structural = targets(onnx.load(model))
     execution = {"status": "not_run", "reason": "provide data to test real model inputs"}
     if data:
         dataset = Dataset(data, info["inputs"])
@@ -53,6 +55,17 @@ def model_compatibility(model, data=None):
         "provider": "CPUExecutionProvider",
         "execution": execution,
         "recipes": recipes,
+        "factorization": {
+            "target_nodes": [
+                {
+                    "name": t["name"],
+                    "operator": t["node"].op_type,
+                    "matrix_shape": list(t["matrix"].shape),
+                }
+                for t in structural
+            ],
+            "scope": "constant-weight MatMul/Gemm and group-1 Conv1D; ranks require calibration and evaluation",
+        },
         "limitations": [
             "Architecture names do not establish compatibility; this checks the supplied graph only.",
             "Recurrent LSTM/GRU/RNN nodes are not quantized by the current recipes.",

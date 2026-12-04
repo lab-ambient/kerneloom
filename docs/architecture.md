@@ -4,7 +4,10 @@
 bounded candidates; `metrics` measures fidelity/timing; `bridge` writes an optional Ambit
 package; `cli` exposes the workflow. `search` proposes bounded joint INT8/FP32 assignments;
 `robustness` validates explicit input stress suites and generates deterministic views.
-No Runtime reimplementation or training dependency.
+`factorization` collects calibration second moments and rewrites eligible operators into low-rank
+factors; `recipes` defines matched direct-ORT and structural candidate pools. No runtime
+reimplementation or training dependency. Shared profiling is reused across energy candidates;
+its time is included in the experiment wall clock. See [structural compression](structural-compression.md).
 
 Optimization runs snapshot the reference, preserve every candidate failure in the report,
 and never overwrite a previous experiment. Report publication is staged; crashes may leave

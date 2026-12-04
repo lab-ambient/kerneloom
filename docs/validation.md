@@ -5,7 +5,7 @@ Software tests, task benchmarks and native runtime conformance cover different p
 
 ## Software and installation
 
-The suite contains **128 passing tests**, covering:
+The suite contains **162 passing tests**, covering:
 
 - Actual ONNX transformations and five synthetic architecture fixtures.
 - Model and archive boundaries, malformed inputs, batch-row fidelity and bounded metric memory.
@@ -83,6 +83,20 @@ established. Use `export-ambit --verify-with /path/to/ambit` on the intended run
 
 ## Scope
 
-The trained studies use feature classifiers, not pretrained sensor foundation models.
+The trained studies cover feature classifiers and small sequence CNN/TCN/attention classifiers,
+not pretrained sensor foundation models.
 Pretrained checkpoint validation, retrieval quality, startup cost, energy and clinical
 performance are outside this evidence. See [model coverage](models.md) and [methodology](benchmark-methodology.md).
+
+## Structural compression evidence
+
+[The sequence study](sequence-results.md) reuses the exact 12 frozen models and input
+fingerprints on macOS ARM and Linux x86_64. Three 12-attempt arms compare tuned direct ORT,
+ordinary SVD and activation-weighted SVD. One of 24 model/platform cases meets the strict
+size/speed/quality criterion; the other outcomes remain public. A separate-process timing
+confirmation supports the positive macOS case. This is not a new external task cohort.
+
+Structural tests cover Conv1D padding/stride/dilation/bias, Gemm alpha/beta/transposed weights,
+weighted reconstruction at equal rank, budget matching, workspace limits, atomic publication,
+profile failures and execution/hash checks for all frozen checkpoints. A synthetic factor graph
+passed Ambit native conformance but failed its original-model quality gate: compatibility only.

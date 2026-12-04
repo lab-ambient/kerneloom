@@ -18,11 +18,15 @@
 - [models](https://lab-ambient.github.io/kerneloom/docs/models/)
 - [onnx-quantization-guide](https://lab-ambient.github.io/kerneloom/docs/onnx-quantization-guide/)
 - [roadmap](https://lab-ambient.github.io/kerneloom/docs/roadmap/)
+- [sequence-results](https://lab-ambient.github.io/kerneloom/docs/sequence-results/)
 - [stress-testing](https://lab-ambient.github.io/kerneloom/docs/stress-testing/)
+- [structural-compression](https://lab-ambient.github.io/kerneloom/docs/structural-compression/)
 - [troubleshooting](https://lab-ambient.github.io/kerneloom/docs/troubleshooting/)
 - [validation](https://lab-ambient.github.io/kerneloom/docs/validation/)
 
 ## Source and evidence
+- [Trained sequence models vs tuned ORT](https://lab-ambient.github.io/kerneloom/docs/sequence-results/)
+- [Structural compression](https://lab-ambient.github.io/kerneloom/docs/structural-compression/)
 - [Source](https://github.com/lab-ambient/kerneloom)
 - [DSADS deployment study](https://lab-ambient.github.io/kerneloom/docs/deployment-results/)
 - [Raw DSADS records](https://github.com/lab-ambient/kerneloom/tree/main/experiments/dsads)
