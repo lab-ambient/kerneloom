@@ -459,7 +459,8 @@ def test_cloud_trace_statistics_do_not_replace_vendor_estimate(tmp_path):
         summarize(bundle, record, record["bundle_sha256"])
 
 
-def test_temporal_audit_requires_quality_and_speed_against_each_control():
+@pytest.mark.parametrize("candidate_family", ["temporal", "rewrite"])
+def test_temporal_audit_requires_quality_and_speed_against_each_control(candidate_family):
     from copy import deepcopy
 
     from audit_temporal import audit
@@ -481,7 +482,11 @@ def test_temporal_audit_requires_quality_and_speed_against_each_control():
         "kind": "qualcomm_cloud",
         "complete": True,
         "smoke_only": False,
-        "rows": [row("fp32", "direct", 2), row("qdq", "direct", 0.9), row("thin", "temporal", 1)],
+        "rows": [
+            row("fp32", "direct", 2),
+            row("qdq", "direct", 0.9),
+            row("thin", candidate_family, 1),
+        ],
     }
     policy = {
         "min_accuracy": 0.75,

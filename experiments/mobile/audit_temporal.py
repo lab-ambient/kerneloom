@@ -1,4 +1,4 @@
-"""Audit a frozen temporal candidate against every executed direct ORT control.
+"""Audit a frozen graph-rewrite candidate against every executed direct ORT control.
 
 No recipe is reselected on test results. No file-size requirement is used to infer
 speed. Vendor jobs are not assumed paired or statistically independent trials.
@@ -17,7 +17,7 @@ def audit(summary, policy):
         raise ValueError("requires actual Qualcomm results")
     comparisons = []
     for candidate in summary["rows"]:
-        if candidate.get("family") != "temporal":
+        if candidate.get("family") not in ("temporal", "rewrite"):
             continue
         for direct in summary["rows"]:
             if direct.get("family") != "direct" or direct["model"] != candidate["model"]:

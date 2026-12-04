@@ -77,6 +77,19 @@ jobs:
           run-id: ${{ inputs.bundle_run_id }}
           github-token: ${{ github.token }}
           path: input
+      - name: Normalize supported artifact directory layouts
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          source = Path('input/bundle')
+          target = Path('input/artifacts/bundle')
+          if source.is_dir() and not target.exists():
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.move(str(source), str(target))
+          if not (target / 'manifest.json').is_file():
+              raise SystemExit('Artifact has no supported frozen bundle layout; no hardware jobs submitted.')
+          PY
       - uses: actions/download-artifact@v5
         if: inputs.resume_run_id != ''
         with:
