@@ -40,8 +40,11 @@ All arms, confusion matrices, per-class recall, file sizes, build costs and fail
 retained. This initial study is clean-input classification, not the existing stress-suite
 study, live sensor acquisition, or an adaptive event-detection experiment.
 
-[First Qualcomm real-device pilot](../../docs/qualcomm-pilot.md) records six successful
-compiles and six CPU profiles. Full labeled quality/repetition results are still pending.
+[Full Qualcomm CPU results](../../docs/qualcomm-results.md) publish the complete original
+48-job panel, full labeled quality, all five profiles per executable arm, raw tensors and
+recomputable records. The [initial pilot](../../docs/qualcomm-pilot.md) remains historical evidence.
+The separate [temporal-tail study](../../docs/temporal-tail.md) uses frozen validation-selected
+compute-reduction candidates and a stricter zero-observed accuracy/macro-F1 loss gate.
 
 ## Verification record
 
@@ -152,9 +155,19 @@ Open [qualcomm-device-comparison](https://github.com/lab-ambient/kerneloom/actio
 4. Run `mode=plan`. This requires no Qualcomm credentials and submits zero jobs.
 5. Add your API token as the repository Actions secret **`QAI_HUB_API_TOKEN`**; never commit it.
 6. Run `mode=run`. `max_new_jobs` caps submissions (default 24); the collector watches for
-   at most 20 minutes. A full study usually needs more jobs and/or multiple invocations.
+   20 minutes by default. `watch_seconds` permits up to 14,400 seconds (four hours).
+   A full study may need more jobs and/or multiple invocations.
 7. To continue, supply the preceding Qualcomm run as `resume_run_id`, with identical bundle,
    dataset, model, backend and device. State and raw outputs are downloaded and reused.
+
+For frozen temporal packages, set `bundle_artifact` explicitly (for example,
+`refined-dsads-cnn-seed-19`) together with the package workflow's run ID. Otherwise the default
+artifact is `mobile-${dataset}`. The bundle identity and graph hashes are checked before use.
+
+To coalesce an existing plan, set `rechunk_quality=true` with `resume_run_id` and the new
+`chunk_size`. This is allowed only before **any** quality job has been journaled. Compile/profile
+job IDs, pending work and collected outputs are retained. A separate migration record stores
+old/new plan hashes; quality already submitted or ambiguous submissions cause rejection.
 
 The workflow uploads `qualcomm-state` even when a run is incomplete or a job fails. Exit 2
 means pending/incomplete, not successful hardware validation. Always resume from the latest
@@ -162,7 +175,10 @@ state; do not branch two runs from an older checkpoint. Workflow concurrency ser
 same plan, but cannot prevent a person from intentionally reusing obsolete state.
 
 Each ready case gets one compile, five profile jobs (one identical validation input), and
-chunked labeled inference over **every** validation/test window (256 windows per job).
+chunked labeled inference over **every** validation/test window (256 windows per job by default).
+`chunk_size` can be raised to 10,000, subject to a 64 MiB upload bound; this changes upload
+boundaries, not graph batch size or dataset coverage. The completed original panel used whole
+splits, reducing its plan from 138 to 48 jobs without reducing timing repetitions.
 `plan.json` lists the exact jobs and worst-case count. Profiling does not use random inputs.
 Compiled artifacts, source/output hashes, service job IDs, raw profiles and full logits are
 retained. Download failures can be retried without new submissions. If a submission times
@@ -171,8 +187,10 @@ Inspect the service dashboard and repair the journal with the known job ID; neve
 clear an ambiguous record. Each state directory has an exclusive lock.
 
 Cloud profiles contain vendor estimates (the SDK defines inference time in microseconds),
-not this Android runner's p50 distribution. The report labels them separately and does not
-award paired-round strict wins. Requested NPU execution is not proof of full delegation:
+not this Android runner's p50 distribution. Reports separately expose the median/p95 of each
+job's raw `all_inference_times`, retaining all samples, including initial calls. The five jobs
+are not treated as independent paired trials, and the report does not award paired-round
+strict wins. Requested NPU execution is not proof of full delegation:
 inspect `execution_detail` compute units in each raw profile. ONNX may fall back to CPU;
 QNN conversion/operator failures are retained. Source ONNX bytes and compiled artifact bytes
 are distinct. An improvement from Qualcomm compilation itself is not Kerneloom originality.

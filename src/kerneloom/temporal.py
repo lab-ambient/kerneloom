@@ -1,8 +1,8 @@
 """Validation-gated temporal thinning of globally pooled Conv1D classifier tails.
 
 This is an approximate graph rewrite, not an accuracy-preserving identity or a new
-sampling algorithm. It evaluates fewer temporal positions without introducing extra
-kernels. Never apply to dense temporal outputs or unverified branching graphs.
+sampling algorithm. It evaluates fewer temporal positions without adding ONNX
+operators; actual runtime kernels must be inspected on the target backend. Never apply to dense temporal outputs or unverified branching graphs.
 """
 
 import copy
@@ -115,7 +115,7 @@ def thin_temporal_tail(model_path, output_path, *, factor=2):
         "terminal_conv_macs_before": mac_per_position * old_positions,
         "terminal_conv_macs_after": mac_per_position * new_positions,
         "parameter_count_change": 0,
-        "additional_kernel_count": 0,
+        "additional_graph_node_count": 0,
         "quality_guarantee": False,
         "scope": "Approximate globally pooled temporal classification only; requires labeled quality validation. Not valid for dense events or localization.",
     }

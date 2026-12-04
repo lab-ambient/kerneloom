@@ -6,7 +6,7 @@
 
 ## UCI HAR CNN seed 7: structural compression
 
-Samsung Galaxy S24 (Family), Snapdragon 8 Gen 3, Android 14, Qualcomm-hosted CPU execution. Every reported layer in all 30 profiles used CPU. This is not an HONOR Magic V3 or NPU measurement. Qualcomm manages the deployed runtime; it must not be assumed to be the pinned host ORT version.
+Samsung Galaxy S24 (Family), Snapdragon 8 Gen 3, Android 14, Qualcomm-hosted CPU execution. Every reported layer in all 30 profiles used CPU. This is not an HONOR Magic V3 or NPU measurement. Qualcomm manages the deployed runtime; it must not be assumed to be the pinned host ORT version. All arms use the same requested CPU options and service defaults. Cloud thread count, device clocks and a single physical handset were not pinned by this protocol.
 
 Each of the six executable arms has one compile job, five profiling jobs, all **1,109 validation windows** and all **2,947 test windows**. Each profiling job reports 100 raw inference samples; all 3,000 samples are retained. Profiling uses the same first validation window. Upload grouping was coalesced without changing input windows or batch-one graph shapes. The archived migration record preserves the original plan hash and reused job IDs.
 
@@ -20,7 +20,7 @@ Each of the six executable arms has one compile job, five profiling jobs, all **
 | `weighted_dynamic_int8` | 89.2696% | 91.5507% | 91.6191% | 44 | 64.20 | 41 | 89,652 |
 | `weighted_static_qdq` | 88.9991% | 91.3132% | 91.3920% | 46 | 72.35 | 37 | 26,484 |
 
-“Raw trace median” is the median of five per-job medians. “Raw trace p95” is the median of five per-job p95 values. All service-reported samples, including initial calls, are included. Vendor estimates are a separate median of the five `estimated_inference_time` fields. These are not independently measured application end-to-end timings or worst-case bounds.
+“Raw trace median” is the median of five per-job medians. “Raw trace p95” is the median of five per-job p95 values. All service-reported samples, including initial calls, are included. Vendor estimates are a separate median of the five `estimated_inference_time` fields. These are not independently measured application end-to-end timings or worst-case bounds. In all 30 profiles of this completed panel, the vendor estimate equals the minimum value in the raw trace; it is not the trace median. [Qualcomm describes these measurements as inference-framework microbenchmarks](https://workbench.aihub.qualcomm.com/docs/hub/how-inference-jobs-work.html), with per-layer instrumentation in a separate pass. We preserve both the minimum-based estimates and the full-trace statistics rather than treating them as interchangeable.
 
 ### What improved
 
