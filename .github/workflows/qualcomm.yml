@@ -6,6 +6,9 @@ on:
         description: Successful mobile-benchmarks run ID providing the frozen bundle
         required: true
         type: string
+      bundle_artifact:
+        description: Optional artifact name for a frozen refinement bundle
+        type: string
       dataset:
         description: Bundle dataset
         type: choice
@@ -70,7 +73,7 @@ jobs:
           uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt
       - uses: actions/download-artifact@v5
         with:
-          name: mobile-${{ inputs.dataset }}
+          name: ${{ inputs.bundle_artifact || format('mobile-{0}', inputs.dataset) }}
           run-id: ${{ inputs.bundle_run_id }}
           github-token: ${{ github.token }}
           path: input

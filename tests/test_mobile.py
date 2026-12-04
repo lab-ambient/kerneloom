@@ -428,3 +428,12 @@ def test_rechunk_preserves_pending_jobs_and_complete_window_coverage(tmp_path):
     write(source / "state.json", state)
     with pytest.raises(ValueError, match="already submitted"):
         rechunk_unsubmitted_quality(bundle, root, source, tmp_path / "rejected", 10000)
+
+
+def test_tuned_control_remains_in_direct_pool(tmp_path):
+    root, bundle = fixture_bundle(tmp_path)
+    bundle["cases"][1]["arm"] = "direct_tuned"
+    bundle["cases"][1]["family"] = "direct"
+    record = record_for(root, bundle)
+    result = summarize(bundle, record, record["bundle_sha256"])
+    assert result["comparisons"][0]["direct"] == "model--direct_dynamic_int8"

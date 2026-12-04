@@ -29,6 +29,8 @@ def summarize(bundle, record, bundle_hash):
             "error": result.get("error"),
             "size_bytes": case.get("size_bytes"),
         }
+        if "family" in case:
+            row["family"] = case["family"]
         rows.append(row)
         if result["status"] not in ("ok", "incompatible"):
             continue
@@ -107,7 +109,10 @@ def summarize(bundle, record, bundle_hash):
             row["test_quality_pass"] = quality(row["test"], baseline["test"], p)
         valid = [r for r in group if r["validation_quality_pass"]]
         direct = [
-            r for r in valid if r["arm"] in ("fp32", "direct_dynamic_int8", "direct_static_qdq")
+            r
+            for r in valid
+            if r.get("family") == "direct"
+            or r["arm"] in ("fp32", "direct_dynamic_int8", "direct_static_qdq")
         ]
         proposed = [r for r in valid if r["arm"] != "svd_fp32"]
         if not direct or not proposed:

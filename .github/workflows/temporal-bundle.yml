@@ -1,0 +1,55 @@
+name: temporal-device-bundles
+on:
+  workflow_dispatch:
+    inputs:
+      search_run_id:
+        type: string
+        required: true
+        description: Completed temporal-refinement run with frozen validation selections
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dataset: uci-har
+            model: cnn-seed-19
+          - dataset: dsads
+            model: cnn-seed-7
+          - dataset: dsads
+            model: cnn-seed-19
+    env:
+      PYTHONPATH: src
+      DATASET: ${{ matrix.dataset }}
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .mobile-env
+          uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt
+      - uses: actions/download-artifact@v5
+        with:
+          name: temporal-${{ matrix.dataset }}
+          run-id: ${{ inputs.search_run_id }}
+          github-token: ${{ github.token }}
+          path: search
+      - run: .mobile-env/bin/python experiments/sequence-models/prepare.py --dataset "$DATASET" --out artifacts/source
+      - run: |
+          .mobile-env/bin/python experiments/mobile/refine_bundle.py --source artifacts/source --search search --model "$MODEL" --out artifacts/bundle
+          .mobile-env/bin/python experiments/mobile/cloud.py plan --bundle artifacts/bundle --out artifacts/plan --device 'Samsung Galaxy S24 (Family)' --chunk-size 10000
+      - uses: actions/upload-artifact@v7
+        with:
+          name: refined-${{ matrix.dataset }}-${{ matrix.model }}
+          path: |
+            artifacts/bundle/
+            artifacts/plan/
+            experiments/mobile/refinement/protocol.json
+          if-no-files-found: error
