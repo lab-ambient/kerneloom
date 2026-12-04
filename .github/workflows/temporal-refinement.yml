@@ -1,0 +1,34 @@
+name: temporal-refinement
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [uci-har, dsads]
+    env:
+      PYTHONPATH: src
+      DATASET: ${{ matrix.dataset }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .mobile-env
+          uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt pytest
+          .mobile-env/bin/python -m pytest tests/test_temporal.py tests/test_mobile.py -q
+      - run: .mobile-env/bin/python experiments/sequence-models/prepare.py --dataset "$DATASET" --out artifacts/source
+      - run: .mobile-env/bin/python experiments/mobile/refine.py --source artifacts/source --out artifacts/refinement
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: temporal-${{ matrix.dataset }}
+          path: artifacts/refinement/
+          if-no-files-found: error
+          retention-days: 30

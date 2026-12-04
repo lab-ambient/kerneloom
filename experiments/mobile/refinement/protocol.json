@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "purpose": "Validation-only sensor-tail refinement, no test-output selection and no training",
+  "models": ["cnn-seed-7", "cnn-seed-19"],
+  "temporal_factors": [1, 2, 4],
+  "recipes": ["fp32", "dynamic_int8", "qdq_u8s8_conv", "qdq_u8s8_all", "qdq_s8s8_all", "qdq_u8u8_all", "qdq_s8s8_entropy", "qdq_s8s8_percentile"],
+  "calibration_count": 64,
+  "seed": 20261204,
+  "quality": {"min_accuracy": 0.75, "max_accuracy_drop": 0.0, "max_macro_f1_drop": 0.0, "max_class_recall_drop": 0.05},
+  "conditions": ["clean", "noise_sigma_0.03", "gain_1.05", "first_channel_mean_imputed"],
+  "host_timing": {"threads": 1, "rounds": 3, "warmup": 50, "repeats": 300},
+  "selection": "Direct candidate must pass all validation conditions against FP32. A temporal candidate must also pass against the validation-selected direct candidate. Host timing is screening only; target-device profiling is required before any speed claim.",
+  "disclosure": "Public HAR/DSADS validation cohorts and test subjects have appeared in earlier studies. This is exploratory optimization, not an untouched external cohort. No test predictions are computed by the refinement search. Terminal thinning is approximate and restricted to globally pooled Conv1D classification. All candidates/failures retained."
+}
