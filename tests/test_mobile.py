@@ -320,3 +320,67 @@ def test_published_mobile_host_evidence_is_recomputable():
         assert len(regenerated["rows"]) == 42
         assert len(regenerated["comparisons"]) == 6
         assert not regenerated["smoke_only"]
+
+
+def test_preparation_uses_matched_reduced_range_graphs(tmp_path):
+    """Exercise the actual bundle builder, including both factorized quantization arms."""
+    import importlib.util
+
+    import onnx
+    from onnx import TensorProto, helper, numpy_helper
+
+    spec = importlib.util.spec_from_file_location("mobile_prepare", MOBILE / "prepare.py")
+    prepare = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(prepare)
+    source = tmp_path / "source"
+    model_dir = source / "cnn-seed-7"
+    model_dir.mkdir(parents=True)
+    rng = np.random.default_rng(31)
+    weight = (rng.normal(size=(32, 2)) @ rng.normal(size=(2, 12))).astype("f4")
+    model = helper.make_model(
+        helper.make_graph(
+            [helper.make_node("MatMul", ["signal", "weight"], ["logits"], name="projection")],
+            "rank-two-classifier",
+            [helper.make_tensor_value_info("signal", TensorProto.FLOAT, [1, 32])],
+            [helper.make_tensor_value_info("logits", TensorProto.FLOAT, [1, 12])],
+            [numpy_helper.from_array(weight, "weight")],
+        ),
+        opset_imports=[helper.make_opsetid("", 18)],
+        ir_version=10,
+    )
+    onnx.save(model, model_dir / "reference.onnx")
+    write(
+        source / "training-summary.json",
+        {
+            "dataset": "synthetic",
+            "models": [{"name": "cnn-seed-7", "sha256": digest(model_dir / "reference.onnx")}],
+        },
+    )
+    for split in ("calibration", "validation", "test"):
+        np.savez(source / f"{split}.npz", signal=rng.normal(size=(64, 1, 32)).astype("f4"))
+        samples = [{"id": f"{split}-{i}", "group": split, "condition": "normal"} for i in range(64)]
+        write(
+            source / f"{split}.json", {"version": 1, "arrays": f"{split}.npz", "samples": samples}
+        )
+        write(
+            source / f"{split}-labels.json",
+            {"labels": {s["id"]: [i % 12] for i, s in enumerate(samples)}},
+        )
+    out = tmp_path / "bundle"
+    prepare.build(source, out, ["cnn-seed-7"], limit=8)
+    bundle = load_bundle(out)
+    assert all(c["status"] == "ready" for c in bundle["cases"]), bundle["cases"]
+    quantized = [c for c in bundle["cases"] if "int8" in c["arm"] or "qdq" in c["arm"]]
+    assert len(quantized) == 4
+    for case in quantized:
+        graph = onnx.load(out / case["model"])
+        weights = [
+            numpy_helper.to_array(t)
+            for t in graph.graph.initializer
+            if t.data_type == TensorProto.INT8 and len(t.dims) >= 2
+        ]
+        assert weights, case["id"]
+        assert all(w.min() >= -64 and w.max() <= 64 for w in weights), case["id"]
+        for split in ("validation", "test"):
+            values = np.fromfile(out / case[f"{split}_expected"], dtype="<f4")
+            assert values.size == 8 * 12 and np.isfinite(values).all()

@@ -20,6 +20,7 @@ jobs:
         dataset: [uci-har, dsads]
     env:
       PYTHONPATH: src
+      DATASET: ${{ matrix.dataset }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -64,10 +65,15 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   android-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [uci-har, dsads]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
       PYTHONPATH: src
+      DATASET: ${{ matrix.dataset }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -76,8 +82,8 @@ jobs:
       - run: |
           uv venv .mobile-env
           uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt
-          .mobile-env/bin/python experiments/sequence-models/prepare.py --dataset uci-har --out artifacts/source
-          .mobile-env/bin/python experiments/mobile/prepare.py --source artifacts/source --out artifacts/bundle --models cnn-seed-7 --smoke-limit 8
+          .mobile-env/bin/python experiments/sequence-models/prepare.py --dataset "$DATASET" --out artifacts/source
+          .mobile-env/bin/python experiments/mobile/prepare.py --source artifacts/source --out artifacts/bundle --smoke-limit 8
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -103,5 +109,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: android-emulator-functional-checks
+          name: android-emulator-functional-checks-${{ matrix.dataset }}
           path: android/app/build/reports/androidTests/

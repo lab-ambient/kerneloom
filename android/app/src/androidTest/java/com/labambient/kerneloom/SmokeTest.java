@@ -29,7 +29,9 @@ public class SmokeTest {
       JSONObject c = cases.getJSONObject(i);
       if (!c.getString("build_status").equals("ready")) continue;
       assertEquals(c.toString(), "ok", c.getString("status"));
-      assertEquals(c.toString(), 0, c.getJSONObject("test").getInt("host_tolerance_mismatches"));
+      for (String split : new String[] {"validation", "test"}) {
+        assertEquals(c.toString(), 0, c.getJSONObject(split).getInt("host_tolerance_mismatches"));
+      }
       assertTrue(c.getJSONArray("rounds").getJSONObject(0).getJSONArray("samples_ms").length() > 0);
     }
   }

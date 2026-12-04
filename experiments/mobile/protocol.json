@@ -1,9 +1,27 @@
 {
-  "version": 1,
+  "version": 2,
   "purpose": "Matched Android CPU and Qualcomm cloud comparisons on frozen sensor classifiers; no training and no assumed speedup",
-  "datasets": ["uci-har", "dsads"],
-  "models": ["cnn-seed-7", "cnn-seed-19", "tcn-seed-7", "tcn-seed-19", "attention-seed-7", "attention-seed-19"],
-  "arms": ["fp32", "direct_dynamic_int8", "direct_static_qdq", "svd_fp32", "weighted_fp32", "weighted_dynamic_int8", "weighted_static_qdq"],
+  "datasets": [
+    "uci-har",
+    "dsads"
+  ],
+  "models": [
+    "cnn-seed-7",
+    "cnn-seed-19",
+    "tcn-seed-7",
+    "tcn-seed-19",
+    "attention-seed-7",
+    "attention-seed-19"
+  ],
+  "arms": [
+    "fp32",
+    "direct_dynamic_int8",
+    "direct_static_qdq",
+    "svd_fp32",
+    "weighted_fp32",
+    "weighted_dynamic_int8",
+    "weighted_static_qdq"
+  ],
   "calibration_count": 64,
   "factorization_energy": 0.999,
   "seed": 20261203,
@@ -11,10 +29,41 @@
   "rounds": 5,
   "warmup": 100,
   "repeats": 1000,
-  "quality": {"min_accuracy": 0.75, "max_accuracy_drop": 0.01, "max_macro_f1_drop": 0.01, "max_class_recall_drop": 0.05},
+  "quality": {
+    "min_accuracy": 0.75,
+    "max_accuracy_drop": 0.01,
+    "max_macro_f1_drop": 0.01,
+    "max_class_recall_drop": 0.05
+  },
   "selection": "validation quality gates then lowest median validation p50; direct pool is fp32/dynamic/static, Kerneloom pool adds weighted candidates. SVD is a separate ablation. Test data never reselects a winner.",
   "timing_scope": "resident pre-normalized tensors through native ORT call and output disposal; excludes data acquisition, normalization, model load and cloud queue/compile; cloud vendor profiles remain separate",
   "strict_win": "selected candidate passes test quality, at least 10% smaller model, and >1.05x validation timing speedup in every paired round versus selected direct control; exploratory timing, not independent test timing confirmation",
   "provenance": "Frozen small experimental classifiers. Public HAR/DSADS subjects have been used previously; no new external cohort. This fixed recipe matrix is not a repetition of the earlier 12-candidate tuned-ORT study.",
-  "missing_metrics": ["energy_j", "battery_life_hours", "physical_sensor_end_to_end_ms", "worst_case_execution_time_ms"]
+  "missing_metrics": [
+    "energy_j",
+    "battery_life_hours",
+    "physical_sensor_end_to_end_ms",
+    "worst_case_execution_time_ms"
+  ],
+  "quantization": {
+    "weight_storage": "int8",
+    "reduce_range": true,
+    "weight_value_range": [
+      -64,
+      64
+    ],
+    "activation_type": "uint8",
+    "dynamic_ops": [
+      "MatMul",
+      "Gemm"
+    ],
+    "static_ops": [
+      "Conv",
+      "MatMul",
+      "Gemm"
+    ],
+    "static_per_channel": true,
+    "static_calibration": "MinMax",
+    "rationale": "Matched reduced-range weights for direct and weighted recipes mitigate U8S8 pairwise saturation on non-VNNI x86 kernels. This is 7-bit-range weight quantization stored in int8, not packed INT7. Device parity remains independently tested."
+  }
 }

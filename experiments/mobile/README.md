@@ -13,6 +13,16 @@ Two datasets × six frozen models × seven arms = **84 planned model/recipe case
 CNN, residual TCN and compact attention, seeds 7 and 19, on UCI HAR and DSADS.
 The [frozen protocol](protocol.json) includes FP32, direct dynamic INT8, direct static QDQ,
 ordinary SVD FP32, calibration-weighted FP32, weighted dynamic INT8 and weighted static QDQ.
+**Protocol v2** uses the same `reduce_range=True` configuration for direct and weighted
+quantized arms: signed weights occupy a 7-bit range in INT8 storage. This mitigates
+U8S8 saturation on non-VNNI x86 kernels; it is not a novel quantizer or packed INT7.
+[ORT documents the limitation](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html#data-type-selection).
+The original protocol-v1 host records remain published separately. Subsequent v1
+Android CI checks exposed weighted-QDQ output discrepancies, so a passing v1 smoke
+run alone must not be treated as general cross-platform conformance. V2 retains
+the original numerical tolerances and expands emulator checks to all six models
+on both datasets. CPU identity and ISA flags are recorded when available.
+
 The retained energy is fixed at 0.999; this is not a target-device search or a repetition
 of the earlier 12-candidate tuned-ORT study. Unsupported or unhelpful transforms remain
 failed rows. The SVD arm is an ablation, not part of the Kerneloom selection pool.
@@ -34,8 +44,9 @@ study, live sensor acquisition, or an adaptive event-detection experiment.
 
 [Build/run evidence and APK SHA-256](validation.json) records the successful cloud builds,
 Android API 35 x86_64 instrumentation check, and credentials-free Qualcomm plan workflow.
-The instrumentation test executes six CNN candidate graphs and checks every output value
-against host expectations; an ineligible ordinary-SVD candidate stays a failed build row.
+The instrumentation test executes every successfully generated graph in an eight-window
+smoke bundle for each dataset and checks validation/test outputs against host expectations;
+ineligible candidates stay failed build rows.
 It does not certify every architecture/device combination. No physical Android or
 Qualcomm-hosted inference result is claimed until the corresponding job has actually run.
 

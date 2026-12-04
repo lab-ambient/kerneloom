@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import platform
 import re
 from pathlib import Path
 
@@ -129,3 +130,20 @@ def quality(candidate, reference, policy):
         and max(np.array(reference["recall"]) - candidate["recall"])
         <= policy["max_class_recall_drop"] + 1e-12
     )
+
+
+def environment():
+    """Record host CPU identity/ISA so virtualized kernel differences can be audited."""
+    obj = {
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+    }
+    path = Path("/proc/cpuinfo")
+    if path.exists():
+        for line in path.read_text().splitlines():
+            key, _, value = line.partition(":")
+            key = key.strip()
+            if key in ("model name", "flags", "Features", "Hardware") and key not in obj:
+                obj[key] = value.strip()
+    return obj

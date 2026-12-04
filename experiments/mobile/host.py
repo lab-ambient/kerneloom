@@ -2,14 +2,13 @@
 
 import argparse
 import json
-import platform
 import random
 import time
 from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
-from common import digest, inputs, load_bundle, safe_path, write
+from common import digest, environment, inputs, load_bundle, safe_path, write
 
 from kerneloom.contracts import session
 
@@ -21,7 +20,7 @@ def run(root, out, smoke=False):
     record = {
         "version": 1,
         "kind": "host_cpu",
-        "platform": platform.platform(),
+        "environment": environment(),
         "ort_version": ort.__version__,
         "bundle_sha256": digest(root / "manifest.json"),
         "smoke_only": smoke or bundle["smoke_only"],

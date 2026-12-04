@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import platform
 import shutil
 import subprocess
 import time
@@ -10,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
-from common import digest, write
+from common import digest, environment, write
 from onnxruntime.quantization import (
     CalibrationDataReader,
     QuantFormat,
@@ -58,7 +57,7 @@ def build(source, out, models=None, limit=None):
             "protocol": protocol,
             "protocol_sha256": digest(ROOT / "protocol.json"),
             "shape": spec["inputs"][binding]["shape"],
-            "build_environment": {"ort": ort.__version__, "platform": platform.platform()},
+            "build_environment": {"ort": ort.__version__, **environment()},
             "source_commit": subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
             ).strip(),
@@ -124,6 +123,7 @@ def build(source, out, models=None, limit=None):
                                 model,
                                 dest,
                                 weight_type=QuantType.QInt8,
+                                reduce_range=protocol["quantization"]["reduce_range"],
                                 op_types_to_quantize=["MatMul", "Gemm"],
                             )
                         else:
@@ -134,6 +134,7 @@ def build(source, out, models=None, limit=None):
                                 quant_format=QuantFormat.QDQ,
                                 activation_type=QuantType.QUInt8,
                                 weight_type=QuantType.QInt8,
+                                reduce_range=protocol["quantization"]["reduce_range"],
                                 per_channel=True,
                                 op_types_to_quantize=["Conv", "MatMul", "Gemm"],
                             )

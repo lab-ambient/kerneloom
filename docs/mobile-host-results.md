@@ -1,8 +1,13 @@
 # Mobile experiment harness: Linux reference results
 
+**Historical protocol v1:** these records predate the reduced-range quantization protocol.
+Subsequent Android checks exposed weighted-QDQ cross-platform output discrepancies
+([diagnostic run](https://github.com/lab-ambient/kerneloom/actions/runs/47277031059)).
+Use these as retained host evidence, not evidence of portable quantized numerics.
+
 **These are Linux host measurements, not HONOR, Android NPU or Qualcomm cloud results.**
 
-[Source GitHub Actions run](https://github.com/lab-ambient/kerneloom/actions/runs/47275536851) · [Protocol](../experiments/mobile/protocol.json) · [Reproduction and APK guide](../experiments/mobile/README.md)
+[Source GitHub Actions run](https://github.com/lab-ambient/kerneloom/actions/runs/47275536851) · [Protocol](https://github.com/lab-ambient/kerneloom/blob/0d266ad/experiments/mobile/protocol.json) · [Reproduction and APK guide](../experiments/mobile/README.md)
 
 Twelve frozen classifiers × seven fixed recipes = 84 planned cases. Every candidate failure is retained. Selection uses validation only; test outcomes cannot change it. The direct control is a fixed three-recipe pool, not the earlier 12-recipe tuned-ORT study. Public test subjects were used in earlier studies.
 
