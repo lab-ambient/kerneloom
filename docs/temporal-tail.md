@@ -40,13 +40,25 @@ UCI HAR seed 7 has no eligible baseline because even FP32 falls below 75% accura
 
 Four arms run on Qualcomm-hosted Samsung Galaxy S24 (Family), CPU: original FP32, direct dynamic INT8, direct static QDQ and factor-2 temporal thinning + dynamic INT8. Each receives one compile job, five profile jobs with the same input window, all 1,140 validation windows and all 2,280 test windows. Upload coalescing changes job boundaries only; model batch size remains one.
 
-The other two validation-selected candidates are also being measured: [UCI HAR CNN seed 19](https://github.com/lab-ambient/kerneloom/actions/runs/47289130584) and [DSADS CNN seed 7](https://github.com/lab-ambient/kerneloom/actions/runs/47289135435). This covers all three eligible checkpoints from the frozen search; UCI HAR seed 7 remains an ineligible outcome. No new candidate was chosen using test results.
+The other two validation-selected candidates also completed measurement: [UCI HAR CNN seed 19](https://github.com/lab-ambient/kerneloom/actions/runs/47289130584) and [DSADS CNN seed 7](https://github.com/lab-ambient/kerneloom/actions/runs/47289135435). This covers all three eligible checkpoints from the frozen search; UCI HAR seed 7 remains an ineligible outcome. No new candidate was chosen using test results.
 
-After freezing the DSADS seed-19 candidate, its host expected test accuracy was 77.9386%, compared with 78.1140% for direct dynamic INT8. That fails the zero-loss test gate on the host. The pending device test must be reported separately; host validation success is insufficient.
+After freezing the DSADS seed-19 candidate, its host expected test accuracy was 77.9386%, compared with 78.1140% for direct dynamic INT8. That fails the zero-loss test gate on the host. The complete device test reproduced that accuracy loss; host validation success was insufficient.
 
-The supplemental `audit_temporal.py` compares the frozen candidate against **every** direct control, including controls that failed a host stress gate. It reports validation/test quality deltas and all five raw-trace job medians. Its descriptive speed flag requires both quality gates and the slowest candidate job median to remain more than 5% faster than the fastest direct job median. It does not pair unrelated jobs, require smaller files, infer significance from individual timing samples, or silently substitute a different candidate after a test failure.
+The supplemental `audit_temporal.py` compares the frozen candidate against **every** direct control, including controls that failed a host stress gate. It reports validation/test quality deltas and all five raw-trace job medians. Its descriptive speed flag requires both quality gates and a fastest-direct / slowest-candidate job-median ratio greater than 1.05. It does not pair unrelated jobs, require smaller files, infer significance from individual timing samples, or silently substitute a different candidate after a test failure.
 
-**Target results are pending. No phone speedup is established by the host table above.** Final reporting must include accuracy and macro-F1 against direct controls, every profiling repetition, the vendor estimate and all-sample raw trace median/p95. A reduction in file size is not a speed win; a test-quality failure cannot be repaired by reselecting on test labels. Vendor-managed runtime versions and scheduling differ from a controlled pinned-ORT phone harness. No energy, battery, end-to-end or worst-case bound is inferred from these jobs.
+**All three target panels completed: 0/3 passed the combined zero-observed-quality-loss and separated-timing gate.** [Full tables, all repetitions, task scores, audit comparisons and raw evidence](qualcomm-results.md) are published together.
+
+| Checkpoint | Direct FP32 raw median | Temporal raw median | Test accuracy change vs FP32 | Test macro-F1 change vs FP32 | Decision |
+| --- | ---: | ---: | ---: | ---: | --- |
+| UCI HAR seed 19 | 63 µs | 47 µs | −0.1018 pp | −0.0972 pp | Faster aggregate, quality fails |
+| DSADS seed 7 | 62 µs | 58 µs | 0 pp | −0.0375 pp | Same accuracy, macro-F1 fails |
+| DSADS seed 19 | 62 µs | 78 µs | −0.1316 pp | −0.1405 pp | Quality and primary timing fail |
+
+Direct dynamic INT8 and static QDQ are also retained in every panel. Direct static QDQ is faster than the temporal candidate in all three. Against direct dynamic INT8, the DSADS seed-7 candidate has higher test accuracy and 23.68% lower aggregate latency, but slightly lower validation macro F1 and overlapping timing ranges. It therefore still fails the frozen combined criterion. Supplementary labeled-job timing supports some directional speedups but cannot replace the primary protocol or rescue test-quality failures.
+
+**Deployment decision:** keep temporal thinning experimental and opt-in. Do not promote these candidates as accuracy-preserving defaults, relax the gates after seeing test results, or reselect using test labels. Reducing operations can improve measured inference latency, but this batch did not establish a robust zero-quality-loss deployment advantage.
+
+The next optimization hypothesis is selective, target-measured rewriting: retain sensitive temporal positions/layers, constrain added operator boundaries, and compare every proposal with strong direct QDQ controls. It requires a new validation protocol and independent confirmation; it is not a demonstrated result from this study. Fixed-device shuffled native trials are needed to separate graph effects from service scheduling variance. Vendor-managed runtime versions and scheduling differ from the pinned-ORT Android harness. No energy, battery, end-to-end or worst-case bound is inferred from these jobs.
 
 ## Reproduce
 

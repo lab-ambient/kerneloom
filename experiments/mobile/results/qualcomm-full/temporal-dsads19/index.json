@@ -1,0 +1,42 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47287639063",
+  "bundle_sha256": "5c0bef84f9462857ce819c85102092ae49637b3c0e1ce8c7201d1624f5637670",
+  "dataset": "dsads",
+  "job_statuses": {
+    "done": 32
+  },
+  "reported_compute_units": [
+    "CPU"
+  ],
+  "collector_sdk": "0.59.0",
+  "report_commit": "700356a38d1110faacc56e05cc9e734f8e435c5a",
+  "device": "Device(name='Samsung Galaxy S24 (Family)', os='14', attributes=['os:android', 'framework:tflite', 'framework:onnx', 'abi:aarch64-android', 'vendor:samsung', 'format:phone', 'chipset:qualcomm-snapdragon-8gen3', 'chipset:sm8650', 'hexagon:v75', 'soc-model:57', 'num-htp-cores:1', 'htp-supports-fp16:true', 'htp-supports-weight-sharing:true', 'framework:qnn'])",
+  "files": {
+    "audit.json": {
+      "sha256": "2bfced03f6925088cc850234001c4298b1ba72e1230b0896ae543441e194d165",
+      "bytes": 2749
+    },
+    "cloud-state.tar.gz": {
+      "sha256": "9506cf14e855f9e1fd45a8d3b0888cdb97ae4e7b410bc8a72121f6cedc224492",
+      "bytes": 1612721
+    },
+    "collected.json.gz": {
+      "sha256": "586083c2e97c5947ae4d74f07626c453524ab3a0dffb880b95839a38351b8dae",
+      "bytes": 10294
+    },
+    "manifest.json.gz": {
+      "sha256": "2ed7b37f976913aed3bc39d6c7bc6b340306549971e5fb32319b17bec75e773d",
+      "bytes": 13769
+    },
+    "summary.json": {
+      "sha256": "a1c4915eac45dcd1f065fd94909f6a97d36fd4c75a5dc0c2a742cf622bb40299",
+      "bytes": 57568
+    },
+    "quality-profiles.json.gz": {
+      "sha256": "27c5262a804afa06b81620cd02859b690ae6ab0b9a5c7f4c5b904503c4edc567",
+      "bytes": 10589
+    }
+  },
+  "scope": "Full cloud CPU panel. Every validation/test window retained. Five vendor profile jobs per executable arm. Collected output predictions and raw profiles allow score/timing recomputation without downloading source input tensors. The cloud-state archive preserves compiled models and raw output tensors. No energy or battery measurement.",
+  "supplementary_workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47304670909"
+}

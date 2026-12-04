@@ -66,7 +66,8 @@
       "maximum_service_jobs": 828,
       "submitted": 0,
       "backend": "onnx_cpu",
-      "device_catalog_validation": "pending authenticated device listing"
+      "device_catalog_validation": "pending authenticated device listing",
+      "phase": "Historical credential-free planning run; later authenticated results are under cloud_full_panel."
     },
     {
       "dataset": "dsads",
@@ -75,12 +76,13 @@
       "maximum_service_jobs": 720,
       "submitted": 0,
       "backend": "onnx_cpu",
-      "device_catalog_validation": "pending authenticated device listing"
+      "device_catalog_validation": "pending authenticated device listing",
+      "phase": "Historical credential-free planning run; later authenticated results are under cloud_full_panel."
     }
   ],
   "core_validation": "190 passed with pinned ONNX Runtime 1.23.2 and qai-hub 0.59.0 installed; 189 passed and one optional SDK test skipped in the locked default environment. Minimum-ORT coverage is now included in CI.",
   "physical_android": "not run; phone not connected",
-  "qualcomm_hardware": "Full original UCI HAR CNN seed-7 CPU panel completed: 48/48 service jobs, full validation/test outputs, five profiles per executable arm. Direct static QDQ selected; no general superiority. Three frozen temporal panels still running.",
+  "qualcomm_hardware": "All four frozen Snapdragon 8 Gen 3 CPU panels completed: 144 unique service jobs, 18 executed graphs, 90 profiles, 67,920 labeled input evaluations. Zero of three temporal candidates passed the combined zero-observed-quality-loss and separated-timing gate. Direct static QDQ fastest in every panel; narrow low-rank trade-off retained.",
   "energy_and_battery": "not measured",
   "previous_validation": {
     "checked_on": "2026-12-03",
@@ -124,9 +126,15 @@
   },
   "cloud_full_panel": {
     "evidence": "docs/qualcomm-results.md",
-    "completed_jobs": 48,
-    "raw": "experiments/mobile/results/qualcomm-full/original-har7/index.json",
-    "supplementary_timing": "Existing validation/test job traces collected with zero new submissions; see quality-profiles.json.gz and docs/qualcomm-results.md."
+    "completed_jobs": 144,
+    "raw": "experiments/mobile/results/qualcomm-full/index.json",
+    "executed_graphs": 18,
+    "primary_profiles": 90,
+    "primary_timing_samples": 9000,
+    "labeled_input_evaluations": 67920,
+    "temporal_combined_gate_passes": 0,
+    "temporal_candidates": 3,
+    "supplementary_timing": "All 36 existing validation/test traces archived and recomputed; zero additional hardware submissions."
   },
   "temporal_android": {
     "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47302072523",

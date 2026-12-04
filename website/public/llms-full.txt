@@ -1760,7 +1760,9 @@ Source: https://lab-ambient.github.io/kerneloom/docs/qualcomm-results/
 
 # Qualcomm real-device results
 
-**Completed panel: 48/48 cloud jobs, six executed graphs, one retained build failure.** The first full panel establishes a measured trade-off, not general superiority over ONNX Runtime. Three additional temporal-compute panels are still running and are reported separately below.
+**Complete: 144/144 unique cloud jobs, 18 executed graphs, 90 primary profiles and 67,920 labeled input evaluations.** All four frozen panels completed. The study establishes a narrow measured trade-off, not general superiority over ONNX Runtime. **None of the three new temporal candidates passed the combined zero-observed-quality-loss and separated-timing gate.** Direct static QDQ has the lowest primary median in every panel. [Aggregate evidence index](../experiments/mobile/results/qualcomm-full/index.json).
+
+The original low-rank panel has a useful scoped result: weighted FP32 and direct dynamic INT8 share 91.5847% test accuracy, with 40 versus 54 µs raw median latency. Their timing ranges overlap. The new temporal experiment reduces actual convolution work without reducing parameter count, but its test-quality and timing results do not justify an accuracy-preserving default.
 
 [Completed workflow](https://github.com/lab-ambient/kerneloom/actions/runs/47286680260) · [Raw evidence and checksums](../experiments/mobile/results/qualcomm-full/original-har7/index.json) · [Frozen protocol and harness](../experiments/mobile/README.md)
 
@@ -1830,22 +1832,131 @@ These supplementary observations also favor weighted FP32 over direct dynamic IN
 
 The full supplementary traces and their provenance are archived in `quality-profiles.json.gz`. The offline recomputation command verifies their raw checksums and recomputes the summary statistics, too.
 
-## Temporal compute reduction: full panels pending
+## Temporal compute reduction: complete device panels
 
-The [frozen validation experiment](temporal-tail.md) halves the terminal convolution's positions without reducing parameter count. All three eligible checkpoints are now undergoing full CPU comparisons:
+All three validation-selected candidates completed full cloud CPU evaluation. Each panel contains four arms and 32 service jobs: one compilation, five profiling jobs and two full labeled inference jobs per arm. These candidates were frozen before test evaluation; none was replaced using test outcomes. The [method and validation search](temporal-tail.md) remain opt-in research.
 
-| Dataset / checkpoint | Run | Planned service jobs | State |
-| --- | --- | ---: | --- |
-| UCI HAR / CNN seed 19 | [Run](https://github.com/lab-ambient/kerneloom/actions/runs/47289130584) | 32 | Running |
-| DSADS / CNN seed 7 | [Run](https://github.com/lab-ambient/kerneloom/actions/runs/47289135435) | 32 | Running |
-| DSADS / CNN seed 19 | [Run](https://github.com/lab-ambient/kerneloom/actions/runs/47287639063) | 32 | Running |
+![All four panels showing every raw profiling repetition and test accuracy changes.](https://raw.githubusercontent.com/lab-ambient/kerneloom/main/docs/assets/qualcomm-comparison.svg)
 
-Each candidate was selected using validation data and frozen before test evaluation. All direct controls remain visible. Pending results are not counted as wins.
+### UCI HAR / CNN seed 19
+
+[Completed workflow](https://github.com/lab-ambient/kerneloom/actions/runs/47289130584) · [Raw evidence and checksums](../experiments/mobile/results/qualcomm-full/temporal-har19/index.json)
+
+| Recipe | Val accuracy | Test accuracy | Test macro F1 | Raw median µs | Raw p95 µs | Vendor estimate µs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `fp32` | 91.8846% | 91.8901% | 91.9190% | 63 | 121.25 | 52 |
+| `direct_dynamic_int8` | 91.8846% | 91.8901% | 91.9298% | 53 | 140.55 | 52 |
+| `direct_static_qdq` | 92.0649% | 91.7543% | 91.7995% | 33 | 55 | 32 |
+| `temporal_candidate` | 91.8846% | 91.7883% | 91.8218% | 47 | 76.15 | 43 |
+
+Five raw job medians (µs), with no repeats removed:
+
+- `fp32`: 52, 62.5, 80, 63, 84.
+- `direct_dynamic_int8`: 52, 88, 59, 53, 52.
+- `direct_static_qdq`: 32, 35, 33, 33, 38.
+- `temporal_candidate`: 42, 43, 49, 47, 60.
+
+Supplementary time statistics from the already completed labeled jobs:
+
+| Recipe | Validation-job median µs | Test-job median µs | Test-job p95 µs |
+| --- | ---: | ---: | ---: |
+| `fp32` | 50 | 60 | 72 |
+| `direct_dynamic_int8` | 50 | 52 | 69 |
+| `direct_static_qdq` | 33 | 32 | 38 |
+| `temporal_candidate` | 42 | 42 | 46 |
+
+[Read-only supplementary collection](https://github.com/lab-ambient/kerneloom/actions/runs/47307006144) submitted no new hardware jobs. These single-job observations do not replace the five-profile primary comparison.
+
+### DSADS / CNN seed 7
+
+[Completed workflow](https://github.com/lab-ambient/kerneloom/actions/runs/47289135435) · [Raw evidence and checksums](../experiments/mobile/results/qualcomm-full/temporal-dsads7/index.json)
+
+| Recipe | Val accuracy | Test accuracy | Test macro F1 | Raw median µs | Raw p95 µs | Vendor estimate µs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `fp32` | 82.4561% | 81.0088% | 79.2957% | 62 | 110.5 | 61 |
+| `direct_dynamic_int8` | 82.8070% | 80.9649% | 79.2211% | 76 | 114.15 | 64 |
+| `direct_static_qdq` | 82.8070% | 80.9649% | 79.2645% | 43 | 79.05 | 38 |
+| `temporal_candidate` | 82.8070% | 81.0088% | 79.2582% | 58 | 101.2 | 56 |
+
+Five raw job medians (µs), with no repeats removed:
+
+- `fp32`: 62, 69, 61, 86, 62.
+- `direct_dynamic_int8`: 82, 81, 76, 60, 75.
+- `direct_static_qdq`: 39, 44, 40, 43, 65.
+- `temporal_candidate`: 53, 62, 59, 54, 58.
+
+Supplementary time statistics from the already completed labeled jobs:
+
+| Recipe | Validation-job median µs | Test-job median µs | Test-job p95 µs |
+| --- | ---: | ---: | ---: |
+| `fp32` | 60 | 64 | 74 |
+| `direct_dynamic_int8` | 61 | 61 | 89 |
+| `direct_static_qdq` | 39 | 39 | 44 |
+| `temporal_candidate` | 54 | 57 | 84 |
+
+[Read-only supplementary collection](https://github.com/lab-ambient/kerneloom/actions/runs/47307622453) submitted no new hardware jobs. These single-job observations do not replace the five-profile primary comparison.
+
+### DSADS / CNN seed 19
+
+[Completed workflow](https://github.com/lab-ambient/kerneloom/actions/runs/47287639063) · [Raw evidence and checksums](../experiments/mobile/results/qualcomm-full/temporal-dsads19/index.json)
+
+| Recipe | Val accuracy | Test accuracy | Test macro F1 | Raw median µs | Raw p95 µs | Vendor estimate µs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `fp32` | 89.8246% | 78.0702% | 76.1871% | 62 | 180.25 | 61 |
+| `direct_dynamic_int8` | 89.9123% | 78.1140% | 76.2336% | 74 | 185.15 | 61 |
+| `direct_static_qdq` | 89.2982% | 78.3772% | 76.4344% | 39.5 | 81.3 | 37 |
+| `temporal_candidate` | 89.9123% | 77.9386% | 76.0465% | 78 | 130.3 | 59 |
+
+Five raw job medians (µs), with no repeats removed:
+
+- `fp32`: 61.5, 60, 62, 63, 73.
+- `direct_dynamic_int8`: 74, 63, 111, 60, 111.
+- `direct_static_qdq`: 40, 39, 36, 43, 39.5.
+- `temporal_candidate`: 61, 56, 78, 91, 102.
+
+Supplementary time statistics from the already completed labeled jobs:
+
+| Recipe | Validation-job median µs | Test-job median µs | Test-job p95 µs |
+| --- | ---: | ---: | ---: |
+| `fp32` | 55 | 55 | 62 |
+| `direct_dynamic_int8` | 62 | 62 | 70 |
+| `direct_static_qdq` | 37 | 39 | 47 |
+| `temporal_candidate` | 50 | 53 | 60 |
+
+[Read-only supplementary collection](https://github.com/lab-ambient/kerneloom/actions/runs/47304670909) submitted no new hardware jobs. These single-job observations do not replace the five-profile primary comparison.
+
+### Frozen-gate audit
+
+Positive latency reduction means faster; negative means slower. Quality requires zero observed accuracy and macro-F1 loss, accuracy at least 75%, and no class recall loss above five percentage points. The descriptive speed flag also requires the fastest direct-control job median divided by the slowest candidate job median to exceed 1.05. It is not a statistical confidence interval.
+
+| Candidate checkpoint | Direct control | Test accuracy delta pp | Test macro-F1 delta pp | Primary latency reduction | Validation / test quality | Quality + separated speed |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| UCI HAR / CNN seed 19 | `fp32` | -0.1018 | -0.0972 | +25.40% | Pass / Fail | No |
+| UCI HAR / CNN seed 19 | `direct_dynamic_int8` | -0.1018 | -0.1080 | +11.32% | Pass / Fail | No |
+| UCI HAR / CNN seed 19 | `direct_static_qdq` | +0.0339 | +0.0224 | -42.42% | Fail / Pass | No |
+| DSADS / CNN seed 7 | `fp32` | +0.0000 | -0.0375 | +6.45% | Pass / Fail | No |
+| DSADS / CNN seed 7 | `direct_dynamic_int8` | +0.0439 | +0.0371 | +23.68% | Fail / Pass | No |
+| DSADS / CNN seed 7 | `direct_static_qdq` | +0.0439 | -0.0063 | -34.88% | Fail / Fail | No |
+| DSADS / CNN seed 19 | `fp32` | -0.1316 | -0.1405 | -25.81% | Pass / Fail | No |
+| DSADS / CNN seed 19 | `direct_dynamic_int8` | -0.1754 | -0.1871 | -5.41% | Pass / Fail | No |
+| DSADS / CNN seed 19 | `direct_static_qdq` | -0.4386 | -0.3879 | -97.47% | Pass / Fail | No |
+
+## Optimization decision
+
+Keep structural compression and temporal thinning validation-gated and opt-in. The current data do not justify an automatic claim that Kerneloom beats a well-chosen direct ORT recipe. If the deployment can accept the declared quality loss, direct static QDQ is a strong baseline; if it cannot, retain the quality-feasible reference instead of silently lowering the threshold.
+
+The temporal results explain why two separate checks matter. UCI HAR seed 19 achieves 25.40% lower aggregate latency than FP32 but loses three correct test predictions. DSADS seed 7 keeps the same number of correct predictions, with 6.45% lower aggregate latency, but loses 0.0375 percentage points of macro F1. DSADS seed 19 loses quality and its primary median is 25.81% slower than FP32, even though the supplementary labeled-job timing is more favorable. Neither selecting the best timing source nor weakening the quality gate after the fact would establish the requested advantage.
+
+This study covers small CNN classifiers from two public datasets, with checkpoints already used in earlier project work. It does not establish behavior for large sensor encoders, attention models, unseen cohorts, NPU execution or other devices. The next optimization hypothesis is hardware-measured selective rewriting with operator-boundary costs and quality-sensitive layers retained, followed by fixed-device interleaved confirmation. That remains future research, not a proven capability.
+
+Three [frozen-candidate Android APKs](../experiments/mobile/results/temporal-android/index.json) have passed build, lint, embedded-manifest verification and all twelve native emulator smoke arms. They are ready for the later HONOR Magic V3 run; emulator results are not physical-phone performance evidence.
 
 ## Recompute and inspect
 
 ```sh
-uv run python experiments/mobile/recompute.py experiments/mobile/results/qualcomm-full/original-har7
+for panel in original-har7 temporal-har19 temporal-dsads7 temporal-dsads19; do
+  uv run python experiments/mobile/recompute.py "experiments/mobile/results/qualcomm-full/$panel"
+done
 ```
 
 This verifies file checksums and recomputes the published task scores and timing summary from the archived manifest, predictions and raw profiles. The `cloud-state.tar.gz` archive also preserves the immutable job plan, job IDs, compiled graphs, raw output tensors and original profiles. Fresh service measurements need the matching input bundle and a Qualcomm account; numerical report verification does not.
@@ -2645,13 +2756,25 @@ UCI HAR seed 7 has no eligible baseline because even FP32 falls below 75% accura
 
 Four arms run on Qualcomm-hosted Samsung Galaxy S24 (Family), CPU: original FP32, direct dynamic INT8, direct static QDQ and factor-2 temporal thinning + dynamic INT8. Each receives one compile job, five profile jobs with the same input window, all 1,140 validation windows and all 2,280 test windows. Upload coalescing changes job boundaries only; model batch size remains one.
 
-The other two validation-selected candidates are also being measured: [UCI HAR CNN seed 19](https://github.com/lab-ambient/kerneloom/actions/runs/47289130584) and [DSADS CNN seed 7](https://github.com/lab-ambient/kerneloom/actions/runs/47289135435). This covers all three eligible checkpoints from the frozen search; UCI HAR seed 7 remains an ineligible outcome. No new candidate was chosen using test results.
+The other two validation-selected candidates also completed measurement: [UCI HAR CNN seed 19](https://github.com/lab-ambient/kerneloom/actions/runs/47289130584) and [DSADS CNN seed 7](https://github.com/lab-ambient/kerneloom/actions/runs/47289135435). This covers all three eligible checkpoints from the frozen search; UCI HAR seed 7 remains an ineligible outcome. No new candidate was chosen using test results.
 
-After freezing the DSADS seed-19 candidate, its host expected test accuracy was 77.9386%, compared with 78.1140% for direct dynamic INT8. That fails the zero-loss test gate on the host. The pending device test must be reported separately; host validation success is insufficient.
+After freezing the DSADS seed-19 candidate, its host expected test accuracy was 77.9386%, compared with 78.1140% for direct dynamic INT8. That fails the zero-loss test gate on the host. The complete device test reproduced that accuracy loss; host validation success was insufficient.
 
-The supplemental `audit_temporal.py` compares the frozen candidate against **every** direct control, including controls that failed a host stress gate. It reports validation/test quality deltas and all five raw-trace job medians. Its descriptive speed flag requires both quality gates and the slowest candidate job median to remain more than 5% faster than the fastest direct job median. It does not pair unrelated jobs, require smaller files, infer significance from individual timing samples, or silently substitute a different candidate after a test failure.
+The supplemental `audit_temporal.py` compares the frozen candidate against **every** direct control, including controls that failed a host stress gate. It reports validation/test quality deltas and all five raw-trace job medians. Its descriptive speed flag requires both quality gates and a fastest-direct / slowest-candidate job-median ratio greater than 1.05. It does not pair unrelated jobs, require smaller files, infer significance from individual timing samples, or silently substitute a different candidate after a test failure.
 
-**Target results are pending. No phone speedup is established by the host table above.** Final reporting must include accuracy and macro-F1 against direct controls, every profiling repetition, the vendor estimate and all-sample raw trace median/p95. A reduction in file size is not a speed win; a test-quality failure cannot be repaired by reselecting on test labels. Vendor-managed runtime versions and scheduling differ from a controlled pinned-ORT phone harness. No energy, battery, end-to-end or worst-case bound is inferred from these jobs.
+**All three target panels completed: 0/3 passed the combined zero-observed-quality-loss and separated-timing gate.** [Full tables, all repetitions, task scores, audit comparisons and raw evidence](qualcomm-results.md) are published together.
+
+| Checkpoint | Direct FP32 raw median | Temporal raw median | Test accuracy change vs FP32 | Test macro-F1 change vs FP32 | Decision |
+| --- | ---: | ---: | ---: | ---: | --- |
+| UCI HAR seed 19 | 63 µs | 47 µs | −0.1018 pp | −0.0972 pp | Faster aggregate, quality fails |
+| DSADS seed 7 | 62 µs | 58 µs | 0 pp | −0.0375 pp | Same accuracy, macro-F1 fails |
+| DSADS seed 19 | 62 µs | 78 µs | −0.1316 pp | −0.1405 pp | Quality and primary timing fail |
+
+Direct dynamic INT8 and static QDQ are also retained in every panel. Direct static QDQ is faster than the temporal candidate in all three. Against direct dynamic INT8, the DSADS seed-7 candidate has higher test accuracy and 23.68% lower aggregate latency, but slightly lower validation macro F1 and overlapping timing ranges. It therefore still fails the frozen combined criterion. Supplementary labeled-job timing supports some directional speedups but cannot replace the primary protocol or rescue test-quality failures.
+
+**Deployment decision:** keep temporal thinning experimental and opt-in. Do not promote these candidates as accuracy-preserving defaults, relax the gates after seeing test results, or reselect using test labels. Reducing operations can improve measured inference latency, but this batch did not establish a robust zero-quality-loss deployment advantage.
+
+The next optimization hypothesis is selective, target-measured rewriting: retain sensitive temporal positions/layers, constrain added operator boundaries, and compare every proposal with strong direct QDQ controls. It requires a new validation protocol and independent confirmation; it is not a demonstrated result from this study. Fixed-device shuffled native trials are needed to separate graph effects from service scheduling variance. Vendor-managed runtime versions and scheduling differ from the pinned-ORT Android harness. No energy, battery, end-to-end or worst-case bound is inferred from these jobs.
 
 ## Reproduce
 

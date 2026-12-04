@@ -110,6 +110,11 @@ export function StructuralEvidence() {
           Inspect all {evidence.model_platform_cases} outcomes ↗
         </Link>
         <p>
+          The completed Snapdragon CPU study covers 144 cloud jobs and 18 graphs.
+          Three new temporal candidates did not pass the combined zero-quality-loss
+          and separated-timing gate. Direct static QDQ was fastest in every panel.
+        </p>
+        <p>
           <Link className="text-link" href="/docs/qualcomm-results/">
             Snapdragon CPU: full task quality and repeated timings ↗
           </Link>

@@ -1,0 +1,72 @@
+{
+  "completed_unique_hardware_jobs": 144,
+  "counts": {
+    "compile": 18,
+    "profile": 90,
+    "quality": 36,
+    "executed_graphs": 18,
+    "build_failures": 1,
+    "primary_timing_samples": 9000,
+    "quality_inputs": 67920,
+    "supplementary_timing_samples": 67920
+  },
+  "panels": [
+    {
+      "panel": "original-har7",
+      "counts": {
+        "compile": 6,
+        "profile": 30,
+        "quality": 12,
+        "executed_graphs": 6,
+        "build_failures": 1,
+        "primary_timing_samples": 3000,
+        "quality_inputs": 24336,
+        "supplementary_timing_samples": 24336
+      },
+      "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47286680260"
+    },
+    {
+      "panel": "temporal-har19",
+      "counts": {
+        "compile": 4,
+        "profile": 20,
+        "quality": 8,
+        "executed_graphs": 4,
+        "build_failures": 0,
+        "primary_timing_samples": 2000,
+        "quality_inputs": 16224,
+        "supplementary_timing_samples": 16224
+      },
+      "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47289130584"
+    },
+    {
+      "panel": "temporal-dsads7",
+      "counts": {
+        "compile": 4,
+        "profile": 20,
+        "quality": 8,
+        "executed_graphs": 4,
+        "build_failures": 0,
+        "primary_timing_samples": 2000,
+        "quality_inputs": 13680,
+        "supplementary_timing_samples": 13680
+      },
+      "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47289135435"
+    },
+    {
+      "panel": "temporal-dsads19",
+      "counts": {
+        "compile": 4,
+        "profile": 20,
+        "quality": 8,
+        "executed_graphs": 4,
+        "build_failures": 0,
+        "primary_timing_samples": 2000,
+        "quality_inputs": 13680,
+        "supplementary_timing_samples": 13680
+      },
+      "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47287639063"
+    }
+  ],
+  "scope": "All four frozen CPU panels. No NPU, physical HONOR, energy or end-to-end claim. Supplementary timing downloads submit no extra hardware jobs."
+}

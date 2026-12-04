@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "policy": {
+    "min_accuracy": 0.75,
+    "max_accuracy_drop": 0.0,
+    "max_macro_f1_drop": 0.0,
+    "max_class_recall_drop": 0.05
+  },
+  "comparisons": [
+    {
+      "candidate": "cnn-seed-7--temporal_candidate",
+      "direct": "cnn-seed-7--fp32",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": false,
+      "test_accuracy_delta_pp": 0.0,
+      "test_macro_f1_delta_pp": -0.0375253877211823,
+      "trace_latency_reduction": 0.06451612903225801,
+      "direct_trace_round_medians_ms": [
+        0.062,
+        0.069,
+        0.061,
+        0.086,
+        0.062
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.053,
+        0.062,
+        0.059,
+        0.054,
+        0.058
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false
+    },
+    {
+      "candidate": "cnn-seed-7--temporal_candidate",
+      "direct": "cnn-seed-7--direct_dynamic_int8",
+      "status": "complete",
+      "validation_quality_pass": false,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.043859649122812705,
+      "test_macro_f1_delta_pp": 0.037139447374801016,
+      "trace_latency_reduction": 0.23684210526315785,
+      "direct_trace_round_medians_ms": [
+        0.082,
+        0.081,
+        0.076,
+        0.06,
+        0.075
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.053,
+        0.062,
+        0.059,
+        0.054,
+        0.058
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false
+    },
+    {
+      "candidate": "cnn-seed-7--temporal_candidate",
+      "direct": "cnn-seed-7--direct_static_qdq",
+      "status": "complete",
+      "validation_quality_pass": false,
+      "test_quality_pass": false,
+      "test_accuracy_delta_pp": 0.043859649122812705,
+      "test_macro_f1_delta_pp": -0.006280308737982576,
+      "trace_latency_reduction": -0.34883720930232576,
+      "direct_trace_round_medians_ms": [
+        0.039,
+        0.044,
+        0.04,
+        0.043,
+        0.065
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.053,
+        0.062,
+        0.059,
+        0.054,
+        0.058
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false
+    }
+  ],
+  "scope": "Every direct control retained; no test-based selection. Five vendor jobs, median of all raw samples per job, including initial calls. Range separation is descriptive, not a confidence interval or independent paired confirmation. Zero observed quality loss is not a guarantee on future data. No file-size, energy, RAM or end-to-end inference claim."
+}
