@@ -29,6 +29,14 @@ on:
         description: Maximum new jobs in this invocation; pending jobs can be resumed
         type: number
         default: 24
+      chunk_size:
+        description: Quality windows per upload (1 to 10000, at most 64 MiB); does not change model batch shape
+        type: number
+        default: 256
+      rechunk_quality:
+        description: Migrate a resumed state only when no quality task has been submitted
+        type: boolean
+        default: false
       watch_seconds:
         description: Maximum collection time in seconds (0 to 14400); resume retains completed jobs
         type: number
@@ -70,16 +78,22 @@ jobs:
           name: qualcomm-state
           run-id: ${{ inputs.resume_run_id }}
           github-token: ${{ github.token }}
-          path: artifacts/cloud
+          path: ${{ inputs.rechunk_quality && 'artifacts/prior' || 'artifacts/cloud' }}
+      - name: Coalesce only unsubmitted quality batches
+        if: inputs.rechunk_quality
+        env:
+          CHUNK_SIZE: ${{ inputs.chunk_size }}
+        run: .mobile-env/bin/python experiments/mobile/cloud.py rechunk --bundle input/artifacts/bundle --from-state artifacts/prior --out artifacts/cloud --chunk-size "$CHUNK_SIZE"
       - name: Generate or resume an immutable job plan
         env:
           DEVICE: ${{ inputs.device }}
           BACKEND: ${{ inputs.backend }}
           MODEL: ${{ inputs.model }}
+          CHUNK_SIZE: ${{ inputs.chunk_size }}
         run: |
           args=()
           if [ "$MODEL" != all ]; then args+=(--models "$MODEL"); fi
-          .mobile-env/bin/python experiments/mobile/cloud.py plan --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" "${args[@]}"
+          .mobile-env/bin/python experiments/mobile/cloud.py plan --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" --chunk-size "$CHUNK_SIZE" "${args[@]}"
       - name: Submit and collect bounded hardware jobs
         if: inputs.mode == 'run'
         env:
@@ -87,6 +101,7 @@ jobs:
           DEVICE: ${{ inputs.device }}
           BACKEND: ${{ inputs.backend }}
           MODEL: ${{ inputs.model }}
+          CHUNK_SIZE: ${{ inputs.chunk_size }}
           JOB_BUDGET: ${{ inputs.max_new_jobs }}
           WATCH_SECONDS: ${{ inputs.watch_seconds }}
         run: |
@@ -96,7 +111,7 @@ jobs:
           fi
           args=()
           if [ "$MODEL" != all ]; then args+=(--models "$MODEL"); fi
-          .mobile-env/bin/python experiments/mobile/cloud.py run --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" --max-new-jobs "$JOB_BUDGET" --watch-seconds "$WATCH_SECONDS" "${args[@]}"
+          .mobile-env/bin/python experiments/mobile/cloud.py run --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" --chunk-size "$CHUNK_SIZE" --max-new-jobs "$JOB_BUDGET" --watch-seconds "$WATCH_SECONDS" "${args[@]}"
       - name: Render partial or complete cloud evidence
         if: always()
         run: |

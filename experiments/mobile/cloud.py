@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import json
 import os
+import shutil
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -19,8 +20,13 @@ BACKENDS = {
 
 
 def make_plan(bundle, root, device, backend, models=None, arms=None, chunk=256):
-    if not device.strip() or backend not in BACKENDS or not 1 <= chunk <= 1000:
+    if not device.strip() or backend not in BACKENDS or not 1 <= chunk <= 10000:
         raise ValueError("invalid cloud configuration")
+    if any(
+        min(chunk, d["count"]) * int(np.prod(bundle["shape"])) * 4 > 64 * 1024**2
+        for d in bundle["data"].values()
+    ):
+        raise ValueError("quality upload chunk exceeds 64 MiB")
     cases = [
         c
         for c in bundle["cases"]
@@ -72,6 +78,65 @@ def make_plan(bundle, root, device, backend, models=None, arms=None, chunk=256):
     plan["scope"] = (
         "Same source graphs and options for all arms; vendor compilation is not a Kerneloom kernel. NPU requests may fall back; inspect raw layer placement. Profiling and labeled evaluation are separate jobs."
     )
+    return plan
+
+
+def rechunk_unsubmitted_quality(bundle, root, source, out, chunk):
+    """Change only never-submitted quality task boundaries, retaining service job IDs."""
+    from kerneloom.contracts import output_directory
+
+    source, out = Path(source), Path(out)
+    old = json.loads((source / "plan.json").read_text())
+    state = json.loads((source / "state.json").read_text())
+    if state["plan_sha256"] != digest(source / "plan.json"):
+        raise ValueError("migration state/plan mismatch")
+    cases = {c["id"]: c for c in bundle["cases"]}
+    selected = [cases[c["id"]] for c in old["cases"]]
+    models = sorted({c["model_name"] for c in selected})
+    arms = sorted({c["arm"] for c in selected})
+    expected = make_plan(
+        bundle, root, old["device"], old["backend"], models, arms, old["chunk_size"]
+    )
+    if old != expected:
+        raise ValueError("source plan does not match the unchanged bundle/recipes")
+    for case in old["cases"]:
+        allowed = {t["key"] for t in case["tasks"] if t["kind"] != "quality"}
+        jobs = state["jobs"].get(case["id"], {})
+        if set(jobs) - allowed:
+            raise ValueError("cannot rechunk quality tasks already submitted or journaled")
+        if any(j["status"] in ("ambiguous", "submitting") for j in jobs.values()):
+            raise ValueError("resolve ambiguous submissions before migration")
+    plan = make_plan(bundle, root, old["device"], old["backend"], models, arms, chunk)
+    with output_directory(out) as folder:
+        for item in source.iterdir():
+            if item.name == ".lock":
+                continue
+            if item.is_symlink():
+                raise ValueError("state migration does not accept symlinks")
+            if item.is_dir():
+                shutil.copytree(item, folder / item.name)
+            else:
+                shutil.copyfile(item, folder / item.name)
+        write(folder / "plan.json", plan)
+        state["plan_sha256"] = digest(folder / "plan.json")
+        state["complete"] = False
+        write(folder / "state.json", state)
+        write(
+            folder / "migration.json",
+            {
+                "source_plan_sha256": digest(source / "plan.json"),
+                "source_state_sha256": digest(source / "state.json"),
+                "previous_maximum_jobs": old["maximum_jobs"],
+                "new_maximum_jobs": plan["maximum_jobs"],
+                "retained_service_job_ids": [
+                    j["job_id"]
+                    for jobs in state["jobs"].values()
+                    for j in jobs.values()
+                    if "job_id" in j
+                ],
+                "scope": "Only unsubmitted quality chunk boundaries changed; all windows, graphs, batch-one input shapes, profile inputs and repetitions retained.",
+            },
+        )
     return plan
 
 
@@ -260,8 +325,9 @@ def client_from_environment():
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=["plan", "run", "devices"])
+    p.add_argument("command", choices=["plan", "run", "devices", "rechunk"])
     p.add_argument("--bundle", type=Path)
+    p.add_argument("--from-state", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--device")
     p.add_argument("--backend", choices=BACKENDS, default="onnx_cpu")
@@ -275,6 +341,14 @@ def main():
         client = client_from_environment()
         for device in client.get_devices(name=a.device or ""):
             print(str(device))
+        return
+    if a.command == "rechunk":
+        if a.bundle is None or a.out is None or a.from_state is None:
+            p.error("rechunk requires --bundle, --out, --from-state")
+        result = rechunk_unsubmitted_quality(
+            load_bundle(a.bundle), a.bundle, a.from_state, a.out, a.chunk_size
+        )
+        print(json.dumps({"maximum_jobs": result["maximum_jobs"], "submitted": 0}))
         return
     if a.bundle is None or a.out is None or not a.device:
         p.error("--bundle, --out and --device are required")

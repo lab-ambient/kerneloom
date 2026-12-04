@@ -396,3 +396,35 @@ def test_numerically_incompatible_candidate_is_excluded_even_with_correct_predic
     assert rejected["test"]["accuracy"] == 1.0
     assert summary["comparisons"][0]["kerneloom"] != "model--weighted_fp32"
     assert not summary["comparisons"][0]["strict_exploratory_win"]
+
+
+def test_rechunk_preserves_pending_jobs_and_complete_window_coverage(tmp_path):
+    from cloud import rechunk_unsubmitted_quality
+
+    root, bundle = fixture_bundle(tmp_path)
+    plan = make_plan(bundle, root, "device", "onnx_cpu", chunk=1)
+    source = tmp_path / "old-state"
+    write(source / "plan.json", plan)
+    state = {
+        "plan_sha256": digest(source / "plan.json"),
+        "jobs": {plan["cases"][0]["id"]: {"compile": {"status": "pending", "job_id": "keep-job"}}},
+        "complete": False,
+    }
+    write(source / "state.json", state)
+    dest = tmp_path / "new-state"
+    changed = rechunk_unsubmitted_quality(bundle, root, source, dest, 10000)
+    assert changed["maximum_jobs"] < plan["maximum_jobs"]
+    new_state = json.loads((dest / "state.json").read_text())
+    assert new_state["jobs"] == state["jobs"]
+    assert new_state["plan_sha256"] == digest(dest / "plan.json")
+    for case in changed["cases"]:
+        quality = [t for t in case["tasks"] if t["kind"] == "quality"]
+        assert len(quality) == 2
+        assert all(t["start"] == 0 and t["end"] == 4 for t in quality)
+    state["jobs"][plan["cases"][0]["id"]]["validation-0"] = {
+        "status": "pending",
+        "job_id": "must-not-repeat",
+    }
+    write(source / "state.json", state)
+    with pytest.raises(ValueError, match="already submitted"):
+        rechunk_unsubmitted_quality(bundle, root, source, tmp_path / "rejected", 10000)
