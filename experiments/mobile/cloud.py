@@ -1,0 +1,321 @@
+"""Bounded, resumable Qualcomm AI Hub jobs. No credentials needed for plan generation."""
+
+import argparse
+import fcntl
+import json
+import os
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+import numpy as np
+from common import digest, inputs, load_bundle, safe_path, write
+
+BACKENDS = {
+    "onnx_cpu": ("--target_runtime onnx --compute_unit cpu", "--compute_unit cpu"),
+    "onnx_npu": ("--target_runtime onnx --compute_unit npu", "--compute_unit npu"),
+    "qnn_npu": ("--target_runtime qnn_dlc --compute_unit npu", "--compute_unit npu"),
+}
+
+
+def make_plan(bundle, root, device, backend, models=None, arms=None, chunk=256):
+    if not device.strip() or backend not in BACKENDS or not 1 <= chunk <= 1000:
+        raise ValueError("invalid cloud configuration")
+    cases = [
+        c
+        for c in bundle["cases"]
+        if (not models or c["model_name"] in models) and (not arms or c["arm"] in arms)
+    ]
+    if not cases:
+        raise ValueError("no cases selected")
+    if models and not set(models) <= {c["model_name"] for c in cases}:
+        raise ValueError("unknown model filter")
+    if arms and not set(arms) <= {c["arm"] for c in cases}:
+        raise ValueError("unknown arm filter")
+    plan = {
+        "version": 1,
+        "bundle_sha256": digest(Path(root) / "manifest.json"),
+        "device": device,
+        "backend": backend,
+        "compile_options": BACKENDS[backend][0],
+        "inference_options": BACKENDS[backend][1],
+        "chunk_size": chunk,
+        "cases": [],
+    }
+    for case in cases:
+        tasks = [{"key": "compile", "kind": "compile"}]
+        tasks += [
+            {"key": f"profile-{i}", "kind": "profile", "round": i}
+            for i in range(bundle["protocol"]["rounds"])
+        ]
+        for split in ("validation", "test"):
+            n = bundle["data"][split]["count"]
+            tasks += [
+                {
+                    "key": f"{split}-{start}",
+                    "kind": "quality",
+                    "split": split,
+                    "start": start,
+                    "end": min(n, start + chunk),
+                }
+                for start in range(0, n, chunk)
+            ]
+        plan["cases"].append(
+            {
+                "id": case["id"],
+                "build_status": case["status"],
+                "build_error": case.get("error"),
+                "tasks": tasks if case["status"] == "ready" else [],
+            }
+        )
+    plan["maximum_jobs"] = sum(len(c["tasks"]) for c in plan["cases"])
+    plan["scope"] = (
+        "Same source graphs and options for all arms; vendor compilation is not a Kerneloom kernel. NPU requests may fall back; inspect raw layer placement. Profiling and labeled evaluation are separate jobs."
+    )
+    return plan
+
+
+@contextmanager
+def state_lock(out):
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / ".lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as e:
+            raise RuntimeError("another cloud collector owns this state directory") from e
+        yield
+
+
+def collect_outputs(raw, count, classes):
+    if not isinstance(raw, dict) or set(raw) != {"logits"} or not raw["logits"]:
+        raise ValueError("cloud output binding mismatch")
+    parts = [np.asarray(a) for a in raw["logits"]]
+    if any(a.ndim != 2 or a.shape[1] != classes or a.dtype.kind != "f" for a in parts):
+        raise ValueError("cloud output shape/dtype mismatch")
+    array = np.concatenate(parts, axis=0)
+    if array.shape != (count, classes) or not np.isfinite(array).all():
+        raise ValueError("cloud output count/non-finite error")
+    return array.astype("<f4")
+
+
+def step(client, device, root, bundle, plan, state, out, budget):
+    """One nonblocking sweep. Journal submission BEFORE a network call; never retry ambiguity."""
+    used = 0
+    by_id = {c["id"]: c for c in bundle["cases"]}
+    cache = {}
+
+    def persist():
+        write(out / "state.json", state)
+
+    for item in plan["cases"]:
+        case = by_id[item["id"]]
+        records = state["jobs"].setdefault(item["id"], {})
+        for task in item["tasks"]:
+            key = task["key"]
+            record = records.get(key)
+            if record and record["status"] in ("failed", "ambiguous", "submitting"):
+                # No repeated submission after a potentially accepted network request.
+                break
+            if record and record["status"] == "done":
+                continue
+            compile_record = records.get("compile")
+            if task["kind"] != "compile" and (
+                not compile_record or compile_record["status"] != "done"
+            ):
+                break
+            if record is None:
+                if used >= budget:
+                    break
+                records[key] = record = {"status": "submitting", "submitted_at_unix": time.time()}
+                persist()
+                try:
+                    name = f"kerneloom-{plan['bundle_sha256'][:8]}-{item['id']}-{key}"
+                    if task["kind"] == "compile":
+                        job = client.submit_compile_job(
+                            model=str(safe_path(root, case["model"])),
+                            device=device,
+                            name=name,
+                            input_specs={case["input"]: (tuple(case["shape"]), "float32")},
+                            options=plan["compile_options"] + " --output_names logits",
+                            retry=False,
+                        )
+                    else:
+                        target = client.get_job(compile_record["job_id"]).get_target_model()
+                        if target is None:
+                            raise ValueError("completed compile has no target model")
+                        split = task.get("split", "validation")
+                        if split not in cache:
+                            cache[split] = inputs(root, bundle, split)
+                        start, end = (
+                            (task["start"], task["end"]) if task["kind"] == "quality" else (0, 1)
+                        )
+                        job = client.submit_inference_job(
+                            model=target,
+                            device=device,
+                            name=name,
+                            inputs={
+                                case["input"]: [
+                                    np.ascontiguousarray(x) for x in cache[split][start:end]
+                                ]
+                            },
+                            options=plan["inference_options"],
+                            profile=task["kind"] == "profile",
+                            retry=False,
+                        )
+                    record.update(status="pending", job_id=job.job_id)
+                except Exception as error:  # noqa: BLE001 - retain per-candidate/network failures
+                    record.update(
+                        status="ambiguous",
+                        error_type=type(error).__name__,
+                        action="Inspect service jobs before repairing journal; automatic resubmission disabled.",
+                    )
+                used += 1
+                persist()
+                break  # At most one new job per case in a sweep; interleave arms.
+            try:
+                job = client.get_job(record["job_id"])
+                status = job.get_status()
+                if not status.finished:
+                    break
+                if not status.success:
+                    record.update(status="failed", error=str(status))
+                    persist()
+                    break
+                folder = out / item["id"]
+                folder.mkdir(exist_ok=True)
+                if task["kind"] == "compile":
+                    target = job.get_target_model()
+                    if target is None:
+                        raise ValueError("compile returned no model")
+                    record["target_model_id"] = target.model_id
+                elif task["kind"] == "profile":
+                    profile = job.download_profile()
+                    if not profile:
+                        raise ValueError("successful profiling job has no profile")
+                    file = folder / f"{key}.json"
+                    write(file, profile)
+                    record["file"] = str(file.relative_to(out))
+                    record["sha256"] = digest(file)
+                else:
+                    array = collect_outputs(
+                        job.download_output_data(), task["end"] - task["start"], case["classes"]
+                    )
+                    file = folder / f"{key}.f32"
+                    array.tofile(file)
+                    record["file"] = str(file.relative_to(out))
+                    record["sha256"] = digest(file)
+                record.update(status="done", collected_at_unix=time.time())
+                persist()
+            except Exception as error:  # noqa: BLE001 - retain per-candidate/network failures
+                # Download/network errors can be retried without submitting another job.
+                record["collection_error_type"] = type(error).__name__
+                persist()
+                break
+    state["complete"] = all(
+        all(
+            state["jobs"].get(c["id"], {}).get(t["key"], {}).get("status") == "done"
+            for t in c["tasks"]
+        )
+        for c in plan["cases"]
+    )
+    state["terminal_failures"] = sum(
+        r["status"] in ("failed", "ambiguous", "submitting")
+        for jobs in state["jobs"].values()
+        for r in jobs.values()
+    )
+    persist()
+    return used
+
+
+def client_from_environment():
+    import qai_hub as hub
+
+    token = os.environ.get("QAI_HUB_API_TOKEN")
+    if token:
+        return hub.Client(config=hub.ClientConfig(api_token=token))
+    # SDK may read a user-created config; never print token/config contents.
+    return hub.Client()
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("command", choices=["plan", "run", "devices"])
+    p.add_argument("--bundle", type=Path)
+    p.add_argument("--out", type=Path)
+    p.add_argument("--device")
+    p.add_argument("--backend", choices=BACKENDS, default="onnx_cpu")
+    p.add_argument("--models", nargs="+")
+    p.add_argument("--arms", nargs="+")
+    p.add_argument("--chunk-size", type=int, default=256)
+    p.add_argument("--max-new-jobs", type=int, default=12)
+    p.add_argument("--watch-seconds", type=int, default=0)
+    a = p.parse_args()
+    if a.command == "devices":
+        client = client_from_environment()
+        for device in client.get_devices(name=a.device or ""):
+            print(str(device))
+        return
+    if a.bundle is None or a.out is None or not a.device:
+        p.error("--bundle, --out and --device are required")
+    if not 0 <= a.max_new_jobs <= 2000 or not 0 <= a.watch_seconds <= 14400:
+        p.error("job budget must be 0..2000; watch duration 0..14400")
+    bundle = load_bundle(a.bundle)
+    plan = make_plan(bundle, a.bundle, a.device, a.backend, a.models, a.arms, a.chunk_size)
+    with state_lock(a.out):
+        path = a.out / "plan.json"
+        if path.exists() and json.loads(path.read_text()) != plan:
+            raise ValueError("immutable plan changed; use a new output directory")
+        write(path, plan)
+        if a.command == "plan":
+            print(
+                json.dumps(
+                    {"plan": str(path), "maximum_jobs": plan["maximum_jobs"], "submitted": 0}
+                )
+            )
+            return
+        import qai_hub as hub
+
+        if str(hub.__version__) != "0.59.0":
+            raise ValueError("use the pinned qai-hub==0.59.0 experiment SDK")
+        client = client_from_environment()
+        matches = [d for d in client.get_devices(name=a.device) if d.name == a.device]
+        if len(matches) != 1:
+            raise ValueError("device must exactly match one available catalog entry; run devices")
+        device = matches[0]
+        state_path = a.out / "state.json"
+        state = (
+            json.loads(state_path.read_text())
+            if state_path.exists()
+            else {
+                "version": 1,
+                "plan_sha256": digest(path),
+                "sdk_version": str(hub.__version__),
+                "device_snapshot": str(device),
+                "jobs": {},
+                "complete": False,
+            }
+        )
+        if state["plan_sha256"] != digest(path):
+            raise ValueError("state/plan hash mismatch")
+        deadline, budget = time.monotonic() + a.watch_seconds, a.max_new_jobs
+        while True:
+            budget -= step(client, device, a.bundle, bundle, plan, state, a.out, budget)
+            print(
+                json.dumps(
+                    {
+                        "complete": state["complete"],
+                        "remaining_submission_budget": budget,
+                        "terminal_failures": state["terminal_failures"],
+                    }
+                ),
+                flush=True,
+            )
+            if state["complete"] or time.monotonic() >= deadline:
+                break
+            time.sleep(min(15, max(0, deadline - time.monotonic())))
+        if not state["complete"]:
+            raise SystemExit(2)  # Pending/failed is not a successful hardware benchmark.
+
+
+if __name__ == "__main__":
+    main()

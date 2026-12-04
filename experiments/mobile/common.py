@@ -1,0 +1,105 @@
+"""Portable, hash-checked experiment bundles; no device performance assumptions."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def write(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n")
+    temp.replace(path)
+
+
+def safe_path(root, relative):
+    if not isinstance(relative, str) or not relative or "\\" in relative:
+        raise ValueError("invalid bundle path")
+    if Path(relative).is_absolute() or any(p in ("", ".", "..") for p in relative.split("/")):
+        raise ValueError("invalid bundle path")
+    path = (Path(root) / relative).resolve()
+    if not path.is_relative_to(Path(root).resolve()):
+        raise ValueError("bundle path escapes root")
+    return path
+
+
+def load_bundle(root):
+    root = Path(root)
+    obj = json.loads((root / "manifest.json").read_text())
+    if obj["version"] != 1 or not obj["cases"]:
+        raise ValueError("unsupported or empty bundle")
+    for rel, sha in obj["files"].items():
+        path = safe_path(root, rel)
+        if path.stat().st_size > 512 * 1024**2 or digest(path) != sha:
+            raise ValueError(f"bundle hash/size mismatch: {rel}")
+    identifiers = set()
+    for case in obj["cases"]:
+        if case["id"] in identifiers:
+            raise ValueError("duplicate case ID")
+        identifiers.add(case["id"])
+        if case["status"] != "ready":
+            continue
+        for key in ("model", "validation_expected", "test_expected"):
+            if case[key] not in obj["files"]:
+                raise ValueError("unhashed case file")
+        shape = case["shape"]
+        if not shape or shape[0] != 1 or any(type(n) is not int or n <= 0 for n in shape):
+            raise ValueError("invalid input shape")
+        if np.prod(shape, dtype=object) > 2**20 or not 1 < case["classes"] <= 1024:
+            raise ValueError("unbounded shape/classes")
+    for split in ("validation", "test"):
+        data = obj["data"][split]
+        if data["file"] not in obj["files"] or not 1 <= data["count"] <= 10000:
+            raise ValueError("unhashed/unbounded data")
+        if len(data["labels"]) != data["count"]:
+            raise ValueError("label count mismatch")
+        expected = data["count"] * int(np.prod(obj["shape"])) * 4
+        if safe_path(root, data["file"]).stat().st_size != expected:
+            raise ValueError("input byte count mismatch")
+    return obj
+
+
+def inputs(root, bundle, split):
+    item = bundle["data"][split]
+    data = np.fromfile(safe_path(root, item["file"]), dtype="<f4")
+    data = data.reshape(item["count"], *bundle["shape"])
+    if not np.isfinite(data).all():
+        raise ValueError("non-finite inputs")
+    return data
+
+
+def metrics(labels, predictions, classes):
+    y, p = np.asarray(labels), np.asarray(predictions)
+    if y.shape != p.shape or y.ndim != 1 or not len(y):
+        raise ValueError("prediction count mismatch")
+    if any(a.dtype.kind not in "iu" or np.any(a < 0) or np.any(a >= classes) for a in (y, p)):
+        raise ValueError("invalid class indices")
+    matrix = np.bincount(y * classes + p, minlength=classes**2).reshape(classes, classes)
+    support, called = matrix.sum(1), matrix.sum(0)
+    recall = np.divide(matrix.diagonal(), support, out=np.zeros(classes), where=support > 0)
+    f1 = np.divide(
+        2 * matrix.diagonal(), support + called, out=np.zeros(classes), where=(support + called) > 0
+    )
+    return {
+        "accuracy": float(matrix.trace() / matrix.sum()),
+        "macro_f1": float(f1.mean()),
+        "recall": recall.tolist(),
+        "confusion": matrix.tolist(),
+    }
+
+
+def quality(candidate, reference, policy):
+    return bool(
+        candidate["accuracy"] >= policy["min_accuracy"]
+        and reference["accuracy"] - candidate["accuracy"] <= policy["max_accuracy_drop"] + 1e-12
+        and reference["macro_f1"] - candidate["macro_f1"] <= policy["max_macro_f1_drop"] + 1e-12
+        and max(np.array(reference["recall"]) - candidate["recall"])
+        <= policy["max_class_recall_drop"] + 1e-12
+    )

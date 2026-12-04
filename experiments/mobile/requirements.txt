@@ -1,0 +1,5 @@
+# Independent experiment environment: match the Android native runtime.
+numpy==2.5.5
+onnx==1.23.2
+onnxruntime==1.23.2
+qai-hub==0.59.0

@@ -1,0 +1,261 @@
+"""Device evidence must fail closed on incomplete data, changed plans, and ambiguous submits."""
+
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+MOBILE = Path(__file__).resolve().parents[1] / "experiments/mobile"
+sys.path.insert(0, str(MOBILE))
+from cloud import collect_outputs, make_plan, state_lock, step
+from common import digest, load_bundle, metrics, quality, safe_path, write
+from report import summarize
+
+
+def fixture_bundle(tmp_path):
+    root = tmp_path / "bundle"
+    root.mkdir()
+    x = np.arange(8, dtype="<f4").reshape(4, 1, 2)
+    cases = []
+    for arm in ("fp32", "direct_dynamic_int8", "weighted_fp32"):
+        model = root / f"{arm}.onnx"
+        model.write_bytes(b"test-graph-" + arm.encode())
+        expected = root / f"{arm}.f32"
+        np.zeros((4, 2), dtype="<f4").tofile(expected)
+        cases.append(
+            {
+                "id": "model--" + arm,
+                "model_name": "model",
+                "arm": arm,
+                "status": "ready",
+                "model": model.name,
+                "shape": [1, 2],
+                "classes": 2,
+                "input": "signal",
+                "validation_expected": expected.name,
+                "test_expected": expected.name,
+                "size_bytes": 200 if arm == "weighted_fp32" else 400,
+            }
+        )
+    x.tofile(root / "data.f32")
+    protocol = json.loads((MOBILE / "protocol.json").read_text())
+    bundle = {
+        "version": 1,
+        "shape": [1, 2],
+        "protocol": protocol,
+        "smoke_only": False,
+        "cases": cases,
+        "data": {
+            s: {"file": "data.f32", "count": 4, "labels": [0, 0, 1, 1]}
+            for s in ("validation", "test")
+        },
+        "files": {p.name: digest(p) for p in root.iterdir()},
+    }
+    write(root / "manifest.json", bundle)
+    return root, bundle
+
+
+def test_bundle_detects_tampering_and_path_escape(tmp_path):
+    root, _ = fixture_bundle(tmp_path)
+    assert len(load_bundle(root)["cases"]) == 3
+    (root / "data.f32").write_bytes(b"bad")
+    with pytest.raises(ValueError, match="hash"):
+        load_bundle(root)
+    for path in ("../secret", "/tmp/secret", "a//b", "a\\b"):
+        with pytest.raises(ValueError):
+            safe_path(root, path)
+    (root / "escape").symlink_to(tmp_path)
+    with pytest.raises(ValueError):
+        safe_path(root, "escape/other")
+
+
+def test_confusion_metrics_and_invalid_predictions():
+    value = metrics([0, 0, 1, 1], [0, 1, 1, 1], 2)
+    assert value["confusion"] == [[1, 1], [0, 2]]
+    assert value["accuracy"] == 0.75
+    assert value["macro_f1"] == pytest.approx((2 / 3 + 4 / 5) / 2)
+    for bad in ([0], [0, 0, -1, 1], [0.0, 0.0, 1.0, 1.0]):
+        with pytest.raises(ValueError):
+            metrics([0, 0, 1, 1], bad, 2)
+    assert isinstance(
+        quality(
+            value,
+            value,
+            {
+                "min_accuracy": 0.7,
+                "max_accuracy_drop": 0,
+                "max_macro_f1_drop": 0,
+                "max_class_recall_drop": 0,
+            },
+        ),
+        bool,
+    )
+
+
+def record_for(root, bundle):
+    return {
+        "version": 1,
+        "kind": "android_cpu",
+        "bundle_sha256": digest(root / "manifest.json"),
+        "smoke_only": False,
+        "complete": True,
+        "cases": [
+            {
+                "id": c["id"],
+                "status": "ok",
+                "validation": {"predictions": [0, 0, 1, 1]},
+                "test": {"predictions": [0, 0, 1, 1]},
+                "rounds": [
+                    {"index": i, "samples_ms": [1.0 if c["arm"] == "weighted_fp32" else 2.0] * 1000}
+                    for i in range(5)
+                ],
+            }
+            for c in bundle["cases"]
+        ],
+    }
+
+
+def test_selection_never_reselects_after_test_failure(tmp_path):
+    root, bundle = fixture_bundle(tmp_path)
+    record = record_for(root, bundle)
+    result = summarize(bundle, record, digest(root / "manifest.json"))
+    assert result["comparisons"][0]["strict_exploratory_win"]
+    record["cases"][2]["test"]["predictions"] = [1, 1, 0, 0]
+    result = summarize(bundle, record, digest(root / "manifest.json"))
+    assert result["comparisons"][0]["kerneloom"].endswith("weighted_fp32")
+    assert not result["comparisons"][0]["kerneloom_test_pass"]
+    assert not result["comparisons"][0]["strict_exploratory_win"]
+    json.dumps(result, allow_nan=False)
+
+
+def test_missing_rows_smoke_and_emulator_cannot_be_hardware_wins(tmp_path):
+    root, bundle = fixture_bundle(tmp_path)
+    r = record_for(root, bundle)
+    r["emulator"] = True
+    assert not summarize(bundle, r, r["bundle_sha256"])["comparisons"][0]["strict_exploratory_win"]
+    r["emulator"] = False
+    r["smoke_only"] = True
+    assert not summarize(bundle, r, r["bundle_sha256"])["comparisons"][0]["strict_exploratory_win"]
+    r["cases"].pop()
+    with pytest.raises(ValueError, match="missing"):
+        summarize(bundle, r, r["bundle_sha256"])
+
+
+def test_incomplete_quality_and_nonfinite_timing(tmp_path):
+    root, bundle = fixture_bundle(tmp_path)
+    r = record_for(root, bundle)
+    r["cases"][2]["test"]["predictions"] = [1]
+    s = summarize(bundle, r, r["bundle_sha256"])
+    assert s["rows"][2]["status"] == "incomplete"
+    r["cases"][0]["rounds"][0]["samples_ms"] = [float("nan")]
+    with pytest.raises(ValueError, match="invalid latency"):
+        summarize(bundle, r, r["bundle_sha256"])
+
+
+class FakeJob:
+    def __init__(self, job_id, finished=False, success=True):
+        self.job_id = job_id
+        self.status = SimpleNamespace(finished=finished, success=success)
+
+    def get_status(self):
+        return self.status
+
+    def get_target_model(self):
+        return SimpleNamespace(model_id="target-" + self.job_id)
+
+    def download_profile(self):
+        return {"execution_summary": {"estimated_inference_time": 123}, "execution_detail": []}
+
+    def download_output_data(self):
+        return {"logits": [np.ones((2, 2), dtype="f4")]}
+
+
+class FakeClient:
+    def __init__(self):
+        self.jobs = {}
+        self.submissions = []
+        self.raise_after_submit = False
+
+    def submit_compile_job(self, **kw):
+        self.submissions.append(kw)
+        job = FakeJob(str(len(self.submissions)))
+        self.jobs[job.job_id] = job
+        if self.raise_after_submit:
+            raise TimeoutError("Request may have been accepted")
+        return job
+
+    submit_inference_job = submit_compile_job
+
+    def get_job(self, job_id):
+        return self.jobs[job_id]
+
+
+def setup_cloud(tmp_path):
+    root, bundle = fixture_bundle(tmp_path)
+    plan = make_plan(bundle, root, "real catalog name", "onnx_cpu", chunk=2)
+    out = tmp_path / "cloud"
+    out.mkdir()
+    return root, bundle, plan, out, {"jobs": {}}, FakeClient()
+
+
+def test_cloud_budget_pending_and_resume_do_not_duplicate(tmp_path):
+    root, b, plan, out, state, client = setup_cloud(tmp_path)
+    assert plan["maximum_jobs"] == 30
+    assert step(client, "device", root, b, plan, state, out, 1) == 1
+    assert len(client.submissions) == 1
+    assert step(client, "device", root, b, plan, state, out, 0) == 0
+    assert len(client.submissions) == 1
+    client.jobs["1"].status.finished = True
+    assert step(client, "device", root, b, plan, state, out, 1) == 1
+    assert client.submissions[-1]["profile"] is True
+    assert client.submissions[-1]["options"] == "--compute_unit cpu"
+    assert client.submissions[-1]["inputs"]["signal"][0].shape == (1, 2)
+    assert state["jobs"]["model--fp32"]["compile"]["status"] == "done"
+
+
+def test_cloud_ambiguous_acceptance_is_not_automatically_retried(tmp_path):
+    root, b, plan, out, state, client = setup_cloud(tmp_path)
+    plan["cases"] = plan["cases"][:1]
+    client.raise_after_submit = True
+    step(client, "device", root, b, plan, state, out, 10)
+    step(client, "device", root, b, plan, state, out, 10)
+    assert len(client.submissions) == 1
+    assert state["terminal_failures"] == 1
+    assert not state["complete"]
+
+
+def test_cloud_failed_job_retained_and_lock_exclusive(tmp_path):
+    root, b, plan, out, state, client = setup_cloud(tmp_path)
+    plan["cases"] = plan["cases"][:1]
+    step(client, "device", root, b, plan, state, out, 1)
+    client.jobs["1"].status = SimpleNamespace(finished=True, success=False)
+    step(client, "device", root, b, plan, state, out, 10)
+    assert state["jobs"]["model--fp32"]["compile"]["status"] == "failed"
+    assert len(client.submissions) == 1
+    with state_lock(out), pytest.raises(RuntimeError), state_lock(out):
+        pass
+
+
+def test_cloud_output_shapes_and_plan_filters(tmp_path):
+    a = collect_outputs({"logits": [np.ones((1, 2)), np.ones((1, 2))]}, 2, 2)
+    assert a.shape == (2, 2)
+    for raw in ({"wrong": [a]}, {"logits": [np.ones((1, 3))]}, {"logits": [a * float("nan")]}):
+        with pytest.raises(ValueError):
+            collect_outputs(raw, 2, 2)
+    root, bundle = fixture_bundle(tmp_path)
+    with pytest.raises(ValueError):
+        make_plan(bundle, root, "device", "onnx_cpu", arms=["invented"])
+
+
+def test_pinned_sdk_signatures_when_installed():
+    hub = pytest.importorskip("qai_hub")
+    import inspect
+
+    assert str(hub.__version__) == "0.59.0"
+    assert "profile" in inspect.signature(hub.Client.submit_inference_job).parameters
+    assert "retry" in inspect.signature(hub.Client.submit_compile_job).parameters
+    assert hasattr(hub.InferenceJob, "download_profile")
+    assert hasattr(hub.ClientConfig(api_token="test-not-a-real-key"), "api_token")

@@ -1,0 +1,103 @@
+name: mobile-benchmarks
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', 'experiments/mobile/**', 'tests/test_mobile*', '.github/workflows/mobile.yml']
+  pull_request:
+    paths: ['android/**', 'experiments/mobile/**', 'tests/test_mobile*', '.github/workflows/mobile.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-and-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [uci-har, dsads]
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .mobile-env
+          uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt pytest
+      - run: .mobile-env/bin/python -m pytest tests/test_mobile.py
+      - name: Reconstruct frozen models and subject-disjoint data
+        env:
+          DATASET: ${{ matrix.dataset }}
+        run: .mobile-env/bin/python experiments/sequence-models/prepare.py --dataset "$DATASET" --out artifacts/source
+      - name: Build complete fixed comparison matrix
+        run: .mobile-env/bin/python experiments/mobile/prepare.py --source artifacts/source --out artifacts/bundle
+      - name: Run host reference comparisons (not phone evidence)
+        run: |
+          .mobile-env/bin/python experiments/mobile/host.py --bundle artifacts/bundle --out artifacts/host
+          .mobile-env/bin/python experiments/mobile/report.py --bundle artifacts/bundle --results artifacts/host/results.json --out artifacts/host-report
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build installable ARM64 and x86_64 APK
+        run: gradle -p android --no-daemon -PbundleDir="$GITHUB_WORKSPACE/artifacts/bundle" :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mobile-${{ matrix.dataset }}
+          path: |
+            artifacts/bundle/
+            artifacts/host/
+            artifacts/host-report/
+            android/app/build/outputs/apk/
+            android/app/build/reports/
+          if-no-files-found: error
+          retention-days: 30
+  android-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .mobile-env
+          uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt
+          .mobile-env/bin/python experiments/sequence-models/prepare.py --dataset uci-har --out artifacts/source
+          .mobile-env/bin/python experiments/mobile/prepare.py --source artifacts/source --out artifacts/bundle --models cnn-seed-7 --smoke-limit 8
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: gradle -p android --no-daemon -PbundleDir="$GITHUB_WORKSPACE/artifacts/bundle" :app:connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-emulator-functional-checks
+          path: android/app/build/reports/androidTests/

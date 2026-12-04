@@ -16,3 +16,6 @@ website/playwright-report/
 .impeccable/cache/
 
 .impeccable/questions/
+android/.gradle/
+android/local.properties
+.mobile-env/
