@@ -14,7 +14,7 @@ jobs:
           python-version: '3.12'
       - run: uv sync --locked
       - run: uv run --with-requirements experiments/uci-har/requirements.txt python experiments/uci-har/run.py --out artifacts/uci-har-run
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: uci-har-experiment
