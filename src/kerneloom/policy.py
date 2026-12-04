@@ -4,6 +4,14 @@ import numpy as np
 
 
 def quality_pass(candidate, settings):
+    """Every declared stress scenario must pass; clean accuracy cannot hide failures."""
+    return clean_quality_pass(candidate, settings) and all(
+        clean_quality_pass(case, settings)
+        for case in candidate.get("robustness", {}).get("scenarios", [])
+    )
+
+
+def clean_quality_pass(candidate, settings):
     metrics = candidate["fidelity"]
     if not metrics["exact_outputs_match"]:
         return False
@@ -16,6 +24,8 @@ def quality_pass(candidate, settings):
     if task is None:
         return False
     reference, target = task["reference"], task["candidate"]
+    if settings.min_accuracy is not None and target["accuracy"] < settings.min_accuracy:
+        return False
     a, b = np.asarray(reference["confusion_matrix"]), np.asarray(target["confusion_matrix"])
     support = a.sum(axis=1)
     # An absent validation class cannot establish preservation of that class.

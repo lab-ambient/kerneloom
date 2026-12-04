@@ -27,6 +27,8 @@ from .contracts import (
 )
 from .metrics import benchmark, fidelity, outputs
 from .policy import quality_pass, resource_pass
+from .robustness import StressEvaluator, load_suite
+from .search import rank, recipes
 from .storage import fp16_weight_storage
 from .tasks import classification
 
@@ -50,8 +52,23 @@ class Settings:
     min_size_reduction: float = 0.0
     timing_rounds: int = 1
     include_fp16_storage: bool = False
+    search_strategy: str = "recipes"
+    beam_width: int = 3
+    min_accuracy: float | None = None
 
     def validate(self):
+        if self.search_strategy not in ("recipes", "greedy", "beam", "random"):
+            raise ContractError("search_strategy must be recipes, greedy, beam or random")
+        if type(self.beam_width) is not int or not 1 <= self.beam_width <= 8:
+            raise ContractError("beam_width must be an integer in [1, 8]")
+        if self.min_accuracy is not None and (
+            isinstance(self.min_accuracy, bool)
+            or not isinstance(self.min_accuracy, (int, float))
+            or not math.isfinite(self.min_accuracy)
+            or not 0 <= self.min_accuracy <= 1
+            or self.quality_policy != "classification"
+        ):
+            raise ContractError("min_accuracy requires classification and a value in [0, 1]")
         if type(self.include_fp16_storage) is not bool:
             raise ContractError("include_fp16_storage must be boolean")
         for name, lo, hi in [
@@ -137,6 +154,8 @@ def report_html(report):
             c.get("fidelity", {}).get("max_relative_l2", "—"),
             c.get("quality_pass", "reference"),
             c.get("resource_pass", "reference"),
+            ", ".join(c.get("excluded_nodes", [])) or "—",
+            len(c.get("robustness", {}).get("scenarios", [])),
             c.get("task", {}).get("candidate", {}).get("accuracy", "not measured"),
             c.get("error", ""),
         ]
@@ -152,7 +171,7 @@ def report_html(report):
         f"<p>Selection policy: {html.escape(report.get('settings', {}).get('quality_policy', 'fidelity'))}. Development-set evidence only; not held-out testing "
         "or a general speedup claim. Baseline uses ORT optimizations too.</p>"
         '<div class="scroll"><table><tr><th>Candidate</th><th>Status</th><th>Bytes</th>'
-        "<th>p50 ms</th><th>Worst relative L2</th><th>Quality gate</th><th>Resource gate</th><th>Validation accuracy</th><th>Error</th></tr>"
+        "<th>p50 ms</th><th>Worst relative L2</th><th>Quality gate</th><th>Resource gate</th><th>FP32 exclusions</th><th>Stress scenarios</th><th>Validation accuracy</th><th>Error</th></tr>"
         + "".join(rows)
         + "</table></div><p>See report.json for conditions, hashes, "
         "settings, calibration IDs and environment. Timings exclude frontend processing.</p></html>"
@@ -168,6 +187,7 @@ def optimize(
     *,
     labels=None,
     classification_output=None,
+    stress_suite=None,
 ):
     settings = settings or Settings()
     settings.validate()
@@ -198,6 +218,8 @@ def optimize(
     calibration = Dataset(calibration_manifest, info["inputs"])
     validation = Dataset(validation_manifest, info["inputs"])
     disjoint(calibration, validation)
+    suite = load_suite(stress_suite, info["inputs"])
+    started = time.perf_counter()
     with output_directory(destination) as root:
         reference_path = root / "reference.onnx"
         shutil.copyfile(model_path, reference_path)
@@ -233,20 +255,23 @@ def optimize(
                 labels,
                 classification_output,
             )
-        recipes = [
-            ("dynamic_int8", "dynamic", [], "random"),
-            ("static_random", "static", [], "random"),
-            ("static_stratified", "static", [], "stratified"),
-        ]
+        stress = StressEvaluator(
+            baseline_session, validation, suite, labels=labels, output=classification_output
+        )
+        if suite:
+            base["robustness"] = stress.evaluate(baseline_session)
         quantizable = [n.name for n in model.graph.node if n.op_type in ("MatMul", "Gemm", "Conv")]
-        for i, name in enumerate(quantizable):
-            recipes.append((f"static_exclude_{i}", "static", [name], "stratified"))
-        if settings.include_fp16_storage:
-            recipes.append(("fp16_storage", "fp16_storage", [], "random"))
         report = {
             "format_version": 1,
             "kerneloom_version": __version__,
             "settings": asdict(settings),
+            "stress_suite": suite,
+            "search": {
+                "strategy": settings.search_strategy,
+                "target_nodes": quantizable,
+                "budget": settings.max_candidates,
+                "scope": "INT8/FP32 target-node exclusions; no INT4 or FP16 compute",
+            },
             "validation_labels_sha256": sha256(labels) if labels is not None else None,
             "classification_output": classification_output,
             "model": info,
@@ -271,7 +296,9 @@ def optimize(
                 "Timing is local and order-sensitive; no RSS or energy measurement.",
             ],
         }
-        for name, method, excluded, strategy in recipes[: settings.max_candidates]:
+        for name, method, excluded, strategy in recipes(
+            quantizable, settings, report["candidates"], base
+        ):
             path = root / f"{name}.onnx"
             indices = select(calibration, settings.calibration_count, settings.seed, strategy)
             candidate = {
@@ -316,6 +343,14 @@ def optimize(
                     for n in transformed.graph.node
                 ):
                     raise ContractError("no quantizable operators transformed")
+                candidate["graph_operator_counts"] = {
+                    op: sum(n.op_type == op for n in transformed.graph.node)
+                    for op in sorted({n.op_type for n in transformed.graph.node})
+                }
+                candidate["precision_plan"] = {
+                    "fp32_exclusions": excluded,
+                    "note": "Requested graph exclusions; actual kernels depend on ORT fusion",
+                }
                 sess = session(path, settings.threads)
                 candidate_outputs = outputs(sess, validation)
                 candidate.update(
@@ -333,13 +368,28 @@ def optimize(
                         labels,
                         classification_output,
                     )
+                if suite:
+                    candidate["robustness"] = stress.evaluate(sess)
                 candidate["quality_pass"] = quality_pass(candidate, settings)
                 candidate["resource_pass"] = resource_pass(candidate, base, settings)
             except Exception as error:  # noqa: BLE001 -- isolate backend candidate failures
                 candidate["error"] = f"{type(error).__name__}: {error}"[:2000]
                 path.unlink(missing_ok=True)
             candidate["build_and_evaluate_seconds"] = time.perf_counter() - start
+            candidate["search_rank"] = list(rank(candidate, base, settings))
             report["candidates"].append(candidate)
+        report["search"]["evaluated_candidates"] = len(report["candidates"])
+        report["search"]["elapsed_seconds"] = time.perf_counter() - started
+        report["search"]["singleton_probes"] = [
+            c["excluded_nodes"][0]
+            for c in report["candidates"]
+            if c["method"] == "static" and len(c["excluded_nodes"]) == 1
+        ]
+        report["search"]["stop_reason"] = (
+            "candidate_budget"
+            if len(report["candidates"]) >= settings.max_candidates
+            else "strategy_exhausted"
+        )
         report["selected"] = choose(report["candidates"], base, settings)
         report["status"] = "selected" if report["selected"] else "no_feasible_candidate"
         if report["selected"]:

@@ -24,6 +24,11 @@ def main(argv=None):
     demo = sub.add_parser("demo", help="create random synthetic fixtures; no trained model")
     demo.add_argument("--out", required=True)
     demo.add_argument("--run", action="store_true", help="also optimize and evaluate held-out data")
+    demo.add_argument(
+        "--mixed-precision",
+        action="store_true",
+        help="with --run, use budgeted beam search and explicit synthetic stress tests",
+    )
     demo.add_argument("--architecture", choices=ARCHITECTURES, default="mlp")
     inspect = sub.add_parser("inspect", help="check supported ONNX graph contract")
     inspect.add_argument("model")
@@ -38,6 +43,7 @@ def main(argv=None):
     opt.add_argument("--validation", required=True)
     opt.add_argument("--out", required=True)
     opt.add_argument("--settings", help="strict JSON object; keys documented in Settings")
+    opt.add_argument("--stress-suite", help="explicit input perturbation suite JSON")
     opt.add_argument("--labels", help="validation labels for explicit classification selection")
     opt.add_argument("--classification-output", help="explicit validation class-score binding")
     evaluation = sub.add_parser(
@@ -46,6 +52,7 @@ def main(argv=None):
     evaluation.add_argument("--reference", required=True)
     evaluation.add_argument("--model", required=True)
     evaluation.add_argument("--data", required=True)
+    evaluation.add_argument("--stress-suite", help="stress suite; defaults to suite saved in --run")
     evaluation.add_argument(
         "--run", help="prior optimization run; reject reused development groups"
     )
@@ -71,8 +78,10 @@ def main(argv=None):
         if args.command == "doctor":
             result = doctor()
         elif args.command == "demo":
+            if args.mixed_precision and not args.run:
+                raise ContractError("--mixed-precision requires --run")
             result = (
-                demo_run(args.out, args.architecture)
+                demo_run(args.out, args.architecture, mixed_precision=args.mixed_precision)
                 if args.run
                 else {"created": str(create_demo(args.out, args.architecture)), "synthetic": True}
             )
@@ -92,6 +101,7 @@ def main(argv=None):
                 Settings(**obj),
                 labels=args.labels,
                 classification_output=args.classification_output,
+                stress_suite=args.stress_suite,
             )
             result = {
                 "status": result["status"],
@@ -106,6 +116,7 @@ def main(argv=None):
                 args.run,
                 labels=args.labels,
                 classification_output=args.classification_output,
+                stress_suite=args.stress_suite,
             )
         else:
             result = {

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "seed": 20261203,
+  "scenarios": [
+    {"name": "feature_noise_std_0.05", "transforms": [{"input": "features", "kind": "noise", "amount": 0.05}]},
+    {"name": "feature_offset_0.10", "transforms": [{"input": "features", "kind": "offset", "amount": 0.1}]},
+    {"name": "first_channel_mean_imputation", "transforms": [{"input": "features", "kind": "dropout", "axis": 1, "indices": [0, 45, 90, 135, 180], "fill": 0}]}
+  ]
+}

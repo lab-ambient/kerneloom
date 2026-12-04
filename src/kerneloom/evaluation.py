@@ -4,11 +4,19 @@ from pathlib import Path
 
 from .contracts import ContractError, Dataset, inspect_model, read_json, session
 from .metrics import fidelity, outputs
+from .robustness import StressEvaluator, load_suite, validate_suite
 from .tasks import classification
 
 
 def evaluate(
-    reference, model, manifest, run_directory=None, *, labels=None, classification_output=None
+    reference,
+    model,
+    manifest,
+    run_directory=None,
+    *,
+    labels=None,
+    classification_output=None,
+    stress_suite=None,
 ):
     if (labels is None) != (classification_output is None):
         raise ContractError("provide both labels and classification_output for task evaluation")
@@ -17,9 +25,19 @@ def evaluate(
     if target["inputs"] != info["inputs"] or target["outputs"] != info["outputs"]:
         raise ContractError("candidate and reference contracts differ")
     data = Dataset(manifest, info["inputs"])
+    suite = load_suite(stress_suite, info["inputs"])
+    run = None
     if run_directory:
         run = read_json(Path(run_directory) / "report.json")
         validate_run_report(run)
+        saved_suite = run.get("stress_suite")
+        if saved_suite is not None:
+            saved_suite = validate_suite(saved_suite, info["inputs"])
+            if suite is not None and suite != saved_suite:
+                raise ContractError("stress suite differs from optimization run")
+            suite = saved_suite
+        elif suite is not None:
+            raise ContractError("optimization run did not declare a stress suite")
         if info["sha256"] != run["model"]["sha256"]:
             raise ContractError("reference does not match optimization run")
         known = [c["sha256"] for c in run["candidates"] if c["status"] == "ok"]
@@ -33,8 +51,9 @@ def evaluate(
         prior_ids = set(run["calibration"]["sample_ids"]) | set(run["validation"]["sample_ids"])
         if data.hashes() & prior_hashes or {s["id"] for s in data.samples} & prior_ids:
             raise ContractError("held-out inputs or IDs overlap optimization data")
-    reference_outputs = outputs(session(reference), data)
-    candidate_outputs = outputs(session(model), data)
+    reference_session, candidate_session = session(reference), session(model)
+    reference_outputs = outputs(reference_session, data)
+    candidate_outputs = outputs(candidate_session, data)
     result = {
         "data": data.provenance,
         "reference_sha256": info["sha256"],
@@ -51,6 +70,29 @@ def evaluate(
             reference_outputs, candidate_outputs, data.samples, labels, classification_output
         )
         result["scope"] = "representation fidelity and explicit labeled classification evaluation"
+    if suite:
+        result["stress_suite"] = suite
+        result["robustness"] = StressEvaluator(
+            reference_session, data, suite, labels=labels, output=classification_output
+        ).evaluate(candidate_session)
+    if run is not None:
+        # Use the exact development policy; held-out results never reselect a graph.
+        from .engine import Settings
+        from .policy import quality_pass
+
+        settings = Settings(**run["settings"])
+        settings.validate()
+        if settings.quality_policy == "classification" and labels is None:
+            result["quality_pass"] = None
+            result["quality_note"] = "classification policy needs held-out labels"
+        else:
+            if settings.quality_policy == "classification" and classification_output != run.get(
+                "classification_output"
+            ):
+                raise ContractError("classification output differs from optimization run")
+            result["quality_pass"] = quality_pass(result, settings)
+        result["resource_pass"] = None
+        result["resource_note"] = "evaluate does not remeasure latency; validate on target hardware"
     return result
 
 

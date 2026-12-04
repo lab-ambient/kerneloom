@@ -12,7 +12,7 @@ from onnx import TensorProto, helper
 from . import __version__
 from .contracts import ContractError, output_directory, session, write_json
 from .demo import create_demo
-from .engine import optimize
+from .engine import Settings, optimize
 from .evaluation import evaluate
 
 
@@ -48,15 +48,49 @@ def doctor():
     }
 
 
-def demo_run(destination, architecture="mlp"):
+def demo_run(destination, architecture="mlp", *, mixed_precision=False):
     """Leave a complete first-run directory, or no directory on failure."""
     with output_directory(destination) as root:
         fixture = create_demo(root / "data", architecture)
+        suite_path = None
+        if mixed_precision:
+            suite_path = root / "stress.json"
+            write_json(
+                suite_path,
+                {
+                    "version": 1,
+                    "seed": 7,
+                    "scenarios": [
+                        {
+                            "name": "noise",
+                            "transforms": [{"input": "signal", "kind": "noise", "amount": 0.05}],
+                        },
+                        {
+                            "name": "offset",
+                            "transforms": [{"input": "signal", "kind": "offset", "amount": 0.1}],
+                        },
+                        {
+                            "name": "missing_channel",
+                            "transforms": [
+                                {
+                                    "input": "signal",
+                                    "kind": "dropout",
+                                    "axis": 2,
+                                    "indices": [0],
+                                    "fill": 0,
+                                }
+                            ],
+                        },
+                    ],
+                },
+            )
         report = optimize(
             fixture / "model.onnx",
             fixture / "calibration.json",
             fixture / "validation.json",
             root / "run",
+            Settings(search_strategy="beam", max_candidates=12) if mixed_precision else None,
+            stress_suite=suite_path,
         )
         if report["selected"]:
             result = evaluate(
