@@ -9,7 +9,7 @@ import itertools
 import numpy as np
 
 from .policy import quality_pass, resource_pass
-from .recipes import structural_recipes
+from .recipes import algebraic_recipes, structural_recipes
 
 
 def quality_loss(candidate, settings):
@@ -71,6 +71,9 @@ def rank(candidate, baseline, settings):
 
 def recipes(nodes, settings, candidates, baseline):
     """Yield adaptively; caller appends each measured candidate before requesting next."""
+    if settings.search_strategy == "algebraic":
+        yield from algebraic_recipes(settings)
+        return
     if settings.search_strategy in ("structural", "ort_tuned"):
         yield from structural_recipes(settings)
         return

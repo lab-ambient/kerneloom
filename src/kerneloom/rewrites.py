@@ -6,6 +6,7 @@ never assumed. External bindings and mathematical receptive fields are preserved
 """
 
 import copy
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -386,3 +387,45 @@ def fuse_layout_corridors(source, output):
     del graph.model.graph.node[:]
     graph.model.graph.node.extend(kept)
     return graph.save(output, changes, "fused_layout_corridors")
+
+
+def rewrite(source, output, *, kind):
+    """Build one opt-in standard-ONNX candidate; call optimize for quality/timing gates.
+
+    Temporary stages are removed even on failure. The caller's output is never
+    overwritten. This function alone does not certify task quality or performance.
+    """
+    if kind not in (
+        "layout_h",
+        "layout_w",
+        "equalized_layout_h",
+        "lift_h",
+        "lift_w",
+        "global_pool",
+        "pointwise",
+    ):
+        raise ContractError("unknown algebraic rewrite")
+    with tempfile.TemporaryDirectory(prefix=".kerneloom-rewrite-", dir=Path(output).parent) as temp:
+        root = Path(temp)
+        if kind in ("global_pool", "pointwise"):
+            return (global_average_pool if kind == "global_pool" else pointwise_to_matmul)(
+                source, output
+            )
+        evidence = []
+        if kind == "equalized_layout_h":
+            equalized = root / "equalized.onnx"
+            evidence.append(equalize_conv_channels(source, equalized))
+            source = equalized
+        lifted = root / "lifted.onnx"
+        evidence.append(lift_conv1d(source, lifted, axis=3 if kind.endswith("w") else 2))
+        if kind.startswith("lift_"):
+            # Reuse the normal guarded publication path, without copying over an output.
+            graph = _Graph(lifted)
+            graph.save(output, evidence, "algebraic_pipeline")
+        else:
+            evidence.append(fuse_layout_corridors(lifted, output))
+        return {
+            "method": kind,
+            "stages": evidence,
+            "scope": "Algebraic identities; validate floating-point/task quality and benchmark on the deployment target. No guaranteed speedup.",
+        }

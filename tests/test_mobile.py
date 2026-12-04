@@ -619,3 +619,82 @@ def test_supplementary_profile_collector_only_reads_existing_quality_jobs(tmp_pa
     with pytest.raises(ValueError, match="hash-matched"):
         collect(ReadOnlyClient(), source, tmp_path / "bad")
     assert len(called) == 6
+
+
+def test_native_rewrite_audit_cannot_hide_quality_loss_to_fp32():
+    from audit_temporal import audit
+
+    def row(name, family, accuracy, latency):
+        score = {"accuracy": accuracy, "macro_f1": accuracy, "recall": [accuracy]}
+        return {
+            "id": name,
+            "arm": name,
+            "model": "test",
+            "family": family,
+            "status": "ok",
+            "validation": score,
+            "test": score,
+            "round_p50_ms": [latency] * 5,
+        }
+
+    summary = {
+        "kind": "host_cpu",
+        "complete": True,
+        "smoke_only": False,
+        "rows": [
+            row("fp32", "direct", 0.9, 4),
+            row("qdq", "direct", 0.88, 2),
+            row("proposal", "rewrite", 0.89, 1),
+        ],
+    }
+    policy = {
+        "min_accuracy": 0.75,
+        "max_accuracy_drop": 0,
+        "max_macro_f1_drop": 0,
+        "max_class_recall_drop": 0.05,
+    }
+    result = audit(summary, policy)
+    comparison = next(r for r in result["comparisons"] if r["direct"] == "qdq")
+    assert comparison["test_quality_pass"]
+    assert comparison["all_round_ranges_separated_by_5_percent"]
+    assert not comparison["fp32_test_quality_pass"]
+    assert not comparison["observed_accuracy_preserving_speedup"]
+    assert result["scope"].startswith("Host CPU confirmation")
+
+
+def test_lowlevel_evidence_rejects_invented_metrics_and_timing():
+    from verify_lowlevel import verify_scores, verify_timing
+
+    score = metrics([0, 0, 1, 1], [0, 1, 1, 1], 2)
+    verify_scores(score)
+    with pytest.raises(ValueError, match="metrics differ"):
+        verify_scores({**score, "accuracy": 1.0})
+    with pytest.raises(ValueError, match="confusion"):
+        verify_scores({**score, "confusion": [[2, -1], [0, 3]]})
+    values = [0.1, 0.12, 0.11, 0.2]
+    row = {
+        "raw_ms": values,
+        "p50_ms": float(np.median(values)),
+        "p95_ms": float(np.percentile(values, 95)),
+    }
+    assert verify_timing([row], 4) == [row["p50_ms"]]
+    with pytest.raises(ValueError, match="summary differs"):
+        verify_timing([{**row, "p50_ms": 0.01}], 4)
+    with pytest.raises(ValueError, match="invalid raw"):
+        verify_timing([{**row, "raw_ms": [0.1, float("nan"), 0.11, 0.2]}], 4)
+    with pytest.raises(ValueError, match="invalid raw"):
+        verify_timing([row], 5)
+
+
+def test_published_lowlevel_screening_is_recomputable():
+    from verify_lowlevel import verify
+
+    assert verify(MOBILE / "results/lowlevel-validation") == {
+        "verified": True,
+        "models": 12,
+        "attempts": 348,
+        "executed": 264,
+        "failed": 84,
+        "selected": 9,
+        "runtime_configurations": 324,
+    }

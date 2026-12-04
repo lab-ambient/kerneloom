@@ -6,6 +6,11 @@ on:
         type: string
         required: true
         default: '47444438202'
+      ort_version:
+        type: choice
+        options: ['1.23.2', '1.32.0']
+        default: '1.23.2'
+        required: true
 permissions:
   contents: read
   actions: read
@@ -28,6 +33,12 @@ jobs:
       - run: |
           uv venv .confirm-env
           uv pip install --python .confirm-env/bin/python -r experiments/mobile/requirements.txt
+      - name: Select the declared ORT version
+        env:
+          ORT_VERSION: ${{ inputs.ort_version }}
+        run: |
+          uv pip install --python .confirm-env/bin/python "onnxruntime==$ORT_VERSION"
+          .confirm-env/bin/python -c 'import os, onnxruntime; assert onnxruntime.__version__ == os.environ["ORT_VERSION"]'
       - uses: actions/download-artifact@v5
         with:
           name: corridor-${{ matrix.panel }}
@@ -41,7 +52,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: confirmation-${{ matrix.os }}-${{ matrix.panel }}
+          name: confirmation-${{ matrix.os }}-${{ matrix.panel }}-ort-${{ inputs.ort_version }}
           path: artifacts/
           if-no-files-found: error
           retention-days: 30

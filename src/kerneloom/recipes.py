@@ -43,6 +43,8 @@ def structural_recipes(settings):
 
 
 def options_for(name, settings):
+    if name.startswith("rewrite_") and name.removeprefix("rewrite_") in ALGEBRAIC:
+        return {"rewrite": name.removeprefix("rewrite_")}
     for recipe_name, _, options in [*COMMON, *EXTRA_ORT]:
         if name == recipe_name:
             return dict(options)
@@ -53,3 +55,24 @@ def options_for(name, settings):
             "factorization": settings.factorization_method,
         }
     return {}
+
+
+ALGEBRAIC = (
+    "layout_h",
+    "layout_w",
+    "equalized_layout_h",
+    "lift_h",
+    "lift_w",
+    "global_pool",
+    "pointwise",
+)
+
+
+def algebraic_recipes(settings):
+    """Keep direct controls in the same budget; failures consume an attempt."""
+    early = {"dynamic_int8", "ort_s8_minmax", "ort_u8_minmax"}
+    direct = [(name, method, [], "stratified") for name, method, _ in [*COMMON, *EXTRA_ORT]]
+    seeds = [row for row in direct if row[0] in early]
+    seeds += [("rewrite_" + kind, "algebraic", [], "random") for kind in ALGEBRAIC]
+    seeds += [row for row in direct if row[0] not in early]
+    return seeds[: settings.max_candidates]

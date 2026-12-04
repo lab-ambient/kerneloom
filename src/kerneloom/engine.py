@@ -35,6 +35,7 @@ from .factorization import FactorizationProfile
 from .metrics import benchmark, fidelity, outputs
 from .policy import quality_pass, resource_pass
 from .recipes import options_for
+from .rewrites import rewrite
 from .robustness import StressEvaluator, load_suite
 from .search import rank, recipes
 from .storage import fp16_weight_storage
@@ -84,6 +85,7 @@ class Settings:
             "random",
             "structural",
             "ort_tuned",
+            "algebraic",
         ):
             raise ContractError("unknown search_strategy")
         if self.factorization_method not in ("weighted", "svd"):
@@ -337,7 +339,9 @@ def optimize(
                 "target_nodes": quantizable,
                 "budget": settings.max_candidates,
                 "scope": (
-                    "structural low-rank graph rewrites plus direct ORT recipes"
+                    "algebraic layout and reparameterization candidates plus direct ORT controls"
+                    if settings.search_strategy == "algebraic"
+                    else "structural low-rank graph rewrites plus direct ORT recipes"
                     if settings.search_strategy == "structural"
                     else "tuned direct ORT recipe grid"
                     if settings.search_strategy == "ort_tuned"
@@ -418,7 +422,9 @@ def optimize(
                         factor_sources[energy] = (factor_path, evidence)
                     source, evidence = factor_sources[energy]
                     candidate["factorization"] = evidence
-                if method == "factor_fp32":
+                if method == "algebraic":
+                    candidate["rewrite"] = rewrite(prepared, path, kind=options["rewrite"])
+                elif method == "factor_fp32":
                     shutil.copyfile(source, path)
                 elif method == "fp16_storage":
                     candidate["stored_weight_tensors"] = fp16_weight_storage(prepared, path)
@@ -456,7 +462,7 @@ def optimize(
                         },
                     )
                 transformed = onnx.load(path)
-                if method not in ("fp16_storage", "factor_fp32") and not any(
+                if method not in ("fp16_storage", "factor_fp32", "algebraic") and not any(
                     n.op_type in ("QuantizeLinear", "DynamicQuantizeLinear", "MatMulInteger")
                     for n in transformed.graph.node
                 ):
@@ -467,7 +473,9 @@ def optimize(
                 }
                 candidate["precision_plan"] = {
                     "fp32_exclusions": excluded,
-                    "note": "Requested graph exclusions; actual kernels depend on ORT fusion",
+                    "note": "FP32 algebraic graph rewrite; actual kernels depend on target ORT"
+                    if method == "algebraic"
+                    else "Requested graph exclusions; actual kernels depend on ORT fusion",
                 }
                 sess = session(path, settings.threads)
                 candidate_outputs = outputs(sess, validation)

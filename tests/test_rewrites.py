@@ -213,3 +213,61 @@ def test_layout_corridor_preserves_outputs_and_residual_branches(tmp_path, branc
     ops = [n.op_type for n in onnx.load(fused).graph.node]
     assert ops.count("Unsqueeze") == 1
     assert ops.count("Squeeze") == (2 if branch else 1)
+
+
+def test_algebraic_strategy_runs_with_direct_controls_and_keeps_failures(tmp_path):
+    from kerneloom.demo import create_demo
+    from kerneloom.engine import Settings, optimize
+    from kerneloom.evaluation import evaluate
+
+    fixture = create_demo(tmp_path / "fixture", "conv")
+    out = tmp_path / "run"
+    result = optimize(
+        fixture / "model.onnx",
+        fixture / "calibration.json",
+        fixture / "validation.json",
+        out,
+        Settings(
+            search_strategy="algebraic",
+            objective="latency",
+            max_candidates=7,
+            repeats=3,
+            warmup=1,
+            timing_rounds=2,
+            calibration_count=4,
+            max_relative_l2=1e-5,
+            min_cosine=0.99999,
+        ),
+    )
+    assert len(result["candidates"]) == 7
+    assert [c["name"] for c in result["candidates"][:3]] == [
+        "dynamic_int8",
+        "ort_s8_minmax",
+        "ort_u8_minmax",
+    ]
+    for name in ["rewrite_layout_h", "rewrite_layout_w", "rewrite_lift_h"]:
+        row = next(c for c in result["candidates"] if c["name"] == name)
+        assert row["status"] == "ok"
+        assert row["quality_pass"]
+        assert row["calibration_ids"] == []
+        assert row["rewrite"]["stages"]
+    failed = next(c for c in result["candidates"] if c["name"] == "rewrite_equalized_layout_h")
+    assert failed["status"] == "failed"  # only one convolution, so no equalizable pair
+    assert "no supported" in failed["error"]
+    assert not list(out.glob(".kerneloom-rewrite-*"))
+    chosen = out / "rewrite_layout_h.onnx"
+    assessment = evaluate(fixture / "model.onnx", chosen, fixture / "test.json", out)
+    assert assessment["quality_pass"]
+
+
+def test_algebraic_budget_contains_complete_direct_grid():
+    from kerneloom.engine import Settings
+    from kerneloom.recipes import COMMON, EXTRA_ORT
+    from kerneloom.search import recipes
+
+    settings = Settings(search_strategy="algebraic", max_candidates=19)
+    settings.validate()
+    planned = list(recipes([], settings, [], {}))
+    assert len(planned) == 19
+    assert len({r[0] for r in planned}) == 19
+    assert {r[0] for r in [*COMMON, *EXTRA_ORT]} <= {r[0] for r in planned}

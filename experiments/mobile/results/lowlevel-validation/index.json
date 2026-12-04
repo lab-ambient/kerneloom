@@ -1,0 +1,61 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47442860097",
+  "files": {
+    "uci-har-validation-search.json.gz": {
+      "sha256": "b8d019acaf53045f6c257403280cd666682acbf565e6658cf39757c2148a5e48",
+      "raw_sha256": "8614efa5cdf323fc5c7e8b98d8d420d70ecb6e0e59380e27b0e000dd92945c16",
+      "bytes": 616619
+    },
+    "uci-har-attention-seed-7-runtime-audit.json.gz": {
+      "sha256": "85e6f7e50a2c454b4c84ac4cd4e5db268fe45d681343cbb073091b6a55438a4b",
+      "raw_sha256": "ed566875892454683a2ea2ef1dde843121ece44d298b50b2418f5167386d4f47",
+      "bytes": 93416
+    },
+    "uci-har-cnn-seed-19-runtime-audit.json.gz": {
+      "sha256": "5f16363c177a2f6a62e922669c887ec9048255b62854fb61218f4cbc7eafb2de",
+      "raw_sha256": "66294b58060a388c67033878eab66640f9cbe203ff95851091b6f4ae5acfbcbb",
+      "bytes": 83365
+    },
+    "uci-har-attention-seed-19-runtime-audit.json.gz": {
+      "sha256": "4ce1f289585feef616912db3d88e14512c6cb1b9a73598bb3c4a20fb8d05515b",
+      "raw_sha256": "46853d05a1d25f5e0c61e03a136f70937ddc8b4280f175a792f15374e5658640",
+      "bytes": 94408
+    },
+    "dsads-validation-search.json.gz": {
+      "sha256": "6b9de20f1eca635b8ec5f22f2248242a7627b12be66ea23a6022e00848f8004f",
+      "raw_sha256": "263d0d69cf1be09a2c6851ea2416ee3e618f70ad02d31facb31a85d5205fe91b",
+      "bytes": 684539
+    },
+    "dsads-attention-seed-7-runtime-audit.json.gz": {
+      "sha256": "1d419fd837919e49f02249c6460eae73277cd9a5900a6c5c0d035a9916648dc8",
+      "raw_sha256": "b6e8b0d5cd117319bbc1d3dae851583ef2ea3a2506f015051211d374569cc331",
+      "bytes": 95433
+    },
+    "dsads-cnn-seed-19-runtime-audit.json.gz": {
+      "sha256": "1cfd518bdce97eb8eb646137e29dd68772251866995c09beb1cadd273c64194a",
+      "raw_sha256": "83e3be6b592948b354b6c0ac8b47609f962c2d2cf6145364aa0c444f09e64209",
+      "bytes": 84545
+    },
+    "dsads-attention-seed-19-runtime-audit.json.gz": {
+      "sha256": "68c42a6ebd71c0bfc58a38c1f75f62078806f43f483c61e52d6c715cd5d61a06",
+      "raw_sha256": "d4589faf5562f4aa11f76f5a07130c3a150b73dfb3519c9ca6d6b274a69a44d9",
+      "bytes": 95405
+    },
+    "dsads-tcn-seed-19-runtime-audit.json.gz": {
+      "sha256": "7dda0333a8905e96cfc9e9ffe916e1126cf9ed435b1e28fa0977904625ffaed0",
+      "raw_sha256": "dffbead87953eff05ebeedb8947de88a536da14115e77880549855afe4d04775",
+      "bytes": 89643
+    },
+    "dsads-cnn-seed-7-runtime-audit.json.gz": {
+      "sha256": "299c5281e4d9c1c3dfc50fb50451c62ec0991ee3b29a705717238a5cf8953a17",
+      "raw_sha256": "b89c2892a55e5ae2ac2f047bf89b389ea91e9f20ba6733d47c4abca3c64e2be2",
+      "bytes": 85588
+    },
+    "dsads-tcn-seed-7-runtime-audit.json.gz": {
+      "sha256": "6bb184f9365ffe0a4db99cfd96ea531902b4dbc545103b2c624a49acd745ccf2",
+      "raw_sha256": "96d0269ef75983d11db66364c8323ffa1d4e63d7c188c82fd2e9cd9907d8fee2",
+      "bytes": 90494
+    }
+  },
+  "scope": "Validation-only exploration on cloud x86 hosts. Raw repetitions and all failures retained. Runtime settings are equally available to direct ORT. No phone performance claim."
+}
