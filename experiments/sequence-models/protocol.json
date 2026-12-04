@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "purpose": "Test structural, calibration-weighted low-rank compression on trained sensor sequence models against tuned direct ORT and ordinary SVD",
+  "datasets": ["uci-har", "dsads"],
+  "architectures": ["cnn", "tcn", "attention"],
+  "seeds": [7, 19],
+  "epochs": 12,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "training_threads": 2,
+  "training_device": "cpu",
+  "har_split": {"calibration_subjects": [25,26,27], "validation_subjects": [28,29,30], "training": "remaining official training subjects", "test": "official subject-disjoint test set"},
+  "dsads_split": {"training_subjects": [1,2,3,4], "calibration_subjects": [5], "validation_subjects": [6], "test_subjects": [7,8]},
+  "normalization": "per-channel mean/std fitted on training windows only, no feature extraction",
+  "selection": "All training epochs and architectures fixed. Diagnose on calibration/validation only; freeze optimization protocol before opening test outputs. Public test subjects have appeared in earlier feature-model studies; not a new external cohort.",
+  "reporting": "Publish every architecture/seed/dataset including failed conversions, poor baselines, no feasible candidates and regressions. Cite prior low-rank work; no originality or universal superiority claim. Training cost is separate from post-training optimization cost."
+}

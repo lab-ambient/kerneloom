@@ -1,0 +1,2 @@
+# Experiment only. Kerneloom's optimizer does not depend on PyTorch.
+torch==2.15.0
