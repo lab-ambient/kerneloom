@@ -9,7 +9,7 @@
 [![Checks](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml/badge.svg)](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml)
 [Apache-2.0](LICENSE) · [Experimental alpha](docs/roadmap.md)
 
-Kerneloom compares **calibration-weighted low-rank compression, INT8 quantization, joint INT8/FP32 plans and FP16 weight storage** for your existing
+Kerneloom compares **backend-aware algebraic rewrites, calibration-weighted low-rank compression, INT8 quantization, joint INT8/FP32 plans and FP16 weight storage** for your existing
 ONNX sensor models, then selects a candidate only if your quality and resource budgets pass.
 Get a deployable graph and an auditable report. **No retraining, GPU, account or API key required.**
 
@@ -46,6 +46,23 @@ qualifies. Use a fresh output directory for each run. `uv` can provision Python 
 - **Check what matters to your model.** Numerical fidelity by default; optional labeled accuracy, macro F1 and per-class recall gates.
 - **Reproduce the decision.** Preserve settings, model hashes, calibration IDs, timing rounds and split-contamination checks.
 - **Deploy ordinary ONNX.** Use a compatible ONNX Runtime application, or export a conforming package for [Ambit](https://github.com/lab-ambient/ambit). The optimization toolchain stays offline.
+
+## Backend-aware layouts: measured forward speed
+
+An opt-in **`algebraic`** strategy changes tensor layout and fusion boundaries while preserving temporal samples and receptive fields. It emits ordinary ONNX and runs through the same quality/resource gates as the direct ORT controls. No retraining or custom runtime.
+
+**Independent ORT 1.32.0 confirmation, AMD EPYC 9V74:**
+
+| Frozen model | Direct ORT FP32 | Layout + corridor | Full-test accuracy / macro F1 |
+| --- | ---: | ---: | --- |
+| UCI HAR CNN, seed 19 | 50.015 µs | **40.902 µs · 18.22% lower** | **Unchanged:** 91.8901% / 91.9190% |
+| DSADS TCN, seed 7 | 125.769 µs | **110.606 µs · 12.06% lower** | **Unchanged:** 81.6667% / 79.9486% |
+
+**2/6 model/platform panels pass the full zero-observed-quality-loss and separated-timing gate versus FP32 in this version; both are x86.** Neither ARM host platform establishes a full-rule win. Direct static QDQ is faster with lower test quality. Against dynamic INT8, DSADS improves latency by 12.41% and accuracy by 0.2632 percentage points; HAR does not pass zero macro-F1 loss. No general superiority claim.
+
+The broad screening retains **348 attempts across 12 models**, eight direct recipes, unsupported outcomes and **324 matched runtime configurations**. Independent confirmation covers two ORT versions and three host platforms. Established algebraic identities and channel equalization are not presented as new quantization algorithms. Timing excludes loading/preprocessing and does not establish energy or RAM savings.
+
+[Run algebraic optimization](docs/algebraic-rewrites.md) · [Every result, raw trace and kernel diagnostic](docs/lowlevel-results.md)
 
 ## Beyond a direct ORT recipe
 

@@ -15,6 +15,7 @@ traceable experiment report. No training is required for the current workflow.
 | Understand the measurements                               | [Benchmark methodology](benchmarks.md)                          |
 | Inspect the device harness Linux control data | [Host reference results](mobile-host-results-v2.md) |
 | Inspect full Qualcomm CPU task quality and timings | [Real-device results](qualcomm-results.md) |
+| Optimize layout and kernel-fusion opportunities | [Algebraic rewrites](algebraic-rewrites.md) · [Full low-level study](lowlevel-results.md) |
 | Explore validation-gated temporal compute reduction | [Temporal-tail experiment](temporal-tail.md) |
 | Build an Android benchmark APK or run Qualcomm cloud comparisons | [Device experiments](../experiments/mobile/README.md) |
 | Deploy with Ambit                                         | [Ambit integration](ambit.md)                                   |

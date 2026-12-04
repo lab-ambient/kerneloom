@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "policy": {
+    "min_accuracy": 0.75,
+    "max_accuracy_drop": 0.0,
+    "max_macro_f1_drop": 0.0,
+    "max_class_recall_drop": 0.05
+  },
+  "comparisons": [
+    {
+      "candidate": "cnn-seed-19--rewrite_candidate",
+      "direct": "cnn-seed-19--fp32",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.0,
+      "test_macro_f1_delta_pp": 0.0,
+      "trace_latency_reduction": -0.10096672099621418,
+      "direct_trace_round_medians_ms": [
+        0.066021,
+        0.0579795,
+        0.0575415,
+        0.062625,
+        0.057125
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.07122899999999999,
+        0.0638335,
+        0.059958,
+        0.067708,
+        0.059958
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": true
+    },
+    {
+      "candidate": "cnn-seed-19--rewrite_candidate",
+      "direct": "cnn-seed-19--direct_dynamic_int8",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": false,
+      "test_accuracy_delta_pp": 0.0,
+      "test_macro_f1_delta_pp": -0.01078417755330241,
+      "trace_latency_reduction": -0.03131083842928817,
+      "direct_trace_round_medians_ms": [
+        0.069188,
+        0.06125,
+        0.0590835,
+        0.065208,
+        0.0618955
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.07122899999999999,
+        0.0638335,
+        0.059958,
+        0.067708,
+        0.059958
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": true
+    },
+    {
+      "candidate": "cnn-seed-19--rewrite_candidate",
+      "direct": "cnn-seed-19--direct_static_qdq",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.2714625042416041,
+      "test_macro_f1_delta_pp": 0.25616396017326126,
+      "trace_latency_reduction": -1.1669325819811256,
+      "direct_trace_round_medians_ms": [
+        0.0324585,
+        0.027958,
+        0.0303335,
+        0.028375,
+        0.029458
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.07122899999999999,
+        0.0638335,
+        0.059958,
+        0.067708,
+        0.059958
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": true
+    },
+    {
+      "candidate": "cnn-seed-19--rewrite_corridor",
+      "direct": "cnn-seed-19--fp32",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.0,
+      "test_macro_f1_delta_pp": 0.0,
+      "trace_latency_reduction": -0.0326925896221939,
+      "direct_trace_round_medians_ms": [
+        0.066021,
+        0.0579795,
+        0.0575415,
+        0.062625,
+        0.057125
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.063542,
+        0.059708,
+        0.059875,
+        0.063583,
+        0.057958
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": true
+    },
+    {
+      "candidate": "cnn-seed-19--rewrite_corridor",
+      "direct": "cnn-seed-19--direct_dynamic_int8",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": false,
+      "test_accuracy_delta_pp": 0.0,
+      "test_macro_f1_delta_pp": -0.01078417755330241,
+      "trace_latency_reduction": 0.03264373015808908,
+      "direct_trace_round_medians_ms": [
+        0.069188,
+        0.06125,
+        0.0590835,
+        0.065208,
+        0.0618955
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.063542,
+        0.059708,
+        0.059875,
+        0.063583,
+        0.057958
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": true
+    },
+    {
+      "candidate": "cnn-seed-19--rewrite_corridor",
+      "direct": "cnn-seed-19--direct_static_qdq",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.2714625042416041,
+      "test_macro_f1_delta_pp": 0.25616396017326126,
+      "trace_latency_reduction": -1.0325548238169597,
+      "direct_trace_round_medians_ms": [
+        0.0324585,
+        0.027958,
+        0.0303335,
+        0.028375,
+        0.029458
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.063542,
+        0.059708,
+        0.059875,
+        0.063583,
+        0.057958
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": true
+    }
+  ],
+  "scope": "Host CPU confirmation on frozen graphs; no graph reselection. Five shuffled resident-session rounds after declared warmups. Median of raw round medians, with quality checked against both each direct control and FP32. Min-direct/max-candidate ratio >1.05 is descriptive consistency, not statistical significance, phone evidence, or an energy/RAM claim."
+}

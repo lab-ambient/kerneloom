@@ -1,0 +1,34 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47447725334",
+  "bundle_sha256": "2e58b5e9131f6dc1d8b47c4f01c5a79307cafb42709f4ba0a76ae4373ce6ca80",
+  "dataset": "dsads",
+  "environment": {
+    "platform": "macOS-26.7.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "ort_version": "1.32.0",
+  "files": {
+    "audit.json": {
+      "sha256": "b673b8c6a38f7dff94d29ef6605ed6e7ba45df828911a33c4b96479ad7985348",
+      "bytes": 5660
+    },
+    "collected.json.gz": {
+      "sha256": "460ada95d8dff4dcf8fc9e61c4004ea617b16fb7447f295912bbd92b38cc7036",
+      "bytes": 65120
+    },
+    "kernel-diagnostics.tar.gz": {
+      "sha256": "5cf0110da6d02a035b306987471f92f28ac5bf95c0fd984e72c1b157fd55cb87",
+      "bytes": 835927
+    },
+    "manifest.json.gz": {
+      "sha256": "be2a4742fcfbcb340fd23f8db7e527e7e7d78046dabb7f3f55b59af98b16b2a2",
+      "bytes": 14405
+    },
+    "summary.json": {
+      "sha256": "c2a3deb6c0b27938818d572f658d09e10886d8b5e6dc392dcecc97892c8a74cf",
+      "bytes": 69290
+    }
+  },
+  "scope": "Independent native host CPU confirmation, five shuffled rounds of 1000 calls per graph, full validation/test predictions. Instrumented kernel diagnostic calls are separate and not used as latency measurements. No energy or RAM claim. Public cohorts have previous project exposure."
+}

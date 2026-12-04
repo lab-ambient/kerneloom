@@ -146,7 +146,7 @@ Additional settings:
 
 | Setting | Default | Contract |
 |---|---|---|
-| `search_strategy` | `recipes` | `recipes`, `random`, `greedy`, `beam`, `structural`, or `ort_tuned` |
+| `search_strategy` | `recipes` | `recipes`, `random`, `greedy`, `beam`, `structural`, `ort_tuned`, or `algebraic` |
 | `beam_width` | `3` | Integer 1–8; used by beam search |
 | `min_accuracy` | `null` | Optional absolute floor 0–1; requires classification policy |
 
@@ -170,3 +170,7 @@ to 12 to attempt the full default grids; all failures consume attempts.
 
 `compatibility` also lists structural targets. Workspace limits, skipped operators, complete
 classification settings and independent evaluation are in the [structural guide](structural-compression.md).
+
+## Algebraic layout search
+
+`search_strategy: "algebraic"` compares guarded standard-ONNX layout and reparameterization candidates with direct ORT controls. Set `objective: "latency"` and `min_size_reduction: 0` when file savings are not required. The full 19-attempt grid contains twelve direct recipes and seven rewrite pipelines; unsupported attempts remain visible. See the [complete settings and evaluation example](algebraic-rewrites.md) and [all target-dependent results](lowlevel-results.md).

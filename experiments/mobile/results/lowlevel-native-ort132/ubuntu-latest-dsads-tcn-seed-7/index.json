@@ -1,0 +1,36 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47447725334",
+  "bundle_sha256": "2e58b5e9131f6dc1d8b47c4f01c5a79307cafb42709f4ba0a76ae4373ce6ca80",
+  "dataset": "dsads",
+  "environment": {
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "processor": "",
+    "model name": "AMD EPYC 9V74 80-Core Processor",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm"
+  },
+  "ort_version": "1.32.0",
+  "files": {
+    "audit.json": {
+      "sha256": "91cd34d5dc97a0dcd70245d1efece00eab855eed7e540ab5281215ea44ede17d",
+      "bytes": 5581
+    },
+    "collected.json.gz": {
+      "sha256": "a27f7f2c1906b7cd54d37c710976795469a4a0f6466804663f3b6102ad546a56",
+      "bytes": 66329
+    },
+    "kernel-diagnostics.tar.gz": {
+      "sha256": "c6460dc615559d035262e868d34b956edc138d5f1274b1319267cc69d5a1edc1",
+      "bytes": 860531
+    },
+    "manifest.json.gz": {
+      "sha256": "be2a4742fcfbcb340fd23f8db7e527e7e7d78046dabb7f3f55b59af98b16b2a2",
+      "bytes": 14405
+    },
+    "summary.json": {
+      "sha256": "315f7e7887dabb1bc9d890fdefedf6c2749d24f163d3fe41b34ce7f61c9a8646",
+      "bytes": 69197
+    }
+  },
+  "scope": "Independent native host CPU confirmation, five shuffled rounds of 1000 calls per graph, full validation/test predictions. Instrumented kernel diagnostic calls are separate and not used as latency measurements. No energy or RAM claim. Public cohorts have previous project exposure."
+}

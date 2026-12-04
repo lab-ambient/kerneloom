@@ -5,7 +5,7 @@ bounded candidates; `metrics` measures fidelity/timing; `bridge` writes an optio
 package; `cli` exposes the workflow. `search` proposes bounded joint INT8/FP32 assignments;
 `robustness` validates explicit input stress suites and generates deterministic views.
 `factorization` collects calibration second moments and rewrites eligible operators into low-rank
-factors; `recipes` defines matched direct-ORT and structural candidate pools. No runtime
+factors; `rewrites` builds guarded algebraic layout, pooling, pointwise and channel-equalization candidates; `recipes` defines matched direct-ORT, structural and algebraic candidate pools. See [algebraic rewrites](algebraic-rewrites.md) for target-dependent kernel evidence. No runtime
 reimplementation or training dependency. Shared profiling is reused across energy candidates;
 its time is included in the experiment wall clock. See [structural compression](structural-compression.md).
 

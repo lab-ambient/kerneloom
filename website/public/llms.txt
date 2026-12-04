@@ -3,6 +3,7 @@
 > Open-source ONNX optimization experiments for sensor models, by Lab Ambient. Experimental alpha. Uses ONNX Runtime; not a separate inference engine.
 
 ## Documentation
+- [algebraic-rewrites](https://lab-ambient.github.io/kerneloom/docs/algebraic-rewrites/)
 - [ambit](https://lab-ambient.github.io/kerneloom/docs/ambit/)
 - [architecture](https://lab-ambient.github.io/kerneloom/docs/architecture/)
 - [benchmark-methodology](https://lab-ambient.github.io/kerneloom/docs/benchmark-methodology/)
@@ -13,6 +14,7 @@
 - [deployment-results](https://lab-ambient.github.io/kerneloom/docs/deployment-results/)
 - [faq](https://lab-ambient.github.io/kerneloom/docs/faq/)
 - [getting-started](https://lab-ambient.github.io/kerneloom/docs/getting-started/)
+- [lowlevel-results](https://lab-ambient.github.io/kerneloom/docs/lowlevel-results/)
 - [mixed-precision-results](https://lab-ambient.github.io/kerneloom/docs/mixed-precision-results/)
 - [mixed-precision](https://lab-ambient.github.io/kerneloom/docs/mixed-precision/)
 - [mobile-host-results-v2](https://lab-ambient.github.io/kerneloom/docs/mobile-host-results-v2/)

@@ -1,0 +1,786 @@
+{
+  "version": 1,
+  "kind": "host_cpu",
+  "bundle_sha256": "86054b92b982e8d1b4a841c41c9761acc944cc5b8359d0bb9c71f3e33d51e1f0",
+  "smoke_only": false,
+  "emulator": false,
+  "complete": true,
+  "rows": [
+    {
+      "id": "cnn-seed-19--fp32",
+      "model": "cnn-seed-19",
+      "arm": "fp32",
+      "status": "ok",
+      "error": null,
+      "size_bytes": 219704,
+      "family": "direct",
+      "validation": {
+        "accuracy": 0.9188458070333634,
+        "macro_f1": 0.9244212610417302,
+        "recall": [
+          1.0,
+          1.0,
+          1.0,
+          0.8041237113402062,
+          0.7438423645320197,
+          1.0
+        ],
+        "confusion": [
+          [
+            172,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            165,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            156,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            156,
+            38,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            52,
+            151,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            219
+          ]
+        ]
+      },
+      "validation_host_tolerance_mismatches": 0,
+      "test": {
+        "accuracy": 0.9189005768578216,
+        "macro_f1": 0.9191903546755081,
+        "recall": [
+          0.9979838709677419,
+          0.9235668789808917,
+          0.9476190476190476,
+          0.8615071283095723,
+          0.8402255639097744,
+          0.9497206703910615
+        ],
+        "confusion": [
+          [
+            495,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            435,
+            30,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            398,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            19,
+            0,
+            423,
+            45,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            85,
+            447,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            0,
+            0,
+            510
+          ]
+        ]
+      },
+      "test_host_tolerance_mismatches": 0,
+      "full_timing_protocol": true,
+      "round_p50_ms": [
+        0.024937,
+        0.024927,
+        0.025268,
+        0.025399,
+        0.025228
+      ],
+      "p50_ms": 0.025228,
+      "timing_rounds": 5,
+      "raw_sample_count": 5000,
+      "p95_ms": 0.025979,
+      "p99_ms": 0.0329131,
+      "observed_max_ms": 0.153321,
+      "validation_quality_pass": true,
+      "test_quality_pass": true
+    },
+    {
+      "id": "cnn-seed-19--direct_dynamic_int8",
+      "model": "cnn-seed-19",
+      "arm": "direct_dynamic_int8",
+      "status": "ok",
+      "error": null,
+      "size_bytes": 219241,
+      "family": "direct",
+      "validation": {
+        "accuracy": 0.9188458070333634,
+        "macro_f1": 0.9244212610417302,
+        "recall": [
+          1.0,
+          1.0,
+          1.0,
+          0.8041237113402062,
+          0.7438423645320197,
+          1.0
+        ],
+        "confusion": [
+          [
+            172,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            165,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            156,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            156,
+            38,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            52,
+            151,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            219
+          ]
+        ]
+      },
+      "validation_host_tolerance_mismatches": 0,
+      "test": {
+        "accuracy": 0.9189005768578216,
+        "macro_f1": 0.9192981964510412,
+        "recall": [
+          0.9979838709677419,
+          0.9256900212314225,
+          0.9476190476190476,
+          0.8635437881873728,
+          0.8364661654135338,
+          0.9497206703910615
+        ],
+        "confusion": [
+          [
+            495,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            436,
+            28,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            398,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            19,
+            0,
+            424,
+            44,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            87,
+            445,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            0,
+            0,
+            510
+          ]
+        ]
+      },
+      "test_host_tolerance_mismatches": 0,
+      "full_timing_protocol": true,
+      "round_p50_ms": [
+        0.025243,
+        0.025388,
+        0.025479,
+        0.025493500000000002,
+        0.025608
+      ],
+      "p50_ms": 0.025479,
+      "timing_rounds": 5,
+      "raw_sample_count": 5000,
+      "p95_ms": 0.0263105,
+      "p99_ms": 0.03283971,
+      "observed_max_ms": 0.074012,
+      "validation_quality_pass": true,
+      "test_quality_pass": true
+    },
+    {
+      "id": "cnn-seed-19--direct_static_qdq",
+      "model": "cnn-seed-19",
+      "arm": "direct_static_qdq",
+      "status": "ok",
+      "error": null,
+      "size_bytes": 67055,
+      "family": "direct",
+      "validation": {
+        "accuracy": 0.9179440937781785,
+        "macro_f1": 0.9235761625828453,
+        "recall": [
+          1.0,
+          1.0,
+          1.0,
+          0.8041237113402062,
+          0.7389162561576355,
+          1.0
+        ],
+        "confusion": [
+          [
+            172,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            165,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            156,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            156,
+            38,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            53,
+            150,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            219
+          ]
+        ]
+      },
+      "validation_host_tolerance_mismatches": 0,
+      "test": {
+        "accuracy": 0.9161859518154055,
+        "macro_f1": 0.9166287150737755,
+        "recall": [
+          1.0,
+          0.9235668789808917,
+          0.9476190476190476,
+          0.8635437881873728,
+          0.8214285714285714,
+          0.9497206703910615
+        ],
+        "confusion": [
+          [
+            496,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            435,
+            29,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            398,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            0,
+            424,
+            44,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            95,
+            437,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            0,
+            0,
+            510
+          ]
+        ]
+      },
+      "test_host_tolerance_mismatches": 0,
+      "full_timing_protocol": true,
+      "round_p50_ms": [
+        0.015473,
+        0.015273,
+        0.015383,
+        0.015293,
+        0.015153
+      ],
+      "p50_ms": 0.015293,
+      "timing_rounds": 5,
+      "raw_sample_count": 5000,
+      "p95_ms": 0.015864,
+      "p99_ms": 0.02197451,
+      "observed_max_ms": 0.170587,
+      "validation_quality_pass": false,
+      "test_quality_pass": false
+    },
+    {
+      "id": "cnn-seed-19--rewrite_candidate",
+      "model": "cnn-seed-19",
+      "arm": "rewrite_candidate",
+      "status": "ok",
+      "error": null,
+      "size_bytes": 221554,
+      "family": "rewrite",
+      "validation": {
+        "accuracy": 0.9188458070333634,
+        "macro_f1": 0.9244212610417302,
+        "recall": [
+          1.0,
+          1.0,
+          1.0,
+          0.8041237113402062,
+          0.7438423645320197,
+          1.0
+        ],
+        "confusion": [
+          [
+            172,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            165,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            156,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            156,
+            38,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            52,
+            151,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            219
+          ]
+        ]
+      },
+      "validation_host_tolerance_mismatches": 0,
+      "test": {
+        "accuracy": 0.9189005768578216,
+        "macro_f1": 0.9191903546755081,
+        "recall": [
+          0.9979838709677419,
+          0.9235668789808917,
+          0.9476190476190476,
+          0.8615071283095723,
+          0.8402255639097744,
+          0.9497206703910615
+        ],
+        "confusion": [
+          [
+            495,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            435,
+            30,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            398,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            19,
+            0,
+            423,
+            45,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            85,
+            447,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            0,
+            0,
+            510
+          ]
+        ]
+      },
+      "test_host_tolerance_mismatches": 0,
+      "full_timing_protocol": true,
+      "round_p50_ms": [
+        0.023255,
+        0.022894,
+        0.023165,
+        0.023145,
+        0.023235
+      ],
+      "p50_ms": 0.023165,
+      "timing_rounds": 5,
+      "raw_sample_count": 5000,
+      "p95_ms": 0.023836999999999997,
+      "p99_ms": 0.0309781,
+      "observed_max_ms": 0.144838,
+      "validation_quality_pass": true,
+      "test_quality_pass": true
+    },
+    {
+      "id": "cnn-seed-19--rewrite_corridor",
+      "model": "cnn-seed-19",
+      "arm": "rewrite_corridor",
+      "status": "ok",
+      "error": null,
+      "size_bytes": 220767,
+      "family": "rewrite",
+      "validation": {
+        "accuracy": 0.9188458070333634,
+        "macro_f1": 0.9244212610417302,
+        "recall": [
+          1.0,
+          1.0,
+          1.0,
+          0.8041237113402062,
+          0.7438423645320197,
+          1.0
+        ],
+        "confusion": [
+          [
+            172,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            165,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            156,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            156,
+            38,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            52,
+            151,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            219
+          ]
+        ]
+      },
+      "validation_host_tolerance_mismatches": 0,
+      "test": {
+        "accuracy": 0.9189005768578216,
+        "macro_f1": 0.9191903546755081,
+        "recall": [
+          0.9979838709677419,
+          0.9235668789808917,
+          0.9476190476190476,
+          0.8615071283095723,
+          0.8402255639097744,
+          0.9497206703910615
+        ],
+        "confusion": [
+          [
+            495,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            435,
+            30,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            398,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            19,
+            0,
+            423,
+            45,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            85,
+            447,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            0,
+            0,
+            510
+          ]
+        ]
+      },
+      "test_host_tolerance_mismatches": 0,
+      "full_timing_protocol": true,
+      "round_p50_ms": [
+        0.019719,
+        0.019489,
+        0.019709,
+        0.01985,
+        0.019519
+      ],
+      "p50_ms": 0.019709,
+      "timing_rounds": 5,
+      "raw_sample_count": 5000,
+      "p95_ms": 0.020410050000000002,
+      "p99_ms": 0.026490999999999997,
+      "observed_max_ms": 0.044407,
+      "validation_quality_pass": true,
+      "test_quality_pass": true
+    }
+  ],
+  "comparisons": [
+    {
+      "model": "cnn-seed-19",
+      "status": "selected_on_validation",
+      "direct": "cnn-seed-19--fp32",
+      "kerneloom": "cnn-seed-19--rewrite_corridor",
+      "direct_test_pass": true,
+      "kerneloom_test_pass": true,
+      "p50_ratio": 1.280024354355878,
+      "size_reduction": -0.004838327932126907,
+      "paired_round_ratios": [
+        1.2646178812312998,
+        1.2790291959566937,
+        1.28205388401238,
+        1.2795465994962218,
+        1.292484246119166
+      ],
+      "strict_exploratory_win": false
+    }
+  ],
+  "scope": "Validation-only selection; test quality never reselects a candidate. Timing wins are exploratory, not independent held-out timing confirmation. Host/emulator runs are not phone evidence. Clean-input classification only; no noise/dropout or continuous-event study."
+}

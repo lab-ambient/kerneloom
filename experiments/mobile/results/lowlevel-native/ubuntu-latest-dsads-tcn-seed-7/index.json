@@ -1,0 +1,36 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47445141052",
+  "bundle_sha256": "2e58b5e9131f6dc1d8b47c4f01c5a79307cafb42709f4ba0a76ae4373ce6ca80",
+  "dataset": "dsads",
+  "environment": {
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "processor": "",
+    "model name": "AMD EPYC 7763 64-Core Processor",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves user_shstk clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload umip vaes vpclmulqdq rdpid fsrm"
+  },
+  "ort_version": "1.23.2",
+  "files": {
+    "audit.json": {
+      "sha256": "d7b96cf4a17deb24181839aa0beb4bf7b0ede0fa7a947e9579a9e138cd701b89",
+      "bytes": 5673
+    },
+    "collected.json.gz": {
+      "sha256": "57fd7ac560d8e506dd78251a62c1b6563b52ccb75e26319bc8166dc6159bbd12",
+      "bytes": 67072
+    },
+    "kernel-diagnostics.tar.gz": {
+      "sha256": "d4ac6f4d19132a6916b7b01c4418bc2f35ef18944d31ce24b1578c55697070fd",
+      "bytes": 690234
+    },
+    "manifest.json.gz": {
+      "sha256": "be2a4742fcfbcb340fd23f8db7e527e7e7d78046dabb7f3f55b59af98b16b2a2",
+      "bytes": 14405
+    },
+    "summary.json": {
+      "sha256": "856d5bd7cbaaf2384c45a172fac543c5bf455db3c88af3e47c40b5e9b74598bf",
+      "bytes": 69234
+    }
+  },
+  "scope": "Independent native host CPU confirmation, five shuffled rounds of 1000 calls per graph, full validation/test predictions. Instrumented kernel diagnostic calls are separate and not used as latency measurements. No energy or RAM claim. Public cohorts have previous project exposure."
+}

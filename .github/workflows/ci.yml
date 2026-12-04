@@ -24,8 +24,8 @@ jobs:
           python-version: ${{ matrix.python }}
           enable-cache: true
       - run: uv sync --locked --group dev
-      - run: uv run ruff check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py
-      - run: uv run ruff format --check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py
+      - run: uv run ruff check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py scripts/wheel_algebraic_smoke.py
+      - run: uv run ruff format --check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py scripts/wheel_algebraic_smoke.py
       - run: uv run pytest
   minimum-ort:
     runs-on: ubuntu-latest
@@ -66,6 +66,7 @@ jobs:
           test -s mixed-demo/run/report.json
           test -s mixed-demo/stress.json
           "${{ github.workspace }}/.smoke/bin/python" "${{ github.workspace }}/scripts/wheel_structural_smoke.py"
+          "${{ github.workspace }}/.smoke/bin/python" "${{ github.workspace }}/scripts/wheel_algebraic_smoke.py"
       - uses: actions/upload-artifact@v7
         with:
           name: python-distributions

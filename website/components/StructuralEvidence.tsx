@@ -92,6 +92,17 @@ export function StructuralEvidence() {
       </div>
       <div className="structural-boundary">
         <p>
+          <strong>New: backend-aware layout rewrites.</strong> Independent ORT
+          1.32.0 confirmation on EPYC 9V74 measured 18.22% lower CNN latency and
+          12.06% lower TCN latency versus direct FP32, with unchanged full-test
+          accuracy and macro F1. Two of six model/platform panels pass the full
+          rule; neither ARM host platform establishes a win. Static QDQ remains
+          faster with lower task quality.
+        </p>
+        <Link className="text-link" href="/docs/lowlevel-results/">
+          Layout, kernel and runtime study: all platforms ↗
+        </Link>
+        <p>
           <strong>
             {evidence.wins.length}/{evidence.model_platform_cases}{" "}
             model/platform cases meet the strict win criterion.
