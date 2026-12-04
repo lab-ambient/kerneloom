@@ -13,8 +13,10 @@ from common import quality, write
 
 
 def audit(summary, policy):
-    if summary["kind"] != "qualcomm_cloud":
-        raise ValueError("requires actual Qualcomm results")
+    cloud = summary["kind"] == "qualcomm_cloud"
+    if not cloud and summary["kind"] != "host_cpu":
+        raise ValueError("requires measured cloud or host CPU results")
+    timing_key = "vendor_trace_round_median_ms" if cloud else "round_p50_ms"
     comparisons = []
     for candidate in summary["rows"]:
         if candidate.get("family") not in ("temporal", "rewrite"):
@@ -28,8 +30,8 @@ def audit(summary, policy):
                 continue
             if candidate["status"] != "ok" or direct["status"] != "ok":
                 continue
-            a = np.asarray(direct.get("vendor_trace_round_median_ms", []), dtype=float)
-            b = np.asarray(candidate.get("vendor_trace_round_median_ms", []), dtype=float)
+            a = np.asarray(direct.get(timing_key, []), dtype=float)
+            b = np.asarray(candidate.get(timing_key, []), dtype=float)
             if len(a) != 5 or len(b) != 5:
                 continue
             if not np.isfinite(a).all() or not np.isfinite(b).all() or min(*a, *b) <= 0:
@@ -54,11 +56,33 @@ def audit(summary, policy):
                     q["validation"] and q["test"] and separated
                 ),
             )
+            if candidate.get("family") == "rewrite":
+                reference = next(
+                    (
+                        r
+                        for r in summary["rows"]
+                        if r.get("arm") == "fp32"
+                        and r["model"] == candidate["model"]
+                        and r["status"] == "ok"
+                    ),
+                    None,
+                )
+                reference_ok = {
+                    s: bool(reference is not None and quality(candidate[s], reference[s], policy))
+                    for s in ("validation", "test")
+                }
+                row["fp32_validation_quality_pass"] = reference_ok["validation"]
+                row["fp32_test_quality_pass"] = reference_ok["test"]
+                row["observed_accuracy_preserving_speedup"] &= all(reference_ok.values())
     return {
         "version": 1,
         "policy": policy,
         "comparisons": comparisons,
-        "scope": "Every direct control retained; no test-based selection. Five vendor jobs, median of all raw samples per job, including initial calls. Range separation is descriptive, not a confidence interval or independent paired confirmation. Zero observed quality loss is not a guarantee on future data. No file-size, energy, RAM or end-to-end inference claim.",
+        "scope": (
+            "Every direct control retained; no test-based selection. Five vendor jobs, median of all raw samples per job, including initial calls. Range separation is descriptive, not a confidence interval or independent paired confirmation. Zero observed quality loss is not a guarantee on future data. No file-size, energy, RAM or end-to-end inference claim."
+            if cloud
+            else "Host CPU confirmation on frozen graphs; no graph reselection. Five shuffled resident-session rounds after declared warmups. Median of raw round medians, with quality checked against both each direct control and FP32. Min-direct/max-candidate ratio >1.05 is descriptive consistency, not statistical significance, phone evidence, or an energy/RAM claim."
+        ),
     }
 
 

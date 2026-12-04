@@ -1,0 +1,47 @@
+name: lowlevel-platform-confirmation
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_run_id:
+        type: string
+        required: true
+        default: '47444438202'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  confirm:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        panel: [uci-har-cnn-seed-19, dsads-tcn-seed-7]
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .confirm-env
+          uv pip install --python .confirm-env/bin/python -r experiments/mobile/requirements.txt
+      - uses: actions/download-artifact@v5
+        with:
+          name: corridor-${{ matrix.panel }}
+          run-id: ${{ inputs.bundle_run_id }}
+          github-token: ${{ github.token }}
+          path: input
+      - run: .confirm-env/bin/python experiments/mobile/host.py --bundle input/bundle --out artifacts/host
+      - run: .confirm-env/bin/python experiments/mobile/report.py --bundle input/bundle --results artifacts/host/results.json --out artifacts/report
+      - run: .confirm-env/bin/python experiments/mobile/audit_temporal.py --summary artifacts/report/summary.json --protocol input/bundle/protocol.json --out artifacts/report/rewrite-audit.json
+      - run: .confirm-env/bin/python experiments/mobile/kernel_audit.py --bundle input/bundle --out artifacts/kernel-audit
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: confirmation-${{ matrix.os }}-${{ matrix.panel }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30

@@ -470,6 +470,7 @@ def test_temporal_audit_requires_quality_and_speed_against_each_control(candidat
     def row(ident, family, latency):
         return {
             "id": ident,
+            "arm": ident,
             "model": "cnn",
             "family": family,
             "status": "ok",
