@@ -33,6 +33,15 @@ from .storage import fp16_weight_storage
 from .tasks import classification
 
 
+def _finite_number(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 @dataclass(frozen=True)
 class Settings:
     calibration_count: int = 32
@@ -62,9 +71,7 @@ class Settings:
         if type(self.beam_width) is not int or not 1 <= self.beam_width <= 8:
             raise ContractError("beam_width must be an integer in [1, 8]")
         if self.min_accuracy is not None and (
-            isinstance(self.min_accuracy, bool)
-            or not isinstance(self.min_accuracy, (int, float))
-            or (isinstance(self.min_accuracy, float) and not math.isfinite(self.min_accuracy))
+            not _finite_number(self.min_accuracy)
             or not 0 <= self.min_accuracy <= 1
             or self.quality_policy != "classification"
         ):
@@ -85,11 +92,7 @@ class Settings:
                 raise ContractError(f"{name} must be an integer in [{lo}, {hi}]")
         for name in ("max_relative_l2", "min_cosine"):
             v = getattr(self, name)
-            if (
-                isinstance(v, bool)
-                or not isinstance(v, (int, float))
-                or (isinstance(v, float) and not math.isfinite(v))
-            ):
+            if not _finite_number(v):
                 raise ContractError(f"{name} must be finite")
         if not 0 <= self.max_relative_l2 <= 10 or not -1 <= self.min_cosine <= 1:
             raise ContractError("quality thresholds out of range")
@@ -102,21 +105,11 @@ class Settings:
             "min_size_reduction",
         ):
             value = getattr(self, name)
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or (isinstance(value, float) and not math.isfinite(value))
-                or not 0 <= value < 1
-            ):
+            if not _finite_number(value) or not 0 <= value < 1:
                 raise ContractError(f"{name} must be finite in [0, 1)")
         if self.max_latency_ratio is not None:
             value = self.max_latency_ratio
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or (isinstance(value, float) and not math.isfinite(value))
-                or value <= 0
-            ):
+            if not _finite_number(value) or value <= 0:
                 raise ContractError("max_latency_ratio must be finite and positive")
         if self.objective not in ("size", "latency"):
             raise ContractError("objective must be size or latency")
@@ -388,7 +381,6 @@ def optimize(
                 sess = session(path, settings.threads)
                 candidate_outputs = outputs(sess, validation)
                 candidate.update(
-                    status="ok",
                     size_bytes=path.stat().st_size,
                     sha256=sha256(path),
                     fidelity=fidelity(reference_outputs, candidate_outputs, validation.samples),
@@ -406,7 +398,9 @@ def optimize(
                     candidate["robustness"] = stress.evaluate(sess)
                 candidate["quality_pass"] = quality_pass(candidate, settings)
                 candidate["resource_pass"] = resource_pass(candidate, base, settings)
+                candidate["status"] = "ok"
             except Exception as error:  # noqa: BLE001 -- isolate backend candidate failures
+                candidate.update(status="failed", quality_pass=False, resource_pass=False)
                 candidate["error"] = f"{type(error).__name__}: {error}"[:2000]
                 path.unlink(missing_ok=True)
             candidate["build_and_evaluate_seconds"] = time.perf_counter() - start

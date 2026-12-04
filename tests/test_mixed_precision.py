@@ -354,3 +354,55 @@ def test_new_demo_is_atomic_and_records_suite(tmp_path, capsys):
     assert (target / "stress.json").is_file()
     assert main(["demo", "--mixed-precision", "--out", str(tmp_path / "invalid")]) == 2
     assert not (tmp_path / "invalid").exists()
+
+
+@pytest.mark.parametrize("fail_all", [False, True])
+def test_late_stress_execution_failure_is_not_a_selectable_candidate(
+    fixture, tmp_path, monkeypatch, fail_all
+):
+    from kerneloom.robustness import StressEvaluator
+
+    root, _ = fixture
+    original = StressEvaluator.evaluate
+    calls = 0
+
+    def fail_after_clean_inference(self, sess):
+        nonlocal calls
+        calls += 1
+        if calls > 1 and (fail_all or calls == 2):
+            raise ContractError("non-finite stressed candidate output")
+        return original(self, sess)
+
+    monkeypatch.setattr(StressEvaluator, "evaluate", fail_after_clean_inference)
+    output = tmp_path / "late-failure"
+    report = optimize(
+        root / "model.onnx",
+        root / "calibration.json",
+        root / "validation.json",
+        output,
+        Settings(search_strategy="beam", max_candidates=8, repeats=2, warmup=1),
+        stress_suite=root / "stress.json",
+    )
+    assert len(report["candidates"]) == 8
+    first = report["candidates"][0]
+    assert first["status"] == "failed"
+    assert not first["quality_pass"]
+    assert not (output / (first["name"] + ".onnx")).exists()
+    assert "stressed candidate" in first["error"]
+    if fail_all:
+        assert report["selected"] is None
+        assert not (output / "selected.onnx").exists()
+        assert all(c["status"] == "failed" for c in report["candidates"])
+    else:
+        assert any(c["status"] == "ok" for c in report["candidates"][1:])
+        assert report["selected"] != first["name"]
+
+
+def test_enormous_numeric_settings_and_stress_amounts_are_contract_errors(fixture):
+    for field in ("max_latency_ratio", "min_accuracy", "max_relative_l2"):
+        with pytest.raises(ContractError):
+            Settings(**{field: 10**400}).validate()
+    root, suite = fixture
+    suite["scenarios"][0]["transforms"][0]["amount"] = 10**400
+    with pytest.raises(ContractError):
+        validate_suite(suite, inspect_model(root / "model.onnx")["inputs"])
