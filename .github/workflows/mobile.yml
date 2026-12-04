@@ -105,14 +105,24 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: |
-            gradle -p android --no-daemon -PbundleDir="$GITHUB_WORKSPACE/artifacts/bundle" :app:connectedDebugAndroidTest
-            adb exec-out run-as com.labambient.kerneloom.bench tar -C files -cf - . > artifacts/android-instrumentation.tar
+          script: gradle -p android --no-daemon -PbundleDir="$GITHUB_WORKSPACE/artifacts/bundle" :app:connectedDebugAndroidTest
+      - name: Verify exported native evidence
+        run: |
+          .mobile-env/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          files = list(Path("android/app/build/outputs/connected_android_test_additional_output").rglob("results.json"))
+          assert files, "Native result files were not exported by Android Gradle Plugin"
+          for path in files:
+              result = json.loads(path.read_text())
+              assert result["complete"] and result["smoke_only"] and len(result["cases"]) == 42
+              print(json.dumps({"file": str(path), "accepted": sum(c["status"] == "ok" for c in result["cases"]), "incompatible": [c["id"] for c in result["cases"] if c["status"] == "incompatible"]}))
+          PY
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android-emulator-functional-checks-${{ matrix.dataset }}
           path: |
             android/app/build/reports/androidTests/
-            artifacts/android-instrumentation.tar
+            android/app/build/outputs/connected_android_test_additional_output/
             artifacts/bundle/manifest.json

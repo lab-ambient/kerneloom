@@ -15,12 +15,12 @@ public class SmokeTest {
   @Test
   public void nativeModelsAndBinaryBundleExecute() throws Exception {
     Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-    JSONObject result =
-        new BenchRunner(
-                context,
-                new File(context.getFilesDir(), "instrumentation-" + System.nanoTime()),
-                s -> {})
-            .run(true, 0);
+    String exported = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir");
+    File output =
+        exported == null
+            ? new File(context.getFilesDir(), "instrumentation-" + System.nanoTime())
+            : new File(exported, "kerneloom");
+    JSONObject result = new BenchRunner(context, output, s -> {}).run(true, 0);
     assertTrue(result.getBoolean("complete"));
     assertTrue(result.getBoolean("smoke_only"));
     JSONArray cases = result.getJSONArray("cases");

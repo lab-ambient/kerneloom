@@ -5,7 +5,7 @@ Python on the phone, retraining, or local model preparation is required for that
 Actual Android hardware results still require a phone run; actual Qualcomm results require
 an AI Hub account/API token. Emulator checks and Linux timings are explicitly separate.
 
-[Published Linux reference results](../../docs/mobile-host-results.md) include all cases and raw records; physical-device evidence is tracked separately.
+[Published Linux reference results](../../docs/mobile-host-results-v2.md) include all cases and raw records; physical-device evidence is tracked separately.
 
 ## What is compared
 
@@ -51,7 +51,7 @@ FP32 candidates must pass numerical parity. Quantized candidates exceeding the u
 1e-3 absolute/relative tolerance are explicitly marked `incompatible`, retain predictions
 and error measurements, and are excluded from timing and deployment selection. CI verifies
 this rejection behavior; a green functional job does **not** mean all quantized recipes
-conformed. The raw instrumentation archive lists every accepted/rejected candidate.
+conformed. The exported instrumentation JSON lists every accepted/rejected candidate.
 The v2 HAR check observed residual weighted-attention dynamic-INT8 disagreement; that
 recipe is not certified portable. It does not certify every architecture/device combination. No physical Android or
 Qualcomm-hosted inference result is claimed until the corresponding job has actually run.

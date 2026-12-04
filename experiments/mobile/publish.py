@@ -30,7 +30,10 @@ def publish(sources, destination, document, run_url):
         (
             "Protocol v2 uses matched reduced-range (7-bit range, INT8 storage) weights for all "
             "quantized controls and weighted candidates. Historical protocol-v1 records are retained "
-            "[separately](mobile-host-results.md)."
+            "[separately](mobile-host-results.md). Native CPU candidates exceeding host numerical "
+            "tolerance are conservatively excluded by the reporting safeguard introduced after "
+            "cross-platform validation. This is exploratory engineering evidence; zero host "
+            "exclusions do not establish Android parity."
             if version == 2
             else "Protocol v1 uses full-range INT8 weights."
         ),
