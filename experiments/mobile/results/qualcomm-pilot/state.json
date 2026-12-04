@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "plan_sha256": "3ade2972d40bb159b1ab59a636b84e86acd597c1a14fe2fcf3c010582c01835e",
+  "sdk_version": "0.59.0",
+  "device_snapshot": "Device(name='Samsung Galaxy S24 (Family)', os='14', attributes=['os:android', 'framework:tflite', 'framework:onnx', 'abi:aarch64-android', 'vendor:samsung', 'format:phone', 'chipset:qualcomm-snapdragon-8gen3', 'chipset:sm8650', 'hexagon:v75', 'soc-model:57', 'num-htp-cores:1', 'htp-supports-fp16:true', 'htp-supports-weight-sharing:true', 'framework:qnn'])",
+  "jobs": {
+    "cnn-seed-7--fp32": {
+      "compile": {
+        "status": "done",
+        "submitted_at_unix": 1796366123.3013058,
+        "job_id": "jp2qny46p",
+        "target_model_id": "mqkk36301",
+        "compiled_files": {
+          "cnn-seed-7--fp32/compiled.onnx.onnx.zip": "3d4655bb64f4a7f57b17fd738ea61cadea7b49941a307ed41760e3c732ccb6cb"
+        },
+        "compiled_bytes": 203675,
+        "collected_at_unix": 1796366167.6683853
+      },
+      "profile-0": {
+        "status": "done",
+        "submitted_at_unix": 1796366167.670048,
+        "job_id": "jgkwmx2yg",
+        "file": "cnn-seed-7--fp32/profile-0.json",
+        "sha256": "787fe22e04695cf9cd47c573054c2ef3c2a8b459e943e2aea085def373af0d79",
+        "collected_at_unix": 1796366332.811726
+      }
+    },
+    "cnn-seed-7--direct_dynamic_int8": {
+      "compile": {
+        "status": "done",
+        "submitted_at_unix": 1796366125.4180095,
+        "job_id": "jpyk03q0g",
+        "target_model_id": "mng1wowk0",
+        "compiled_files": {
+          "cnn-seed-7--direct_dynamic_int8/compiled.onnx.onnx.zip": "86abe7609b70cc720087eaaaaff0bfa0533d5b71799eea32a6b9563230637dff"
+        },
+        "compiled_bytes": 202437,
+        "collected_at_unix": 1796366170.0824952
+      },
+      "profile-0": {
+        "status": "done",
+        "submitted_at_unix": 1796366170.083642,
+        "job_id": "j5qxoql7p",
+        "file": "cnn-seed-7--direct_dynamic_int8/profile-0.json",
+        "sha256": "87ceaa85a2e03b42080d4cc15871beeec91462bd3d82f75e53bbffa9e7882426",
+        "collected_at_unix": 1796366350.1093287
+      }
+    },
+    "cnn-seed-7--direct_static_qdq": {
+      "compile": {
+        "status": "done",
+        "submitted_at_unix": 1796366127.3943899,
+        "job_id": "jp0870v05",
+        "target_model_id": "mm6veoep2",
+        "compiled_files": {
+          "cnn-seed-7--direct_static_qdq/compiled.onnx.onnx.zip": "b18da35122e310529ca764c08e3a96b197d110c61e9a01d8abcf66b3e7784e5d"
+        },
+        "compiled_bytes": 51794,
+        "collected_at_unix": 1796366172.5200331
+      },
+      "profile-0": {
+        "status": "done",
+        "submitted_at_unix": 1796366172.5209103,
+        "job_id": "jgl9rmyeg",
+        "file": "cnn-seed-7--direct_static_qdq/profile-0.json",
+        "sha256": "44ac371a9e90389ba61dc625509ac5cb1603c64e96d8f90ae3615bb53ec196c2",
+        "collected_at_unix": 1796366481.952426
+      }
+    },
+    "cnn-seed-7--svd_fp32": {},
+    "cnn-seed-7--weighted_fp32": {
+      "compile": {
+        "status": "done",
+        "submitted_at_unix": 1796366129.0489953,
+        "job_id": "jp8dvy4q5",
+        "target_model_id": "mno3e7erp",
+        "compiled_files": {
+          "cnn-seed-7--weighted_fp32/compiled.onnx.onnx.zip": "3888d2a1b44f3039f896ca8391256a96c9910addb4d65b6d608598987138ee00"
+        },
+        "compiled_bytes": 90880,
+        "collected_at_unix": 1796366174.733158
+      },
+      "profile-0": {
+        "status": "done",
+        "submitted_at_unix": 1796366174.7343974,
+        "job_id": "j569l48v5",
+        "file": "cnn-seed-7--weighted_fp32/profile-0.json",
+        "sha256": "08aa5bebbaf5b07e0f95588ace028949b769515dd41af665239750e06cab71f3",
+        "collected_at_unix": 1796366498.3625503
+      }
+    },
+    "cnn-seed-7--weighted_dynamic_int8": {
+      "compile": {
+        "status": "done",
+        "submitted_at_unix": 1796366130.6450853,
+        "job_id": "j569l4dn5",
+        "target_model_id": "mm5d4o489",
+        "compiled_files": {
+          "cnn-seed-7--weighted_dynamic_int8/compiled.onnx.onnx.zip": "4d93e6320b8328a9fedb01460ba5fa4a68391361e1df51686b9b57346608dc3a"
+        },
+        "compiled_bytes": 89652,
+        "collected_at_unix": 1796366177.0219054
+      },
+      "profile-0": {
+        "status": "done",
+        "submitted_at_unix": 1796366177.0235329,
+        "job_id": "jp3l20zxp",
+        "file": "cnn-seed-7--weighted_dynamic_int8/profile-0.json",
+        "sha256": "3f53fd17a5b63c01cf33c7ca4f06eb972dc7c2892d444e66d4d95220e66f47a0",
+        "collected_at_unix": 1796366658.3974211
+      }
+    },
+    "cnn-seed-7--weighted_static_qdq": {
+      "compile": {
+        "status": "done",
+        "submitted_at_unix": 1796366132.409993,
+        "job_id": "j5w0n614p",
+        "target_model_id": "mq8keje5v",
+        "compiled_files": {
+          "cnn-seed-7--weighted_static_qdq/compiled.onnx.onnx.zip": "1cb86974e86a4ec0d02d339feb3571bd0884fff50b73ae3c6ef1545853383534"
+        },
+        "compiled_bytes": 26484,
+        "collected_at_unix": 1796366196.634269
+      },
+      "profile-0": {
+        "status": "done",
+        "submitted_at_unix": 1796366196.6415877,
+        "job_id": "j5w0n6lzp",
+        "file": "cnn-seed-7--weighted_static_qdq/profile-0.json",
+        "sha256": "5ddf65eecebae6bc28dc9816a1da0610b825b5618656818c416b0c9f14be45f3",
+        "collected_at_unix": 1796366642.668226
+      }
+    }
+  },
+  "complete": false,
+  "pending_jobs": 0,
+  "terminal_failures": 0
+}

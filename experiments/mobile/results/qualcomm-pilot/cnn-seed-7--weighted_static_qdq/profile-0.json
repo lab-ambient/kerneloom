@@ -1,0 +1,288 @@
+{
+  "execution_summary": {
+    "estimated_inference_time": 33,
+    "estimated_inference_peak_memory": 111112192,
+    "first_load_time": 64635,
+    "first_load_peak_memory": 83472384,
+    "warm_load_time": 49758,
+    "warm_load_peak_memory": 107028480,
+    "compile_time": 0,
+    "compile_peak_memory": 0,
+    "compile_memory_increase_range": [
+      0,
+      0
+    ],
+    "compile_memory_peak_range": [
+      0,
+      0
+    ],
+    "first_load_memory_increase_range": [
+      14218336,
+      21277920
+    ],
+    "first_load_memory_peak_range": [
+      0,
+      7059584
+    ],
+    "warm_load_memory_increase_range": [
+      0,
+      976768
+    ],
+    "warm_load_memory_peak_range": [
+      0,
+      7884608
+    ],
+    "inference_memory_increase_range": [
+      0,
+      0
+    ],
+    "inference_memory_peak_range": [
+      0,
+      7976304
+    ],
+    "all_compile_times": [],
+    "all_first_load_times": [
+      64635
+    ],
+    "all_warm_load_times": [
+      49758
+    ],
+    "all_inference_times": [
+      257,
+      54,
+      48,
+      34,
+      343,
+      36,
+      33,
+      52,
+      34,
+      33,
+      34,
+      287,
+      66,
+      61,
+      98,
+      71,
+      61,
+      56,
+      57,
+      55,
+      57,
+      58,
+      57,
+      57,
+      56,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      59,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      56,
+      56,
+      57,
+      56,
+      56,
+      55,
+      55,
+      55,
+      60,
+      57,
+      55,
+      55,
+      56,
+      56,
+      55,
+      55,
+      55,
+      56,
+      55,
+      56,
+      55,
+      55,
+      65,
+      63,
+      64,
+      56,
+      57,
+      55,
+      55,
+      56,
+      55,
+      56,
+      54,
+      56,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      60,
+      57,
+      55,
+      54,
+      56,
+      115,
+      68,
+      60,
+      56,
+      57,
+      55,
+      55,
+      55,
+      55,
+      54,
+      54,
+      55,
+      55,
+      54,
+      56,
+      56
+    ]
+  },
+  "execution_detail": [
+    {
+      "name": "signal_QuantizeLinear",
+      "type": "QuantizeLinear",
+      "compute_unit": "CPU",
+      "execution_time": 9,
+      "execution_cycles": 0
+    },
+    {
+      "name": "Transpose",
+      "type": "Transpose",
+      "compute_unit": "CPU",
+      "execution_time": 10,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_0_first_token_1",
+      "type": "QLinearConv",
+      "compute_unit": "CPU",
+      "execution_time": 14,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_0_second_token_4",
+      "type": "QLinearConv",
+      "compute_unit": "CPU",
+      "execution_time": 13,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/encoder/encoder.0/Conv_output_0_DequantizeLinear",
+      "type": "DequantizeLinear",
+      "compute_unit": "CPU",
+      "execution_time": 7,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/encoder/encoder.1/Relu_output_0_QuantizeLinear",
+      "type": "QuantizeLinear",
+      "compute_unit": "CPU",
+      "execution_time": 10,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_2_first_token_8",
+      "type": "QLinearConv",
+      "compute_unit": "CPU",
+      "execution_time": 20,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_2_second_token_11",
+      "type": "QLinearConv",
+      "compute_unit": "CPU",
+      "execution_time": 12,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/encoder/encoder.2/Conv_output_0_DequantizeLinear",
+      "type": "DequantizeLinear",
+      "compute_unit": "CPU",
+      "execution_time": 8,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/encoder/encoder.3/Relu_output_0_QuantizeLinear",
+      "type": "QuantizeLinear",
+      "compute_unit": "CPU",
+      "execution_time": 8,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_4_first_token_15",
+      "type": "QLinearConv",
+      "compute_unit": "CPU",
+      "execution_time": 12,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_4_second_token_18",
+      "type": "QLinearConv",
+      "compute_unit": "CPU",
+      "execution_time": 12,
+      "execution_cycles": 0
+    },
+    {
+      "name": "Transpose_token_17",
+      "type": "Transpose",
+      "compute_unit": "CPU",
+      "execution_time": 10,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/encoder/encoder.4/Conv_output_0_DequantizeLinear",
+      "type": "DequantizeLinear",
+      "compute_unit": "CPU",
+      "execution_time": 7,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/encoder/encoder.5/Relu",
+      "type": "Relu",
+      "compute_unit": "CPU",
+      "execution_time": 6,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/ReduceMean",
+      "type": "ReduceMean",
+      "compute_unit": "CPU",
+      "execution_time": 8,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/ReduceMean_output_0_QuantizeLinear",
+      "type": "QuantizeLinear",
+      "compute_unit": "CPU",
+      "execution_time": 7,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/head/Gemm",
+      "type": "QGemm",
+      "compute_unit": "CPU",
+      "execution_time": 9,
+      "execution_cycles": 0
+    },
+    {
+      "name": "logits_DequantizeLinear",
+      "type": "DequantizeLinear",
+      "compute_unit": "CPU",
+      "execution_time": 7,
+      "execution_cycles": 0
+    }
+  ]
+}

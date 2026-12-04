@@ -1,0 +1,190 @@
+{
+  "execution_summary": {
+    "estimated_inference_time": 52,
+    "estimated_inference_peak_memory": 108822528,
+    "first_load_time": 47128,
+    "first_load_peak_memory": 86106112,
+    "warm_load_time": 19385,
+    "warm_load_peak_memory": 99024896,
+    "compile_time": 0,
+    "compile_peak_memory": 0,
+    "compile_memory_increase_range": [
+      0,
+      0
+    ],
+    "compile_memory_peak_range": [
+      0,
+      0
+    ],
+    "first_load_memory_increase_range": [
+      11552960,
+      18388128
+    ],
+    "first_load_memory_peak_range": [
+      0,
+      6835168
+    ],
+    "warm_load_memory_increase_range": [
+      0,
+      6650576
+    ],
+    "warm_load_memory_peak_range": [
+      0,
+      7169664
+    ],
+    "inference_memory_increase_range": [
+      0,
+      329424
+    ],
+    "inference_memory_peak_range": [
+      0,
+      7061472
+    ],
+    "all_compile_times": [],
+    "all_first_load_times": [
+      47128
+    ],
+    "all_warm_load_times": [
+      19385
+    ],
+    "all_inference_times": [
+      3969,
+      89,
+      64,
+      63,
+      124,
+      70,
+      63,
+      62,
+      60,
+      53,
+      52,
+      234,
+      61,
+      56,
+      55,
+      55,
+      55,
+      76,
+      57,
+      56,
+      56,
+      54,
+      55,
+      54,
+      54,
+      53,
+      54,
+      55,
+      54,
+      53,
+      53,
+      53,
+      53,
+      60,
+      53,
+      54,
+      54,
+      53,
+      53,
+      84,
+      53,
+      53,
+      52,
+      53,
+      53,
+      53,
+      52,
+      52,
+      53,
+      57,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      52,
+      53,
+      53,
+      54,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      53,
+      52,
+      53,
+      130,
+      93,
+      68,
+      64,
+      64,
+      67,
+      64,
+      64,
+      64,
+      64,
+      64,
+      63,
+      63,
+      64,
+      63,
+      64,
+      64,
+      63,
+      64,
+      64,
+      64,
+      78,
+      65,
+      64
+    ]
+  },
+  "execution_detail": [
+    {
+      "name": "/encoder/encoder.0/Conv",
+      "type": "FusedConv",
+      "compute_unit": "CPU",
+      "execution_time": 20,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/encoder/encoder.2/Conv",
+      "type": "FusedConv",
+      "compute_unit": "CPU",
+      "execution_time": 27,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/encoder/encoder.4/Conv",
+      "type": "FusedConv",
+      "compute_unit": "CPU",
+      "execution_time": 37,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/ReduceMean",
+      "type": "ReduceMean",
+      "compute_unit": "CPU",
+      "execution_time": 6,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/head/Gemm",
+      "type": "Gemm",
+      "compute_unit": "CPU",
+      "execution_time": 6,
+      "execution_cycles": 0
+    }
+  ]
+}

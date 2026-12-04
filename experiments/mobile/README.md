@@ -40,6 +40,9 @@ All arms, confusion matrices, per-class recall, file sizes, build costs and fail
 retained. This initial study is clean-input classification, not the existing stress-suite
 study, live sensor acquisition, or an adaptive event-detection experiment.
 
+[First Qualcomm real-device pilot](../../docs/qualcomm-pilot.md) records six successful
+compiles and six CPU profiles. Full labeled quality/repetition results are still pending.
+
 ## Verification record
 
 [Build/run evidence and APK SHA-256](validation.json) records the successful cloud builds,

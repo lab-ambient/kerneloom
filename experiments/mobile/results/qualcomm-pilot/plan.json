@@ -1,0 +1,949 @@
+{
+  "version": 1,
+  "bundle_sha256": "1c563f551ce53dbf7630447d9601926bdc9fd1d9a182db0ea444b7c904b41b00",
+  "device": "Samsung Galaxy S24 (Family)",
+  "backend": "onnx_cpu",
+  "compile_options": "--target_runtime onnx --compute_unit cpu",
+  "inference_options": "--compute_unit cpu",
+  "chunk_size": 256,
+  "cases": [
+    {
+      "id": "cnn-seed-7--fp32",
+      "build_status": "ready",
+      "build_error": null,
+      "tasks": [
+        {
+          "key": "compile",
+          "kind": "compile"
+        },
+        {
+          "key": "profile-0",
+          "kind": "profile",
+          "round": 0
+        },
+        {
+          "key": "profile-1",
+          "kind": "profile",
+          "round": 1
+        },
+        {
+          "key": "profile-2",
+          "kind": "profile",
+          "round": 2
+        },
+        {
+          "key": "profile-3",
+          "kind": "profile",
+          "round": 3
+        },
+        {
+          "key": "profile-4",
+          "kind": "profile",
+          "round": 4
+        },
+        {
+          "key": "validation-0",
+          "kind": "quality",
+          "split": "validation",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "validation-256",
+          "kind": "quality",
+          "split": "validation",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "validation-512",
+          "kind": "quality",
+          "split": "validation",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "validation-768",
+          "kind": "quality",
+          "split": "validation",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "validation-1024",
+          "kind": "quality",
+          "split": "validation",
+          "start": 1024,
+          "end": 1109
+        },
+        {
+          "key": "test-0",
+          "kind": "quality",
+          "split": "test",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "test-256",
+          "kind": "quality",
+          "split": "test",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "test-512",
+          "kind": "quality",
+          "split": "test",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "test-768",
+          "kind": "quality",
+          "split": "test",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "test-1024",
+          "kind": "quality",
+          "split": "test",
+          "start": 1024,
+          "end": 1280
+        },
+        {
+          "key": "test-1280",
+          "kind": "quality",
+          "split": "test",
+          "start": 1280,
+          "end": 1536
+        },
+        {
+          "key": "test-1536",
+          "kind": "quality",
+          "split": "test",
+          "start": 1536,
+          "end": 1792
+        },
+        {
+          "key": "test-1792",
+          "kind": "quality",
+          "split": "test",
+          "start": 1792,
+          "end": 2048
+        },
+        {
+          "key": "test-2048",
+          "kind": "quality",
+          "split": "test",
+          "start": 2048,
+          "end": 2304
+        },
+        {
+          "key": "test-2304",
+          "kind": "quality",
+          "split": "test",
+          "start": 2304,
+          "end": 2560
+        },
+        {
+          "key": "test-2560",
+          "kind": "quality",
+          "split": "test",
+          "start": 2560,
+          "end": 2816
+        },
+        {
+          "key": "test-2816",
+          "kind": "quality",
+          "split": "test",
+          "start": 2816,
+          "end": 2947
+        }
+      ]
+    },
+    {
+      "id": "cnn-seed-7--direct_dynamic_int8",
+      "build_status": "ready",
+      "build_error": null,
+      "tasks": [
+        {
+          "key": "compile",
+          "kind": "compile"
+        },
+        {
+          "key": "profile-0",
+          "kind": "profile",
+          "round": 0
+        },
+        {
+          "key": "profile-1",
+          "kind": "profile",
+          "round": 1
+        },
+        {
+          "key": "profile-2",
+          "kind": "profile",
+          "round": 2
+        },
+        {
+          "key": "profile-3",
+          "kind": "profile",
+          "round": 3
+        },
+        {
+          "key": "profile-4",
+          "kind": "profile",
+          "round": 4
+        },
+        {
+          "key": "validation-0",
+          "kind": "quality",
+          "split": "validation",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "validation-256",
+          "kind": "quality",
+          "split": "validation",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "validation-512",
+          "kind": "quality",
+          "split": "validation",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "validation-768",
+          "kind": "quality",
+          "split": "validation",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "validation-1024",
+          "kind": "quality",
+          "split": "validation",
+          "start": 1024,
+          "end": 1109
+        },
+        {
+          "key": "test-0",
+          "kind": "quality",
+          "split": "test",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "test-256",
+          "kind": "quality",
+          "split": "test",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "test-512",
+          "kind": "quality",
+          "split": "test",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "test-768",
+          "kind": "quality",
+          "split": "test",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "test-1024",
+          "kind": "quality",
+          "split": "test",
+          "start": 1024,
+          "end": 1280
+        },
+        {
+          "key": "test-1280",
+          "kind": "quality",
+          "split": "test",
+          "start": 1280,
+          "end": 1536
+        },
+        {
+          "key": "test-1536",
+          "kind": "quality",
+          "split": "test",
+          "start": 1536,
+          "end": 1792
+        },
+        {
+          "key": "test-1792",
+          "kind": "quality",
+          "split": "test",
+          "start": 1792,
+          "end": 2048
+        },
+        {
+          "key": "test-2048",
+          "kind": "quality",
+          "split": "test",
+          "start": 2048,
+          "end": 2304
+        },
+        {
+          "key": "test-2304",
+          "kind": "quality",
+          "split": "test",
+          "start": 2304,
+          "end": 2560
+        },
+        {
+          "key": "test-2560",
+          "kind": "quality",
+          "split": "test",
+          "start": 2560,
+          "end": 2816
+        },
+        {
+          "key": "test-2816",
+          "kind": "quality",
+          "split": "test",
+          "start": 2816,
+          "end": 2947
+        }
+      ]
+    },
+    {
+      "id": "cnn-seed-7--direct_static_qdq",
+      "build_status": "ready",
+      "build_error": null,
+      "tasks": [
+        {
+          "key": "compile",
+          "kind": "compile"
+        },
+        {
+          "key": "profile-0",
+          "kind": "profile",
+          "round": 0
+        },
+        {
+          "key": "profile-1",
+          "kind": "profile",
+          "round": 1
+        },
+        {
+          "key": "profile-2",
+          "kind": "profile",
+          "round": 2
+        },
+        {
+          "key": "profile-3",
+          "kind": "profile",
+          "round": 3
+        },
+        {
+          "key": "profile-4",
+          "kind": "profile",
+          "round": 4
+        },
+        {
+          "key": "validation-0",
+          "kind": "quality",
+          "split": "validation",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "validation-256",
+          "kind": "quality",
+          "split": "validation",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "validation-512",
+          "kind": "quality",
+          "split": "validation",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "validation-768",
+          "kind": "quality",
+          "split": "validation",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "validation-1024",
+          "kind": "quality",
+          "split": "validation",
+          "start": 1024,
+          "end": 1109
+        },
+        {
+          "key": "test-0",
+          "kind": "quality",
+          "split": "test",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "test-256",
+          "kind": "quality",
+          "split": "test",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "test-512",
+          "kind": "quality",
+          "split": "test",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "test-768",
+          "kind": "quality",
+          "split": "test",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "test-1024",
+          "kind": "quality",
+          "split": "test",
+          "start": 1024,
+          "end": 1280
+        },
+        {
+          "key": "test-1280",
+          "kind": "quality",
+          "split": "test",
+          "start": 1280,
+          "end": 1536
+        },
+        {
+          "key": "test-1536",
+          "kind": "quality",
+          "split": "test",
+          "start": 1536,
+          "end": 1792
+        },
+        {
+          "key": "test-1792",
+          "kind": "quality",
+          "split": "test",
+          "start": 1792,
+          "end": 2048
+        },
+        {
+          "key": "test-2048",
+          "kind": "quality",
+          "split": "test",
+          "start": 2048,
+          "end": 2304
+        },
+        {
+          "key": "test-2304",
+          "kind": "quality",
+          "split": "test",
+          "start": 2304,
+          "end": 2560
+        },
+        {
+          "key": "test-2560",
+          "kind": "quality",
+          "split": "test",
+          "start": 2560,
+          "end": 2816
+        },
+        {
+          "key": "test-2816",
+          "kind": "quality",
+          "split": "test",
+          "start": 2816,
+          "end": 2947
+        }
+      ]
+    },
+    {
+      "id": "cnn-seed-7--svd_fp32",
+      "build_status": "failed",
+      "build_error": "ContractError: no factorization meets the energy and parameter-reduction requirements",
+      "tasks": []
+    },
+    {
+      "id": "cnn-seed-7--weighted_fp32",
+      "build_status": "ready",
+      "build_error": null,
+      "tasks": [
+        {
+          "key": "compile",
+          "kind": "compile"
+        },
+        {
+          "key": "profile-0",
+          "kind": "profile",
+          "round": 0
+        },
+        {
+          "key": "profile-1",
+          "kind": "profile",
+          "round": 1
+        },
+        {
+          "key": "profile-2",
+          "kind": "profile",
+          "round": 2
+        },
+        {
+          "key": "profile-3",
+          "kind": "profile",
+          "round": 3
+        },
+        {
+          "key": "profile-4",
+          "kind": "profile",
+          "round": 4
+        },
+        {
+          "key": "validation-0",
+          "kind": "quality",
+          "split": "validation",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "validation-256",
+          "kind": "quality",
+          "split": "validation",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "validation-512",
+          "kind": "quality",
+          "split": "validation",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "validation-768",
+          "kind": "quality",
+          "split": "validation",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "validation-1024",
+          "kind": "quality",
+          "split": "validation",
+          "start": 1024,
+          "end": 1109
+        },
+        {
+          "key": "test-0",
+          "kind": "quality",
+          "split": "test",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "test-256",
+          "kind": "quality",
+          "split": "test",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "test-512",
+          "kind": "quality",
+          "split": "test",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "test-768",
+          "kind": "quality",
+          "split": "test",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "test-1024",
+          "kind": "quality",
+          "split": "test",
+          "start": 1024,
+          "end": 1280
+        },
+        {
+          "key": "test-1280",
+          "kind": "quality",
+          "split": "test",
+          "start": 1280,
+          "end": 1536
+        },
+        {
+          "key": "test-1536",
+          "kind": "quality",
+          "split": "test",
+          "start": 1536,
+          "end": 1792
+        },
+        {
+          "key": "test-1792",
+          "kind": "quality",
+          "split": "test",
+          "start": 1792,
+          "end": 2048
+        },
+        {
+          "key": "test-2048",
+          "kind": "quality",
+          "split": "test",
+          "start": 2048,
+          "end": 2304
+        },
+        {
+          "key": "test-2304",
+          "kind": "quality",
+          "split": "test",
+          "start": 2304,
+          "end": 2560
+        },
+        {
+          "key": "test-2560",
+          "kind": "quality",
+          "split": "test",
+          "start": 2560,
+          "end": 2816
+        },
+        {
+          "key": "test-2816",
+          "kind": "quality",
+          "split": "test",
+          "start": 2816,
+          "end": 2947
+        }
+      ]
+    },
+    {
+      "id": "cnn-seed-7--weighted_dynamic_int8",
+      "build_status": "ready",
+      "build_error": null,
+      "tasks": [
+        {
+          "key": "compile",
+          "kind": "compile"
+        },
+        {
+          "key": "profile-0",
+          "kind": "profile",
+          "round": 0
+        },
+        {
+          "key": "profile-1",
+          "kind": "profile",
+          "round": 1
+        },
+        {
+          "key": "profile-2",
+          "kind": "profile",
+          "round": 2
+        },
+        {
+          "key": "profile-3",
+          "kind": "profile",
+          "round": 3
+        },
+        {
+          "key": "profile-4",
+          "kind": "profile",
+          "round": 4
+        },
+        {
+          "key": "validation-0",
+          "kind": "quality",
+          "split": "validation",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "validation-256",
+          "kind": "quality",
+          "split": "validation",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "validation-512",
+          "kind": "quality",
+          "split": "validation",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "validation-768",
+          "kind": "quality",
+          "split": "validation",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "validation-1024",
+          "kind": "quality",
+          "split": "validation",
+          "start": 1024,
+          "end": 1109
+        },
+        {
+          "key": "test-0",
+          "kind": "quality",
+          "split": "test",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "test-256",
+          "kind": "quality",
+          "split": "test",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "test-512",
+          "kind": "quality",
+          "split": "test",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "test-768",
+          "kind": "quality",
+          "split": "test",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "test-1024",
+          "kind": "quality",
+          "split": "test",
+          "start": 1024,
+          "end": 1280
+        },
+        {
+          "key": "test-1280",
+          "kind": "quality",
+          "split": "test",
+          "start": 1280,
+          "end": 1536
+        },
+        {
+          "key": "test-1536",
+          "kind": "quality",
+          "split": "test",
+          "start": 1536,
+          "end": 1792
+        },
+        {
+          "key": "test-1792",
+          "kind": "quality",
+          "split": "test",
+          "start": 1792,
+          "end": 2048
+        },
+        {
+          "key": "test-2048",
+          "kind": "quality",
+          "split": "test",
+          "start": 2048,
+          "end": 2304
+        },
+        {
+          "key": "test-2304",
+          "kind": "quality",
+          "split": "test",
+          "start": 2304,
+          "end": 2560
+        },
+        {
+          "key": "test-2560",
+          "kind": "quality",
+          "split": "test",
+          "start": 2560,
+          "end": 2816
+        },
+        {
+          "key": "test-2816",
+          "kind": "quality",
+          "split": "test",
+          "start": 2816,
+          "end": 2947
+        }
+      ]
+    },
+    {
+      "id": "cnn-seed-7--weighted_static_qdq",
+      "build_status": "ready",
+      "build_error": null,
+      "tasks": [
+        {
+          "key": "compile",
+          "kind": "compile"
+        },
+        {
+          "key": "profile-0",
+          "kind": "profile",
+          "round": 0
+        },
+        {
+          "key": "profile-1",
+          "kind": "profile",
+          "round": 1
+        },
+        {
+          "key": "profile-2",
+          "kind": "profile",
+          "round": 2
+        },
+        {
+          "key": "profile-3",
+          "kind": "profile",
+          "round": 3
+        },
+        {
+          "key": "profile-4",
+          "kind": "profile",
+          "round": 4
+        },
+        {
+          "key": "validation-0",
+          "kind": "quality",
+          "split": "validation",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "validation-256",
+          "kind": "quality",
+          "split": "validation",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "validation-512",
+          "kind": "quality",
+          "split": "validation",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "validation-768",
+          "kind": "quality",
+          "split": "validation",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "validation-1024",
+          "kind": "quality",
+          "split": "validation",
+          "start": 1024,
+          "end": 1109
+        },
+        {
+          "key": "test-0",
+          "kind": "quality",
+          "split": "test",
+          "start": 0,
+          "end": 256
+        },
+        {
+          "key": "test-256",
+          "kind": "quality",
+          "split": "test",
+          "start": 256,
+          "end": 512
+        },
+        {
+          "key": "test-512",
+          "kind": "quality",
+          "split": "test",
+          "start": 512,
+          "end": 768
+        },
+        {
+          "key": "test-768",
+          "kind": "quality",
+          "split": "test",
+          "start": 768,
+          "end": 1024
+        },
+        {
+          "key": "test-1024",
+          "kind": "quality",
+          "split": "test",
+          "start": 1024,
+          "end": 1280
+        },
+        {
+          "key": "test-1280",
+          "kind": "quality",
+          "split": "test",
+          "start": 1280,
+          "end": 1536
+        },
+        {
+          "key": "test-1536",
+          "kind": "quality",
+          "split": "test",
+          "start": 1536,
+          "end": 1792
+        },
+        {
+          "key": "test-1792",
+          "kind": "quality",
+          "split": "test",
+          "start": 1792,
+          "end": 2048
+        },
+        {
+          "key": "test-2048",
+          "kind": "quality",
+          "split": "test",
+          "start": 2048,
+          "end": 2304
+        },
+        {
+          "key": "test-2304",
+          "kind": "quality",
+          "split": "test",
+          "start": 2304,
+          "end": 2560
+        },
+        {
+          "key": "test-2560",
+          "kind": "quality",
+          "split": "test",
+          "start": 2560,
+          "end": 2816
+        },
+        {
+          "key": "test-2816",
+          "kind": "quality",
+          "split": "test",
+          "start": 2816,
+          "end": 2947
+        }
+      ]
+    }
+  ],
+  "maximum_jobs": 138,
+  "scope": "Same source graphs and options for all arms; vendor compilation is not a Kerneloom kernel. NPU requests may fall back; inspect raw layer placement. Profiling and labeled evaluation are separate jobs."
+}

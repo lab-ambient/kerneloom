@@ -80,7 +80,7 @@
   ],
   "core_validation": "176 passed, 1 optional SDK test skipped in core environment; all 15 mobile tests passed with pinned qai-hub 0.59.0 installed",
   "physical_android": "not run; phone not connected",
-  "qualcomm_hardware": "not run; repository secret is present but Qualcomm API authentication was rejected; zero hardware jobs submitted",
+  "qualcomm_hardware": "First real-device CPU pilot completed: six compile and six profile jobs succeeded on Samsung Galaxy S24 (Family). Full quality/repeated-profile panel continuing; no final superiority claim.",
   "energy_and_battery": "not measured",
   "previous_validation": {
     "checked_on": "2026-12-03",
@@ -113,8 +113,13 @@
   "portability_limit": "Changing cloud CPU workers increased incompatible weighted-quantized candidates from 1 (run 47279285233) to 14 (latest run). Reduced-range weights did not establish portability. Exact kernel-level root cause unproven. Direct ORT controls passed the latest smoke check. No general weighted-quantized deployment claim.",
   "cloud_authentication": {
     "checked_on": "2026-12-04",
-    "initial_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47281535686",
-    "format_preflight": "https://github.com/lab-ambient/kerneloom/actions/runs/47281753936",
-    "result": "Qualcomm rejected authentication. Secret present; no surrounding whitespace or embedded CLI command detected. No secret contents logged. Current account token must be updated before device listing/submission."
+    "run": "https://github.com/lab-ambient/kerneloom/actions/runs/47282294357",
+    "result": "Authenticated; 77 device entries available; no HONOR entry in returned catalog."
+  },
+  "cloud_pilot": {
+    "evidence": "docs/qualcomm-pilot.md",
+    "successful_service_jobs": 12,
+    "full_panel_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47283924025",
+    "complete_comparison": false
   }
 }

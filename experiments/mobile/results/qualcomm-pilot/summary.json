@@ -1,0 +1,71 @@
+{
+  "checked_on": "2026-12-04",
+  "dataset": "uci-har",
+  "model": "cnn-seed-7",
+  "device": "Device(name='Samsung Galaxy S24 (Family)', os='14', attributes=['os:android', 'framework:tflite', 'framework:onnx', 'abi:aarch64-android', 'vendor:samsung', 'format:phone', 'chipset:qualcomm-snapdragon-8gen3', 'chipset:sm8650', 'hexagon:v75', 'soc-model:57', 'num-htp-cores:1', 'htp-supports-fp16:true', 'htp-supports-weight-sharing:true', 'framework:qnn'])",
+  "backend": "onnx_cpu",
+  "source_bundle_run": 47279986914,
+  "pilot_run": 47282454296,
+  "continuation_run": 47283924025,
+  "successful_service_jobs": 12,
+  "complete_comparison": false,
+  "labeled_quality_evaluated": false,
+  "rows": [
+    {
+      "case": "cnn-seed-7--fp32",
+      "vendor_estimated_inference_us": 52,
+      "compute_units": [
+        "CPU"
+      ],
+      "profile_job": "jgkwmx2yg",
+      "compiled_bytes": 203675
+    },
+    {
+      "case": "cnn-seed-7--direct_dynamic_int8",
+      "vendor_estimated_inference_us": 53,
+      "compute_units": [
+        "CPU"
+      ],
+      "profile_job": "j5qxoql7p",
+      "compiled_bytes": 202437
+    },
+    {
+      "case": "cnn-seed-7--direct_static_qdq",
+      "vendor_estimated_inference_us": 31,
+      "compute_units": [
+        "CPU"
+      ],
+      "profile_job": "jgl9rmyeg",
+      "compiled_bytes": 51794
+    },
+    {
+      "case": "cnn-seed-7--weighted_fp32",
+      "vendor_estimated_inference_us": 39,
+      "compute_units": [
+        "CPU"
+      ],
+      "profile_job": "j569l48v5",
+      "compiled_bytes": 90880
+    },
+    {
+      "case": "cnn-seed-7--weighted_dynamic_int8",
+      "vendor_estimated_inference_us": 40,
+      "compute_units": [
+        "CPU"
+      ],
+      "profile_job": "jp3l20zxp",
+      "compiled_bytes": 89652
+    },
+    {
+      "case": "cnn-seed-7--weighted_static_qdq",
+      "vendor_estimated_inference_us": 33,
+      "compute_units": [
+        "CPU"
+      ],
+      "profile_job": "j5w0n6lzp",
+      "compiled_bytes": 26484
+    }
+  ],
+  "scope": "One profile job per executable candidate on the first validation input; vendor estimated inference microseconds, not paired statistical evidence. Service runtime is Qualcomm-managed; not assumed identical to pinned local ORT. No superiority, peak-RAM reduction, energy, NPU or HONOR measurements claimed.",
+  "omitted_artifacts": "Compiled binaries remain in the Actions qualcomm-state artifact; hashes and sizes are retained in state.json."
+}

@@ -1,0 +1,211 @@
+{
+  "execution_summary": {
+    "estimated_inference_time": 40,
+    "estimated_inference_peak_memory": 110575616,
+    "first_load_time": 56727,
+    "first_load_peak_memory": 95510528,
+    "warm_load_time": 27615,
+    "warm_load_peak_memory": 106639360,
+    "compile_time": 0,
+    "compile_peak_memory": 0,
+    "compile_memory_increase_range": [
+      0,
+      0
+    ],
+    "compile_memory_peak_range": [
+      0,
+      0
+    ],
+    "first_load_memory_increase_range": [
+      1131728,
+      8314704
+    ],
+    "first_load_memory_peak_range": [
+      0,
+      7182976
+    ],
+    "warm_load_memory_increase_range": [
+      0,
+      842208
+    ],
+    "warm_load_memory_peak_range": [
+      0,
+      8221808
+    ],
+    "inference_memory_increase_range": [
+      0,
+      326800
+    ],
+    "inference_memory_peak_range": [
+      0,
+      7789728
+    ],
+    "all_compile_times": [],
+    "all_first_load_times": [
+      56727
+    ],
+    "all_warm_load_times": [
+      27615
+    ],
+    "all_inference_times": [
+      286,
+      57,
+      46,
+      45,
+      91,
+      43,
+      40,
+      40,
+      40,
+      40,
+      49,
+      260,
+      65,
+      45,
+      44,
+      43,
+      42,
+      42,
+      59,
+      43,
+      42,
+      42,
+      50,
+      44,
+      42,
+      42,
+      48,
+      42,
+      41,
+      41,
+      41,
+      41,
+      41,
+      42,
+      46,
+      42,
+      42,
+      42,
+      72,
+      44,
+      42,
+      41,
+      41,
+      41,
+      41,
+      41,
+      42,
+      41,
+      42,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      49,
+      44,
+      42,
+      42,
+      41,
+      42,
+      42,
+      42,
+      42,
+      41,
+      42,
+      41,
+      41,
+      41,
+      42,
+      41,
+      41,
+      41,
+      42,
+      42,
+      41,
+      41,
+      41,
+      42,
+      41,
+      41,
+      41,
+      42,
+      41,
+      42,
+      41,
+      42,
+      41,
+      42,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41
+    ]
+  },
+  "execution_detail": [
+    {
+      "name": "kerneloom_rank_0_first",
+      "type": "Conv",
+      "compute_unit": "CPU",
+      "execution_time": 19,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_0_second",
+      "type": "FusedConv",
+      "compute_unit": "CPU",
+      "execution_time": 13,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_2_first",
+      "type": "Conv",
+      "compute_unit": "CPU",
+      "execution_time": 38,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_2_second",
+      "type": "FusedConv",
+      "compute_unit": "CPU",
+      "execution_time": 17,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_4_first",
+      "type": "Conv",
+      "compute_unit": "CPU",
+      "execution_time": 20,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_4_second",
+      "type": "FusedConv",
+      "compute_unit": "CPU",
+      "execution_time": 10,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/ReduceMean",
+      "type": "ReduceMean",
+      "compute_unit": "CPU",
+      "execution_time": 9,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/head/Gemm_MatMul_quant",
+      "type": "DynamicQuantizeMatMul",
+      "compute_unit": "CPU",
+      "execution_time": 11,
+      "execution_cycles": 0
+    }
+  ]
+}

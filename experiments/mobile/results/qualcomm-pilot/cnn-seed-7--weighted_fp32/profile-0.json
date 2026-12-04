@@ -1,0 +1,211 @@
+{
+  "execution_summary": {
+    "estimated_inference_time": 39,
+    "estimated_inference_peak_memory": 109039616,
+    "first_load_time": 67569,
+    "first_load_peak_memory": 104652800,
+    "warm_load_time": 45207,
+    "warm_load_peak_memory": 107229184,
+    "compile_time": 0,
+    "compile_peak_memory": 0,
+    "compile_memory_increase_range": [
+      0,
+      0
+    ],
+    "compile_memory_peak_range": [
+      0,
+      0
+    ],
+    "first_load_memory_increase_range": [
+      20954336,
+      28002928
+    ],
+    "first_load_memory_peak_range": [
+      27688960,
+      34737552
+    ],
+    "warm_load_memory_increase_range": [
+      0,
+      1031376
+    ],
+    "warm_load_memory_peak_range": [
+      0,
+      7339024
+    ],
+    "inference_memory_increase_range": [
+      0,
+      191696
+    ],
+    "inference_memory_peak_range": [
+      0,
+      7227840
+    ],
+    "all_compile_times": [],
+    "all_first_load_times": [
+      67569
+    ],
+    "all_warm_load_times": [
+      45207
+    ],
+    "all_inference_times": [
+      277,
+      51,
+      45,
+      44,
+      44,
+      43,
+      44,
+      43,
+      43,
+      44,
+      44,
+      205,
+      48,
+      42,
+      55,
+      40,
+      41,
+      41,
+      52,
+      41,
+      40,
+      40,
+      40,
+      40,
+      39,
+      39,
+      39,
+      40,
+      40,
+      39,
+      39,
+      39,
+      39,
+      39,
+      45,
+      40,
+      39,
+      39,
+      39,
+      40,
+      47,
+      41,
+      40,
+      40,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      46,
+      40,
+      39,
+      39,
+      39,
+      39,
+      39,
+      40,
+      39,
+      40,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      45,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      40,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      63,
+      48,
+      41,
+      40,
+      39,
+      40,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39
+    ]
+  },
+  "execution_detail": [
+    {
+      "name": "kerneloom_rank_0_first",
+      "type": "Conv",
+      "compute_unit": "CPU",
+      "execution_time": 16,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_0_second",
+      "type": "FusedConv",
+      "compute_unit": "CPU",
+      "execution_time": 14,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_2_first",
+      "type": "Conv",
+      "compute_unit": "CPU",
+      "execution_time": 50,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_2_second",
+      "type": "FusedConv",
+      "compute_unit": "CPU",
+      "execution_time": 21,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_4_first",
+      "type": "Conv",
+      "compute_unit": "CPU",
+      "execution_time": 19,
+      "execution_cycles": 0
+    },
+    {
+      "name": "kerneloom_rank_4_second",
+      "type": "FusedConv",
+      "compute_unit": "CPU",
+      "execution_time": 13,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/ReduceMean",
+      "type": "ReduceMean",
+      "compute_unit": "CPU",
+      "execution_time": 13,
+      "execution_cycles": 0
+    },
+    {
+      "name": "/head/Gemm",
+      "type": "Gemm",
+      "compute_unit": "CPU",
+      "execution_time": 13,
+      "execution_cycles": 0
+    }
+  ]
+}
