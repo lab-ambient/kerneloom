@@ -1,0 +1,33 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47286680260",
+  "bundle_sha256": "1c563f551ce53dbf7630447d9601926bdc9fd1d9a182db0ea444b7c904b41b00",
+  "dataset": "uci-har",
+  "job_statuses": {
+    "done": 48
+  },
+  "reported_compute_units": [
+    "CPU"
+  ],
+  "collector_sdk": "0.59.0",
+  "report_commit": "ba80ac9b8c3015cf4c54dd5da52c93095002efa9",
+  "device": "Device(name='Samsung Galaxy S24 (Family)', os='14', attributes=['os:android', 'framework:tflite', 'framework:onnx', 'abi:aarch64-android', 'vendor:samsung', 'format:phone', 'chipset:qualcomm-snapdragon-8gen3', 'chipset:sm8650', 'hexagon:v75', 'soc-model:57', 'num-htp-cores:1', 'htp-supports-fp16:true', 'htp-supports-weight-sharing:true', 'framework:qnn'])",
+  "files": {
+    "cloud-state.tar.gz": {
+      "sha256": "232346935bd39343b33aed9be28ea4dd695d21c2aff1c7b47140f2766b49299f",
+      "bytes": 1108874
+    },
+    "collected.json.gz": {
+      "sha256": "740a84999cd60f3a098fee1505d2428aee50704aa5f5d9be6064f2f8008f45ea",
+      "bytes": 15326
+    },
+    "manifest.json.gz": {
+      "sha256": "216b944f2c4e7556870a67e3a7d601a5e39f75567742fc5d3b35e0fbf4165b84",
+      "bytes": 24283
+    },
+    "summary.json": {
+      "sha256": "43bb76b78011b9cf1b587f9905ff4154bfdac626f667906839170f3a98e72ecd",
+      "bytes": 20838
+    }
+  },
+  "scope": "Full cloud CPU panel. Every validation/test window retained. Five vendor profile jobs per executable arm. Collected output predictions and raw profiles allow score/timing recomputation without downloading source input tensors. The cloud-state archive preserves compiled models and raw output tensors. No energy or battery measurement."
+}

@@ -78,9 +78,9 @@
       "device_catalog_validation": "pending authenticated device listing"
     }
   ],
-  "core_validation": "176 passed, 1 optional SDK test skipped in core environment; all 15 mobile tests passed with pinned qai-hub 0.59.0 installed",
+  "core_validation": "188 passed, 1 optional SDK test skipped in core environment; 27 mobile/temporal tests passed with pinned SDK installed",
   "physical_android": "not run; phone not connected",
-  "qualcomm_hardware": "First real-device CPU pilot completed: six compile and six profile jobs succeeded on Samsung Galaxy S24 (Family). Full quality/repeated-profile panel continuing; no final superiority claim.",
+  "qualcomm_hardware": "Full original UCI HAR CNN seed-7 CPU panel completed: 48/48 service jobs, full validation/test outputs, five profiles per executable arm. Direct static QDQ selected; no general superiority. Three frozen temporal panels still running.",
   "energy_and_battery": "not measured",
   "previous_validation": {
     "checked_on": "2026-12-03",
@@ -119,7 +119,12 @@
   "cloud_pilot": {
     "evidence": "docs/qualcomm-pilot.md",
     "successful_service_jobs": 12,
-    "full_panel_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47283924025",
-    "complete_comparison": false
+    "full_panel_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47286680260",
+    "complete_comparison": true
+  },
+  "cloud_full_panel": {
+    "evidence": "docs/qualcomm-results.md",
+    "completed_jobs": 48,
+    "raw": "experiments/mobile/results/qualcomm-full/original-har7/index.json"
   }
 }

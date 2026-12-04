@@ -85,6 +85,8 @@ adds bounded, resumable compile/profile/inference jobs with complete failure rec
 emulator checks do not establish phone/NPU performance. A physical phone run or authenticated
 Qualcomm job is required. No measured energy or battery-life claim is made.
 
+**First full Snapdragon CPU panel:** 48 cloud jobs completed. Weighted low-rank FP32 and direct dynamic INT8 both reached 91.585% test accuracy; raw trace median latency was 40 versus 54 µs. Direct static QDQ was faster at 33 µs with 91.415% accuracy. Job ranges overlap; this is a measured trade-off, not general or statistically established superiority. [All results and raw records](docs/qualcomm-results.md).
+
 [Device experiment guide](experiments/mobile/README.md) ·
 [Build APKs](https://github.com/lab-ambient/kerneloom/actions/workflows/mobile.yml) ·
 [Qualcomm cloud workflow](https://github.com/lab-ambient/kerneloom/actions/workflows/qualcomm.yml)
