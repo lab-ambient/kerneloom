@@ -1,0 +1,34 @@
+name: reproduce-sequence-models
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: uv sync --locked
+      - name: Prepare frozen HAR and DSADS models and exact inputs without training
+        run: |
+          uv run python experiments/sequence-models/prepare.py --dataset uci-har --out artifacts/frozen-har
+          uv run python experiments/sequence-models/prepare.py --dataset dsads --out artifacts/frozen-dsads
+      - name: Run all HAR candidates and independent evaluation
+        run: uv run python experiments/sequence-models/run.py --source artifacts/frozen-har --out artifacts/sequence-har-study
+      - name: Run all DSADS candidates and independent evaluation
+        run: uv run python experiments/sequence-models/run.py --source artifacts/frozen-dsads --out artifacts/sequence-dsads-study
+      - name: Compress complete records
+        if: always()
+        run: |
+          find artifacts -path '*study/results.json' -exec gzip -k {} \;
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sequence-model-study
+          path: |
+            artifacts/sequence-har-study/results.json.gz
+            artifacts/sequence-dsads-study/results.json.gz
