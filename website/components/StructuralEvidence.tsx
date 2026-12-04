@@ -109,6 +109,11 @@ export function StructuralEvidence() {
         <Link className="text-link" href="/docs/sequence-results/">
           Inspect all {evidence.model_platform_cases} outcomes ↗
         </Link>
+        <p>
+          <Link className="text-link" href="/docs/qualcomm-results/">
+            Snapdragon CPU: full task quality and repeated timings ↗
+          </Link>
+        </p>
       </div>
     </section>
   );

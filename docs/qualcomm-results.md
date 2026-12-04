@@ -26,7 +26,7 @@ Each of the six executable arms has one compile job, five profiling jobs, all **
 
 Weighted low-rank FP32 and direct dynamic INT8 both classify **2,699/2,947** test windows correctly (**91.5847%**). Weighted FP32 has slightly higher macro F1 (91.6578% versus 91.6527%). Its aggregate raw trace median is **40 versus 54 µs: 25.93% lower latency**, or 1.35× the inverse-latency ratio. Vendor medians also favor it, 39 versus 53 µs. Test recall's largest class-level decrease against that direct control is 0.202 percentage points.
 
-This produces an additional empirical accuracy/latency trade-off point: lower measured median latency than direct FP32/dynamic INT8, higher accuracy than direct static QDQ. The weighted graph changes the convolution computation; it is not merely smaller weight storage. Direct dynamic INT8 quantizes supported MatMul/Gemm operations in this CPU recipe; the convolutions remain floating point, so it must not be described as a fully INT8 CNN.
+This produces an additional empirical accuracy/latency trade-off point: lower measured median latency than direct FP32/dynamic INT8, higher accuracy than direct static QDQ. The weighted graph reduces analytically counted convolution MACs from 1,815,552 to 824,832 (54.57%), while increasing the convolution count from three to six. These counts exclude pooling, activations and head operations. This is a compute-graph change, not merely smaller weight storage; the additional kernel boundaries help explain why a large MAC reduction need not beat direct static QDQ. Direct dynamic INT8 quantizes supported MatMul/Gemm operations in this CPU recipe; the convolutions remain floating point, so it must not be described as a fully INT8 CNN.
 
 ### What did not improve
 

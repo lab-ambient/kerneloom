@@ -1450,6 +1450,87 @@ Read the [stress suite contract](stress-testing.md) and the
 
 ---
 
+Source: https://lab-ambient.github.io/kerneloom/docs/mobile-host-results-v2/
+
+# Mobile experiment harness: Linux reference results (protocol v2)
+
+**These are Linux host measurements, not HONOR, Android NPU or Qualcomm cloud results.**
+
+[Source GitHub Actions run](https://github.com/lab-ambient/kerneloom/actions/runs/47277840453) · [Protocol](https://github.com/lab-ambient/kerneloom/blob/bfb2491086e5d5bab186fbc82dcdd2afc580ed6b/experiments/mobile/protocol.json) · [Reproduction and APK guide](../experiments/mobile/README.md)
+
+Protocol v2 uses matched reduced-range (7-bit range, INT8 storage) weights for all quantized controls and weighted candidates. Historical protocol-v1 records are retained [separately](mobile-host-results.md). Native CPU candidates exceeding host numerical tolerance are conservatively excluded by the reporting safeguard introduced after cross-platform validation. This is exploratory engineering evidence; zero host exclusions do not establish Android parity.
+
+Twelve frozen classifiers × seven fixed recipes = 84 planned cases. Every candidate failure is retained. Selection uses validation only; test outcomes cannot change it. The direct control is a fixed three-recipe pool, not the earlier 12-recipe tuned-ORT study. Public test subjects were used in earlier studies.
+
+The table shows validation-selected deployments. A faster candidate that fails held-out quality is not a successful deployment. All per-case metrics, confusion matrices, raw timing samples and bundle manifests are linked below.
+
+| Dataset / model | Direct recipe | Selected recipe | Direct / selected p50 | Size reduction | Selected test gate | Strict exploratory win |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| uci-har / attention-seed-19 | direct_dynamic_int8 | direct_dynamic_int8 | 1.000× | 0.00% | PASS | NO |
+| uci-har / attention-seed-7 | direct_dynamic_int8 | direct_dynamic_int8 | 1.000× | 0.00% | PASS | NO |
+| uci-har / cnn-seed-19 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| uci-har / cnn-seed-7 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| uci-har / tcn-seed-19 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| uci-har / tcn-seed-7 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| dsads / attention-seed-19 | direct_dynamic_int8 | direct_dynamic_int8 | 1.000× | 0.00% | PASS | NO |
+| dsads / attention-seed-7 | direct_dynamic_int8 | direct_dynamic_int8 | 1.000× | 0.00% | PASS | NO |
+| dsads / cnn-seed-19 | fp32 | weighted_fp32 | 1.236× | 47.12% | FAIL | NO |
+| dsads / cnn-seed-7 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| dsads / tcn-seed-19 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | FAIL | NO |
+| dsads / tcn-seed-7 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | FAIL | NO |
+
+**72/84 cases executed; 12 retained failures. 0 numerically incompatible cases excluded. 0 strict exploratory wins among the 12 selected model comparisons.**
+
+Strict exploratory wins require at least 10% smaller ONNX files, greater than 1.05× speedup in all five validation timing rounds, and passing clean test quality for both selected candidates. This is not independent held-out timing confirmation. Linux CPU frequency/scheduling are uncontrolled. No energy, battery, peak-RAM or physical sensor end-to-end benefit is established.
+
+- uci-har: [all 42 cases](../experiments/mobile/results/v2/host-uci-har.json), [lossless raw evidence](../experiments/mobile/results/v2/host-uci-har.raw.json.gz).
+- dsads: [all 42 cases](../experiments/mobile/results/v2/host-dsads.json), [lossless raw evidence](../experiments/mobile/results/v2/host-dsads.raw.json.gz).
+
+
+---
+
+Source: https://lab-ambient.github.io/kerneloom/docs/mobile-host-results/
+
+# Mobile experiment harness: Linux reference results
+
+**Historical protocol v1:** these records predate the reduced-range quantization protocol.
+Subsequent Android checks exposed weighted-QDQ cross-platform output discrepancies
+([diagnostic run](https://github.com/lab-ambient/kerneloom/actions/runs/47277031059)).
+Use these as retained host evidence, not evidence of portable quantized numerics.
+
+**These are Linux host measurements, not HONOR, Android NPU or Qualcomm cloud results.**
+
+[Source GitHub Actions run](https://github.com/lab-ambient/kerneloom/actions/runs/47275536851) · [Protocol](https://github.com/lab-ambient/kerneloom/blob/0d266ad/experiments/mobile/protocol.json) · [Reproduction and APK guide](../experiments/mobile/README.md)
+
+Twelve frozen classifiers × seven fixed recipes = 84 planned cases. Every candidate failure is retained. Selection uses validation only; test outcomes cannot change it. The direct control is a fixed three-recipe pool, not the earlier 12-recipe tuned-ORT study. Public test subjects were used in earlier studies.
+
+The table shows validation-selected deployments. A faster candidate that fails held-out quality is not a successful deployment. All per-case metrics, confusion matrices, raw timing samples and bundle manifests are linked below.
+
+| Dataset / model | Direct recipe | Selected recipe | Direct / selected p50 | Size reduction | Selected test gate | Strict exploratory win |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| uci-har / attention-seed-19 | direct_dynamic_int8 | direct_dynamic_int8 | 1.000× | 0.00% | PASS | NO |
+| uci-har / attention-seed-7 | direct_dynamic_int8 | direct_dynamic_int8 | 1.000× | 0.00% | PASS | NO |
+| uci-har / cnn-seed-19 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| uci-har / cnn-seed-7 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| uci-har / tcn-seed-19 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| uci-har / tcn-seed-7 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| dsads / attention-seed-19 | fp32 | fp32 | 1.000× | 0.00% | PASS | NO |
+| dsads / attention-seed-7 | fp32 | fp32 | 1.000× | 0.00% | PASS | NO |
+| dsads / cnn-seed-19 | fp32 | weighted_fp32 | 1.141× | 47.12% | FAIL | NO |
+| dsads / cnn-seed-7 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | PASS | NO |
+| dsads / tcn-seed-19 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | FAIL | NO |
+| dsads / tcn-seed-7 | direct_static_qdq | direct_static_qdq | 1.000× | 0.00% | FAIL | NO |
+
+**72/84 cases executed; 12 retained failures. 0 strict exploratory wins among the 12 selected model comparisons.**
+
+Strict exploratory wins require at least 10% smaller ONNX files, greater than 1.05× speedup in all five validation timing rounds, and passing clean test quality for both selected candidates. This is not independent held-out timing confirmation. Linux CPU frequency/scheduling are uncontrolled. No energy, battery, peak-RAM or physical sensor end-to-end benefit is established.
+
+- uci-har: [all 42 cases](../experiments/mobile/results/host-uci-har.json), [lossless raw evidence](../experiments/mobile/results/host-uci-har.raw.json.gz).
+- dsads: [all 42 cases](../experiments/mobile/results/host-dsads.json), [lossless raw evidence](../experiments/mobile/results/host-dsads.raw.json.gz).
+
+
+---
+
 Source: https://lab-ambient.github.io/kerneloom/docs/models/
 
 # Supported graphs and model coverage
@@ -1647,9 +1728,130 @@ and inference runtime; Kerneloom performs the offline experiments.
 
 ---
 
+Source: https://lab-ambient.github.io/kerneloom/docs/qualcomm-pilot/
+
+# First Qualcomm real-device pilot
+
+**Status: pilot completed; the [full 48-job panel is now published](qualcomm-results.md).**
+
+[Pilot workflow](https://github.com/lab-ambient/kerneloom/actions/runs/47282454296) · [Full-panel continuation](https://github.com/lab-ambient/kerneloom/actions/runs/47286680260) · [Raw evidence](../experiments/mobile/results/qualcomm-pilot/summary.json)
+
+Qualcomm-hosted Samsung Galaxy S24 (Family), Snapdragon 8 Gen 3, Android 14. UCI HAR CNN seed 7. All reported execution-detail layers used CPU. This is not an emulator, an NPU benchmark, or an HONOR Magic V3 measurement. The Qualcomm-managed runtime must not be assumed identical to the pinned local ORT version.
+
+Six compile jobs and six profiling jobs succeeded. The ordinary-SVD candidate remains an ineligible build failure. The pilot deliberately stopped at 12 service jobs out of the 138-job fixed plan; exit code 2 marks an incomplete comparison, not a failed device job. The continuation reuses these job IDs instead of resubmitting them.
+
+| Recipe | Vendor estimated inference (µs), one job | Compiled bytes |
+| --- | ---: | ---: |
+| fp32 | 52 | 203675 |
+| direct_dynamic_int8 | 53 | 202437 |
+| direct_static_qdq | 31 | 51794 |
+| weighted_fp32 | 39 | 90880 |
+| weighted_dynamic_int8 | 40 | 89652 |
+| weighted_static_qdq | 33 | 26484 |
+
+Each profile uses the same single validation window. Values above are the vendor’s `estimated_inference_time`, not our measured p50 or a five-round aggregate. Raw profiles retain the service timing samples, load-time and memory fields, and operator placement. The fastest estimate here is the direct static-QDQ control; this pilot does not establish a Kerneloom advantage.
+
+The full continuation added four profile jobs per candidate and all validation/test windows. See the complete report for target task quality, five-job timing distributions, and the direct-QDQ selection. This pilot table is preserved as historical evidence. No energy or battery measurements are available.
+
+
+---
+
+Source: https://lab-ambient.github.io/kerneloom/docs/qualcomm-results/
+
+# Qualcomm real-device results
+
+**Completed panel: 48/48 cloud jobs, six executed graphs, one retained build failure.** The first full panel establishes a measured trade-off, not general superiority over ONNX Runtime. Three additional temporal-compute panels are still running and are reported separately below.
+
+[Completed workflow](https://github.com/lab-ambient/kerneloom/actions/runs/47286680260) · [Raw evidence and checksums](../experiments/mobile/results/qualcomm-full/original-har7/index.json) · [Frozen protocol and harness](../experiments/mobile/README.md)
+
+## UCI HAR CNN seed 7: structural compression
+
+Samsung Galaxy S24 (Family), Snapdragon 8 Gen 3, Android 14, Qualcomm-hosted CPU execution. Every reported layer in all 30 profiles used CPU. This is not an HONOR Magic V3 or NPU measurement. Qualcomm manages the deployed runtime; it must not be assumed to be the pinned host ORT version.
+
+Each of the six executable arms has one compile job, five profiling jobs, all **1,109 validation windows** and all **2,947 test windows**. Each profiling job reports 100 raw inference samples; all 3,000 samples are retained. Profiling uses the same first validation window. Upload grouping was coalesced without changing input windows or batch-one graph shapes. The archived migration record preserves the original plan hash and reused job IDs.
+
+| Recipe | Val accuracy | Test accuracy | Test macro F1 | Raw trace median µs | Raw trace p95 µs | Vendor estimate µs | Compiled bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `fp32` | 88.7286% | 91.7204% | 91.7933% | 54 | 89.20 | 52 | 203,675 |
+| `direct_dynamic_int8` | 88.7286% | 91.5847% | 91.6527% | 54 | 93.50 | 53 | 202,437 |
+| `direct_static_qdq` | 88.4581% | 91.4150% | 91.4958% | 33 | 56.05 | 31 | 51,794 |
+| `svd_fp32` | Build failure | — | — | — | — | — | — |
+| `weighted_fp32` | 89.1794% | 91.5847% | 91.6578% | 40 | 68.35 | 39 | 90,880 |
+| `weighted_dynamic_int8` | 89.2696% | 91.5507% | 91.6191% | 44 | 64.20 | 41 | 89,652 |
+| `weighted_static_qdq` | 88.9991% | 91.3132% | 91.3920% | 46 | 72.35 | 37 | 26,484 |
+
+“Raw trace median” is the median of five per-job medians. “Raw trace p95” is the median of five per-job p95 values. All service-reported samples, including initial calls, are included. Vendor estimates are a separate median of the five `estimated_inference_time` fields. These are not independently measured application end-to-end timings or worst-case bounds.
+
+### What improved
+
+Weighted low-rank FP32 and direct dynamic INT8 both classify **2,699/2,947** test windows correctly (**91.5847%**). Weighted FP32 has slightly higher macro F1 (91.6578% versus 91.6527%). Its aggregate raw trace median is **40 versus 54 µs: 25.93% lower latency**, or 1.35× the inverse-latency ratio. Vendor medians also favor it, 39 versus 53 µs. Test recall's largest class-level decrease against that direct control is 0.202 percentage points.
+
+This produces an additional empirical accuracy/latency trade-off point: lower measured median latency than direct FP32/dynamic INT8, higher accuracy than direct static QDQ. The weighted graph reduces analytically counted convolution MACs from 1,815,552 to 824,832 (54.57%), while increasing the convolution count from three to six. These counts exclude pooling, activations and head operations. This is a compute-graph change, not merely smaller weight storage; the additional kernel boundaries help explain why a large MAC reduction need not beat direct static QDQ. Direct dynamic INT8 quantizes supported MatMul/Gemm operations in this CPU recipe; the convolutions remain floating point, so it must not be described as a fully INT8 CNN.
+
+### What did not improve
+
+**Direct static QDQ is fastest**: 33 µs raw median versus 40 µs for weighted FP32. Weighted FP32 is 21.21% slower than that control, while test accuracy is 0.1697 percentage points higher. Against original FP32, weighted FP32 loses 0.1357 percentage points of test accuracy (four windows). Therefore it is not a zero-loss replacement for the FP32 reference and does not beat every direct ORT recipe.
+
+The original protocol permits up to one percentage point of accuracy and macro-F1 loss relative to FP32. Under those predeclared tolerances, the selector correctly chooses **direct static QDQ**, and the Kerneloom structural candidates do not win. The new temporal experiment uses a stricter zero-observed-loss gate; the two standards must not be conflated.
+
+### Variability and portability
+
+The five raw job medians (µs) are:
+
+- `fp32`: 54, 52, 51, 67, 75.
+- `direct_dynamic_int8`: 54, 90, 54, 48, 47.
+- `direct_static_qdq`: 33, 62, 29, 56, 32.
+- `weighted_fp32`: 39, 56, 37, 40, 68.
+- `weighted_dynamic_int8`: 42, 41, 44, 49, 44.
+- `weighted_static_qdq`: 55, 40, 46, 41, 60.
+
+The ranges overlap substantially. The 25.93% aggregate improvement is descriptive evidence from this panel, **not a statistically established or consistently separated repeated-job speedup**. The jobs are not paired independent controlled-device trials. A fixed-device interleaved native benchmark is still needed to assess repeatability under controlled clocks, thermals and load.
+
+Weighted FP32 matches the host output tolerance on every evaluated output element. Weighted static QDQ differs from host expected outputs in 7,519 test logit elements; its measured cloud task accuracy is retained, but numerical portability is not established. This is another reason to inspect target outputs rather than assume a host-quantized graph transfers unchanged.
+
+No measured energy, battery life, steady-state thermal result or end-to-end pipeline benefit is claimed. Compiled bytes are file size, not peak RAM.
+
+## Temporal compute reduction: full panels pending
+
+The [frozen validation experiment](temporal-tail.md) halves the terminal convolution's positions without reducing parameter count. All three eligible checkpoints are now undergoing full CPU comparisons:
+
+| Dataset / checkpoint | Run | Planned service jobs | State |
+| --- | --- | ---: | --- |
+| UCI HAR / CNN seed 19 | [Run](https://github.com/lab-ambient/kerneloom/actions/runs/47289130584) | 32 | Running |
+| DSADS / CNN seed 7 | [Run](https://github.com/lab-ambient/kerneloom/actions/runs/47289135435) | 32 | Running |
+| DSADS / CNN seed 19 | [Run](https://github.com/lab-ambient/kerneloom/actions/runs/47287639063) | 32 | Running |
+
+Each candidate was selected using validation data and frozen before test evaluation. All direct controls remain visible. Pending results are not counted as wins.
+
+## Recompute and inspect
+
+```sh
+uv run python experiments/mobile/recompute.py experiments/mobile/results/qualcomm-full/original-har7
+```
+
+This verifies file checksums and recomputes the published task scores and timing summary from the archived manifest, predictions and raw profiles. The `cloud-state.tar.gz` archive also preserves the immutable job plan, job IDs, compiled graphs, raw output tensors and original profiles. Fresh service measurements need the matching input bundle and a Qualcomm account; numerical report verification does not.
+
+
+---
+
 Source: https://lab-ambient.github.io/kerneloom/docs/roadmap/
 
 # Roadmap
+
+## Current research priority
+
+The [continuous sensor deployment plan](sensor-deployment-research.md) now guides new
+research: Android ARM64 hardware measurements first, then causal adaptive inference
+against fixed-rate and simple-gate controls, with backend-aware graph work driven by
+measured bottlenecks. Cloud Qualcomm profiling can supplement physical-phone tests.
+An Android CPU benchmark app and a resumable Qualcomm job adapter now implement the
+[device experiment workflow](../experiments/mobile/README.md); physical phone/NPU measurements
+still require connected hardware or authenticated cloud jobs.
+Energy, peak-memory and event-delay evidence are separate gates; desktop compression
+does not establish wearable deployment. The broader continuous-inference and MCU capabilities remain planned work.
+"Hardware-aware Sensor Intelligence Compiler" remains a long-term direction.
+
+## Implemented capabilities
 
 Current capabilities: fixed-shape ONNX inspection, runtime compatibility checks, split checks,
 actual ORT INT8 candidates, coverage sampling, one-node and joint INT8/FP32 exclusion candidates, per-batch-row
@@ -1668,7 +1870,7 @@ classifier example. Its negative selection and latency results are part of the e
 The [DSADS study](deployment-results.md) adds six models on macOS ARM and Linux x86_64,
 with fresh-process latency/RSS, positive file-size results and retained failed budgets.
 
-Next: vetted pretrained sensor encoder adapters and checkpoint provenance; frozen-head
+Additional research backlog: vetted pretrained sensor encoder adapters and checkpoint provenance; frozen-head
 training protocols and retrieval metrics; stronger held-out contamination audit;
 broader process-isolated timing/RSS beyond the DSADS experiment harness; additional hardware
 and pretrained encoders. Classification score evaluation is implemented; head training and retrieval
@@ -1682,10 +1884,225 @@ measured native frontend/kernels and additional backends. No large pretraining b
 Calibration-weighted low-rank Conv1D/MatMul/Gemm rewrites and a 12-candidate direct-ORT control
 are implemented. The [24 model/platform cases](sequence-results.md) contain one strict win
 and retain all failures. This is a useful experimental capability, not comprehensive superiority.
-Next priorities: validation-driven layer/rank allocation (the current energy sweep rewrites all
+Structural research backlog: validation-driven layer/rank allocation (the current energy sweep rewrites all
 eligible layers together), established pretrained sensor checkpoints, new external cohorts and
 embedding/retrieval metrics. Any recovery or adaptive policy needs a new frozen protocol and
 independent test evidence; this study's failures must not be optimized against and relabeled as unseen.
+
+
+---
+
+Source: https://lab-ambient.github.io/kerneloom/docs/sensor-deployment-research/
+
+# Toward measured continuous sensor deployment
+
+Status: research plan, 2026-12-03. The [Android CPU and Qualcomm experiment harness](../experiments/mobile/README.md) is now implemented; phone/NPU results remain pending actual execution. **These are proposed capabilities and experiments, not
+implemented backends or new performance results.** This plan reprioritizes future work;
+the existing public results remain unchanged.
+
+## Decision and evidence
+
+Kerneloom currently provides bounded, auditable CPU ONNX optimization. Its deployment
+workflow is useful, but a new quantization algorithm, general superiority over tuned ORT,
+and wearable energy savings have not been established.
+
+- [Structural study](sequence-results.md): 1 strict win in 24 model/platform cases;
+  Linux 0/12. The narrow positive case is 39.87% smaller and 7.40% lower p50 latency.
+- [Mixed precision](mixed-precision-results.md): no demonstrated advantage over the
+  matched direct dynamic-INT8 control on the six DSADS models.
+- Model bytes are not peak RAM, firmware flash, or energy. FP16 storage uses FP32 compute.
+- Current timing excludes acquisition, window construction and preprocessing. Existing
+  desktop measurements do not establish sustained mobile or MCU behavior.
+- These checkpoints are small trained classifiers, not established foundation encoders.
+
+"Hardware-aware Sensor Intelligence Compiler" is a long-term research direction. Do not
+use it as a current capability claim before target lowering, executable artifacts and
+target-specific validation exist. Adding a hardware description to a search loop does not
+itself establish algorithmic novelty.
+
+## First target: Android ARM64, then additional devices
+
+The first planned physical target is an **HONOR Magic V3**. Its [official specification](https://www.honor.com/my/phones/honor-magic-v3/spec/)
+lists Snapdragon 8 Gen 3. Verify the actual OS, ABI, firmware, runtime and accessible
+accelerators on the connected device; a product specification is not an execution test.
+
+Start with native ORT CPU, batch 1, fixed shapes and existing frozen ONNX graphs. Add QNN
+HTP only after a backend capability probe succeeds. QNN is a separate backend with
+conversion and operator constraints; do not assume the desktop dynamic-INT8 graph runs
+on the NPU. Log delegated operators and CPU fallback; report fully delegated, hybrid and
+CPU cases separately. [ORT QNN documentation](https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html)
+describes backend requirements and disabling CPU fallback for compatibility checks.
+
+The initial deliverable is an Android benchmark application with a native runner and
+exportable JSON records, not a Python installation on the phone. Replay public sensor
+traces first. A phone IMU is not interchangeable with all five DSADS body locations;
+live capture is a separate data/placement validation task.
+
+| Access route | Useful role | Evidence boundary |
+| --- | --- | --- |
+| Local Magic V3 | Repeatable replay, native timing, memory, sustained load, available thermal telemetry | Record screen, fold state, charging, battery, ambient conditions and OS background load; no automatic calibrated energy measurement |
+| [Qualcomm AI Hub Workbench](https://aihub.qualcomm.com/) | Compile/profile/run supported models on hosted Qualcomm devices; expand chip coverage | Account and current device catalog required; inspect exported metric definitions; cloud profiles do not prove local phone battery life |
+| [Android Device Streaming](https://developer.android.com/studio/run/android-device-streaming) | Remote physical Android devices through Android Studio/ADB | Select physical devices; quotas and availability apply; fixed environmental/power control is not assumed |
+| [Firebase Test Lab](https://firebase.google.com/docs/test-lab/android/get-started) | Instrumented APK runs across physical-device configurations | Distinguish physical from virtual devices and record test limits; not an external power meter |
+| [AWS Device Farm](https://docs.aws.amazon.com/devicefarm/latest/developerguide/remote-access.html) | Physical phone sessions, APK upload and Android Device Connect | Service access and quotas required; verify permitted workload duration and profiling access |
+
+No cloud jobs or paid resources have been provisioned for this plan. The preferred order
+is local phone, then Qualcomm-hosted devices for model profiling, then a general device
+farm if compatibility coverage is needed. Cloud compilation gains belong to the backend;
+compare Kerneloom and direct submission using the same backend and settings.
+
+Raspberry Pi remains a useful later Linux ARM target, not a prerequisite purchase. MCU
+support is a separate milestone: model conversion, supported kernels, static allocation,
+firmware integration and board measurements are required. [TFLite Micro](https://github.com/tensorflow/tflite-micro)
+and [ExecuTorch backends](https://docs.pytorch.org/executorch/stable/backends-overview.html)
+are integration candidates, not capabilities already present in Kerneloom. A successful
+Android run does not establish Cortex-M, ESP32 or nRF54 support.
+
+## What must be measured
+
+Every metric needs units, scope, collection method, sampling rate, uncertainty where known,
+and an unavailable reason. Missing measurements are null, never inferred from file bytes.
+
+| Metric | Required definition |
+| --- | --- |
+| Artifact storage | Model, compiled backend cache, runtime libraries and full installed application separately; MCU flash from the linked firmware/map, not ONNX bytes |
+| Memory | Fresh-process baseline and peak during load and replay; identify RSS/PSS, native heap or sampled watermark; sample peaks can miss transients; accelerator allocations may be invisible |
+| Latency | Cold session creation, warmed inference, and replay input-to-output latency separately; include preprocessing, gate, copies, cache and scheduling in the last metric |
+| Continuous sensing delay | Include window accumulation and event-onset-to-output delay, with a declared event definition; replay is not physical sensor acquisition |
+| Tail behavior | Raw samples, p50/p95/p99, observed maximum and deadline-miss rate; an observed maximum is not a worst-case execution-time guarantee |
+| Energy | Integrate measured power over a declared interval; publish total and, separately, idle-adjusted values with instrument/rail scope; counters or modeled estimates must be labeled |
+| Adaptive efficiency | Joules per minute of sensed stream and deadline-qualified event quality, as well as energy per actual model call; fewer calls need not reduce whole-device energy |
+| Sustained operation | Initial and steady-state performance, thermal status/available temperature source, clock telemetry if exposed, and throttling over a declared duration |
+| Battery | Runtime projections only with explicit whole-system assumptions; actual battery-life claims require a controlled discharge experiment |
+
+Plan at least five interleaved sessions per comparison, with randomized arm order, recorded
+cool-down criteria and 30-minute sustained runs where the device/service allows. Freeze
+these choices before testing; report shorter runs and unavailable signals explicitly.
+Keep instrumented measurement separate from low-overhead timing and quantify profiler cost.
+For the phone, use a fixed fold/screen state and power mode. USB charging changes power
+conditions; a plugged-in run is not a battery-discharge experiment.
+
+## Primary research hypothesis: avoid redundant continuous inference
+
+**Hypothesis, not a promised result:** a causal sensor-change gate with a maximum refresh
+interval can reduce total continuous-stream compute at a fixed event-quality and delay
+budget better than fixed-rate inference. It should work with existing models without
+large retraining. Skipping computation is established prior art, including
+[Skip RNN](https://arxiv.org/abs/1708.06834); a threshold gate alone is not a novel algorithm.
+
+Initial mechanism:
+
+1. Consume only samples available at the current timestamp. Maintain a bounded per-stream
+   ring buffer and inexpensive, training-normalized change statistics per modality.
+2. Run inference on startup, significant change, maximum cache age, or changed input
+   validity. Otherwise reuse the previous prediction with its original timestamp and age.
+3. Reset or invalidate state on stream discontinuity, timestamp reversal, model/policy
+   change and modality loss. Do not fabricate a valid prediction for all-missing input.
+4. Tune thresholds and refresh intervals on validation recordings under quality and delay
+   constraints. On invalid policy/state, use a documented full-rate or unavailable path.
+5. Count the gate, buffer updates, preprocessing and copies in resource measurements.
+
+Cache freshness is a policy bound, not a guarantee of detecting an unseen event. Drift
+and brief transitions can defeat a gate; evaluate them explicitly. The first version
+changes inference cadence, not physical sensor sampling rate, and cannot claim sensor
+power savings from that alone.
+
+Required controls on identical models and traces:
+
+- Full-rate FP32 and strongest feasible direct-ORT quantized model.
+- Fixed-rate decimation with cached predictions, sweeping the same quality/delay budgets.
+- A simple change-threshold gate with the same refresh rule.
+- Proposed policy; ablations without modality-specific statistics and without refresh.
+  Unsafe ablations run only on recorded data, not a deployed application.
+
+If the proposed policy cannot beat the simple gate or fixed-rate Pareto frontier, publish
+that result and keep the simple policy. Do not call fewer model invocations a speedup
+unless measured total compute or energy improves.
+
+## Deeper optimization, separately gated
+
+**Exact overlap reuse** is a second hypothesis: for supported streaming Conv1D blocks,
+reuse overlapping activation work instead of recomputing every window. This potentially
+changes executed work without approximate prediction skipping. Define graph eligibility,
+receptive-field state and reset rules first. Window-local padding, normalization, pooling,
+stride alignment and attention can invalidate reuse. A causal reformulation of a
+noncausal model is a different model, not an equivalent rewrite.
+
+Require full-versus-streamed output agreement within declared numeric tolerances across
+random inputs, boundaries, gaps and long traces; measure extra state RAM and copy cost.
+Reject unsupported graphs. Research existing streaming inference before making any
+originality claim. Do not begin general kernel generation until one measured bottleneck
+and an equivalent target-specific implementation justify it.
+
+**Hardware-informed rank/precision allocation** follows profiling: keep a measured table
+of supported operator/shape/dtype combinations, lowerings, fallback and conversion costs;
+use it to prune illegal or clearly unhelpful candidates, then measure complete graphs.
+Do not sum isolated kernel times and present the sum as end-to-end latency. Compare equal
+attempt budgets and separately report total search wall time and device minutes.
+The current all-layer energy sweep is not layer-wise rank allocation.
+[HAQ](https://arxiv.org/abs/1811.08886) already established hardware-feedback mixed-precision
+search; [MCUNetV2](https://arxiv.org/abs/2110.15352) demonstrates that memory-aware execution
+scheduling also has substantial prior work. These are research references, not claimed
+like-for-like sensor benchmark competitors.
+
+## Data, controls and release gates
+
+Keep the existing HAR/DSADS studies as regression and negative evidence. Do not concatenate
+shuffled activity windows and call the result a realistic continuous-transition dataset.
+Use original timestamped recordings with transition annotations. [OPPORTUNITY](https://archive.ics.uci.edu/dataset/226/opportunity+activity+recognition)
+is a candidate: its daily-living recordings include wearable, object and ambient signals
+and temporally unfolding activities. Audit channel selection, license, missing values,
+timestamps and annotation semantics before freezing a study.
+
+- Split subjects/sessions before constructing windows. Never interpolate or normalize
+  using future samples or held-out recordings. Document causal imputation and warm-up.
+- Freeze model hashes, full recording IDs, thresholds, event-matching rules, search budget,
+  device configuration and metrics before opening the test split. Use a second independent
+  cohort before claiming generality; OPPORTUNITY alone has limited subject coverage.
+- Evaluate macro F1, per-class recall, event recall, false events per hour, missed events,
+  and event-delay distributions. Report delay alongside missed events, not only for easy
+  detected cases. Preserve null/background periods and report their contribution.
+- Bootstrap recordings/subjects, not correlated overlapping windows. Separate variation
+  across training seeds, test subjects and repeated hardware sessions.
+- Publish every model/device outcome, raw measurements and failures. Report the fraction
+  of feasible wins and full Pareto plots; do not average across incompatible metric scopes.
+
+Suggested go/no-go targets, **not observed results or a frozen protocol**: at least 20%
+lower total pipeline CPU time per minute versus the best validation-selected simple policy,
+at no more than 1 percentage point macro-F1 loss and 2 points event-recall loss. Freeze a
+task-specific event-delay budget before evaluation. Require improvement beyond measurement
+uncertainty, bounded memory and replication across two model families and an independent
+recording cohort. Energy requires a separate measured-energy gate; meeting the CPU target
+does not meet it. If these conditions fail, narrow or stop the research claim.
+
+## Kerneloom and Ambit responsibilities
+
+Kerneloom should own offline graph candidates, backend capability records, trace-based
+policy search, validation, and versioned deployment plans with model/data/runtime hashes.
+Ambit should eventually execute supported plans in native code with bounded per-stream
+state, explicit timestamps, freshness/validity outputs, reset semantics and telemetry.
+This needs a versioned extension and conformance vectors; the current package/runtime
+does not already provide this scheduler or Android integration.
+
+The native inference path should use typed buffers; JSON remains a control/reporting
+interface. Ambit's existing benchmark shows JSON overhead is material for these small
+models. Android acquisition and lifecycle handling belong to an explicit adapter.
+
+## Delivery order
+
+| Priority | Deliverable | Completion evidence |
+| --- | --- | --- |
+| P0 | Android CPU replay runner, hardware fingerprint and metric schema | Same frozen models/inputs as direct ORT, numerical checks, raw phone records, timing/memory scope audit |
+| P0 | Sustained and energy measurement protocol | Thermal/latency traces; actual energy data only where instrumentation is available; unavailable fields explicit |
+| P1 | Causal adaptive-inference study | Frozen continuous-data protocol and simple baselines; all quality, delay and compute outcomes |
+| P1 | Qualcomm profiling adapter and capability probe | Supported graph execution verified, delegation/fallback recorded, comparison against direct same-backend compilation |
+| P1 | Eligible Conv1D overlap-reuse prototype or layer/rank allocation | Choose from measured bottlenecks; semantic tests, state-memory budget and independent hardware results |
+| P2 | Ambit native policy integration | Shared contract, reset/failure conformance, APK/native package and complete pipeline evaluation |
+| P2 | One MCU backend and board | Actual firmware, allocation/flash evidence and physical-board measurements before extending the platform matrix |
+
+Start with the Android runner and a modest continuous-data pilot. Freeze the confirmatory
+protocol after the development pilot, on different held-out recordings. Do not promise
+all six hardware families or compiler-level originality as the first release.
 
 
 ---
@@ -2161,6 +2578,73 @@ Related primary work: [SVD-LLM, activation whitening for low-rank compression](h
 This implementation targets small supported ONNX sensor graphs and does not reproduce that
 paper's LLM experiments or sequential parameter-update method. ORT baseline settings follow
 [the official quantization documentation](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html).
+
+
+---
+
+Source: https://lab-ambient.github.io/kerneloom/docs/temporal-tail/
+
+# Temporal-tail compute reduction
+
+This experiment tests a narrower proposition than model compression: **can a globally pooled sensor classifier evaluate fewer terminal temporal positions, keep measured accuracy, and execute faster than direct ONNX Runtime?**
+
+The implementation is experimental and opt-in. Temporal subsampling is established practice; this is not a claim of a new quantization algorithm or a general sensor compiler. The approximation does not guarantee accuracy on new inputs.
+
+## Mechanism
+
+`kerneloom.temporal.thin_temporal_tail` recognizes a unique unbranched `Conv1D -> [ReLU] -> ReduceMean(time)` tail. It multiplies the final convolution stride by 2 or 4, retaining positions 0, factor, 2×factor, and so on. Earlier layers, sensor input windows, learned weights, classifier classes and external tensor bindings are preserved. It introduces no extra operator or kernel. It rejects dense temporal outputs, unsupported pooling axes, shared tail branches, ambiguous matches and automatic padding.
+
+For the factor-2 CNN candidates here, terminal positions fall from 32 to 16 and terminal convolution MACs from 884,736 to 442,368. **This halves one convolution, not total model computation.** For DSADS seed 19, total convolution MACs fall from 2,574,576 to 2,132,208 (17.18%); pooling, activations and head operations are excluded from these analytical counts. Parameter count is unchanged. The DSADS seed-19 candidate and its direct dynamic-INT8 control both occupy 268,926 source ONNX bytes. Any target timing improvement between them cannot be attributed to a smaller model file.
+
+```python
+from kerneloom.temporal import thin_temporal_tail
+
+metadata = thin_temporal_tail("reference.onnx", "candidate.onnx", factor=2)
+# Approximate: evaluate labeled validation data before using the candidate.
+```
+
+## Frozen search and validation results
+
+[Protocol](../experiments/mobile/refinement/protocol.json) was committed before the [search run](https://github.com/lab-ambient/kerneloom/actions/runs/47286616975). The 96 candidates are 2 datasets × 2 seeds × 3 temporal factors × 8 direct ORT recipes. All outcomes, per-class metrics, hashes and environments are retained in the [compressed raw records](../experiments/mobile/results/temporal-validation/index.json).
+
+No retraining is performed. Calibration uses 64 windows, with a fixed seed. Search reads calibration and validation inputs and validation labels; it does not evaluate test predictions. Each recipe is screened on clean validation data, additive noise (σ=0.03), gain 1.05, and first-channel mean imputation. Eligibility requires accuracy ≥75%, zero observed accuracy or macro-F1 degradation, and at most 5 percentage points of per-class recall degradation against FP32. A temporal candidate must additionally pass against the selected direct recipe across all four conditions. These are finite-dataset gates, not guarantees of population-level non-inferiority.
+
+The controls include FP32, dynamic INT8, narrow Conv/MatMul/Gemm QDQ, all-supported-operator QDQ, U8S8/S8S8/U8U8 variants, and entropy/percentile calibration. Timing is three shuffled single-thread host rounds, 50 warmups and 300 calls per round. It is only a screening measurement.
+
+| Dataset / checkpoint | Selected direct | Selected temporal | Direct clean val accuracy | Temporal clean val accuracy | Host direct µs | Host temporal µs | Host latency reduction |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| uci-har / cnn-seed-7 | No eligible baseline | None | — | — | — | — | No claim |
+| uci-har / cnn-seed-19 | factor-1-fp32 | factor-2-fp32 | 91.8846% | 91.8846% | 33.6565 | 30.3060 | 9.95% |
+| dsads / cnn-seed-7 | factor-1-fp32 | factor-2-dynamic_int8 | 82.4561% | 82.8070% | 36.2040 | 33.6360 | 7.09% |
+| dsads / cnn-seed-19 | factor-1-fp32 | factor-2-dynamic_int8 | 89.8246% | 89.9123% | 36.1040 | 32.9900 | 8.63% |
+
+UCI HAR seed 7 has no eligible baseline because even FP32 falls below 75% accuracy under the missing-channel condition. This failure remains visible; the threshold was not relaxed. Direct static QDQ can be faster and have higher clean accuracy while failing another validation condition. Such controls remain in the device comparison; “excluded by the stress gate” does not mean “slower than Kerneloom.”
+
+## Target-device confirmation
+
+[Frozen packages](https://github.com/lab-ambient/kerneloom/actions/runs/47287403083) retain exact selected graph hashes, the full search record, all validation/test windows and explicit direct controls. Packaging computes host expected outputs only after the candidate is frozen. The first target panel is [DSADS CNN seed 19](https://github.com/lab-ambient/kerneloom/actions/runs/47287639063), selected for promising validation quality and speed, not after examining device test results.
+
+Four arms run on Qualcomm-hosted Samsung Galaxy S24 (Family), CPU: original FP32, direct dynamic INT8, direct static QDQ and factor-2 temporal thinning + dynamic INT8. Each receives one compile job, five profile jobs with the same input window, all 1,140 validation windows and all 2,280 test windows. Upload coalescing changes job boundaries only; model batch size remains one.
+
+The other two validation-selected candidates are also being measured: [UCI HAR CNN seed 19](https://github.com/lab-ambient/kerneloom/actions/runs/47289130584) and [DSADS CNN seed 7](https://github.com/lab-ambient/kerneloom/actions/runs/47289135435). This covers all three eligible checkpoints from the frozen search; UCI HAR seed 7 remains an ineligible outcome. No new candidate was chosen using test results.
+
+After freezing the DSADS seed-19 candidate, its host expected test accuracy was 77.9386%, compared with 78.1140% for direct dynamic INT8. That fails the zero-loss test gate on the host. The pending device test must be reported separately; host validation success is insufficient.
+
+The supplemental `audit_temporal.py` compares the frozen candidate against **every** direct control, including controls that failed a host stress gate. It reports validation/test quality deltas and all five raw-trace job medians. Its descriptive speed flag requires both quality gates and the slowest candidate job median to remain more than 5% faster than the fastest direct job median. It does not pair unrelated jobs, require smaller files, infer significance from individual timing samples, or silently substitute a different candidate after a test failure.
+
+**Target results are pending. No phone speedup is established by the host table above.** Final reporting must include accuracy and macro-F1 against direct controls, every profiling repetition, the vendor estimate and all-sample raw trace median/p95. A reduction in file size is not a speed win; a test-quality failure cannot be repaired by reselecting on test labels. Vendor-managed runtime versions and scheduling differ from a controlled pinned-ORT phone harness. No energy, battery, end-to-end or worst-case bound is inferred from these jobs.
+
+## Reproduce
+
+1. Run `temporal-refinement.yml` against the frozen mobile source workflow to reproduce validation-only screening.
+2. Run `temporal-bundle.yml` with the source and search run IDs to freeze the selected graphs and build complete device bundles.
+3. Run `qualcomm.yml` with `bundle_run_id=47287403083`, `bundle_artifact=refined-dsads-cnn-seed-19`, `dataset=dsads`, `model=cnn-seed-19`, `backend=onnx_cpu`, `device=Samsung Galaxy S24 (Family)`, `chunk_size=10000`, and a 32-job cap. The repository secret `QAI_HUB_API_TOKEN` is required only for submission.
+4. Download `qualcomm-state` and the matching bundle. Recompute with `PYTHONPATH=src python experiments/mobile/report.py --bundle PATH_TO_BUNDLE --cloud PATH_TO_STATE --out NEW_REPORT_DIRECTORY`.
+
+The dataset subjects are public and have appeared in earlier project experiments. This is exploratory evidence, not a previously untouched external cohort. Additional checkpoints, model families, devices and independent held-out studies remain necessary before a general performance claim.
+
+
+Published full-panel records can be checked offline with `uv run python experiments/mobile/recompute.py experiments/mobile/results/qualcomm-full/PANEL`. This verifies archive checksums and recomputes every task score, timing statistic and temporal comparison from the archived manifest and collected predictions/profiles. No Qualcomm credentials or model execution are needed for this numerical audit. Running fresh hardware measurements still requires the original bundle and service access.
 
 
 ---

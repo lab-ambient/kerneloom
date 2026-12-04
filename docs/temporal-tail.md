@@ -8,7 +8,7 @@ The implementation is experimental and opt-in. Temporal subsampling is establish
 
 `kerneloom.temporal.thin_temporal_tail` recognizes a unique unbranched `Conv1D -> [ReLU] -> ReduceMean(time)` tail. It multiplies the final convolution stride by 2 or 4, retaining positions 0, factor, 2×factor, and so on. Earlier layers, sensor input windows, learned weights, classifier classes and external tensor bindings are preserved. It introduces no extra operator or kernel. It rejects dense temporal outputs, unsupported pooling axes, shared tail branches, ambiguous matches and automatic padding.
 
-For the factor-2 CNN candidates here, terminal positions fall from 32 to 16 and terminal convolution MACs from 884,736 to 442,368. **This halves one convolution, not total model computation.** Parameter count is unchanged. The DSADS seed-19 candidate and its direct dynamic-INT8 control both occupy 268,926 source ONNX bytes. Any target timing improvement between them cannot be attributed to a smaller model file.
+For the factor-2 CNN candidates here, terminal positions fall from 32 to 16 and terminal convolution MACs from 884,736 to 442,368. **This halves one convolution, not total model computation.** For DSADS seed 19, total convolution MACs fall from 2,574,576 to 2,132,208 (17.18%); pooling, activations and head operations are excluded from these analytical counts. Parameter count is unchanged. The DSADS seed-19 candidate and its direct dynamic-INT8 control both occupy 268,926 source ONNX bytes. Any target timing improvement between them cannot be attributed to a smaller model file.
 
 ```python
 from kerneloom.temporal import thin_temporal_tail
