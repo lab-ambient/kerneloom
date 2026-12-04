@@ -1,4 +1,4 @@
-"""Package frozen validation-selected temporal candidates and explicit ORT controls."""
+"""Package frozen validation-selected candidates and explicit ORT controls."""
 
 import argparse
 import json
@@ -15,24 +15,32 @@ from kerneloom.contracts import Dataset, disjoint, inspect_model, output_directo
 ROOT = Path(__file__).resolve().parent
 
 
-def build(source, search, name, out):
+def build(source, search, name, out, *, family="temporal"):
+    if family not in ("temporal", "rewrite"):
+        raise ValueError("unsupported candidate family")
+    selection_key = "selected_temporal" if family == "temporal" else "selected_rewrite"
+    candidate_arm = family + "_candidate"
+    prefix = "factor-1" if family == "temporal" else "direct"
     search_file = search / "validation-search.json"
     results = json.loads(search_file.read_text())
     if not results.get("selection_frozen") or results["test_outputs_accessed"]:
         raise ValueError("requires frozen validation-only selection")
     model = next(m for m in results["models"] if m["name"] == name)
-    selected = model.get("selected_temporal")
+    selected = model.get(selection_key)
     if selected is None:
-        raise ValueError("no temporal candidate passed the declared validation gates")
+        raise ValueError("no frozen candidate passed the declared validation gates")
     candidates = {r["id"]: r for r in model["candidates"]}
     arms = {
-        "fp32": "factor-1-fp32",
-        "direct_dynamic_int8": "factor-1-dynamic_int8",
-        "direct_static_qdq": "factor-1-qdq_u8s8_conv",
-        "temporal_candidate": selected,
+        "fp32": f"{prefix}-fp32",
+        "direct_dynamic_int8": f"{prefix}-dynamic_int8",
+        "direct_static_qdq": f"{prefix}-qdq_u8s8_conv",
+        candidate_arm: selected,
     }
     if model["selected_direct"] not in arms.values():
         arms["direct_tuned"] = model["selected_direct"]
+    chosen = candidates[selected]
+    if not chosen.get("quality_vs_fp32") or not chosen.get("quality_vs_selected_direct"):
+        raise ValueError("frozen candidate does not pass validation gates")
     reference = source / name / "reference.onnx"
     if digest(reference) != model["reference_sha256"]:
         raise ValueError("checkpoint differs from validation search")
@@ -48,7 +56,7 @@ def build(source, search, name, out):
         raise ValueError("validation split identity changed")
     protocol = json.loads((ROOT / "protocol.json").read_text())
     protocol.update(
-        purpose="Frozen temporal-tail candidate versus matched direct ORT controls",
+        purpose=f"Frozen {family} candidate versus matched direct ORT controls",
         models=[name],
         arms=list(arms),
         quality=results["protocol"]["quality"],
@@ -102,7 +110,7 @@ def build(source, search, name, out):
                 "id": ident,
                 "model_name": name,
                 "arm": arm,
-                "family": "temporal" if arm == "temporal_candidate" else "direct",
+                "family": family if arm == candidate_arm else "direct",
                 "status": "ready",
                 "model": rel,
                 "sha256": digest(dest / rel),
@@ -114,6 +122,7 @@ def build(source, search, name, out):
                 "classes": classes,
                 "recipe": selected_row["recipe"],
                 "temporal_factor": selected_row["factor"],
+                "graph_transform": selected_row.get("transform"),
                 "validation_search_candidate": candidate_id,
             }
             runner = session(dest / rel)
@@ -139,8 +148,9 @@ if __name__ == "__main__":
     parser.add_argument("--search", type=Path, required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--family", choices=["temporal", "rewrite"], default="temporal")
     args = parser.parse_args()
-    value = build(args.source, args.search, args.model, args.out)
+    value = build(args.source, args.search, args.model, args.out, family=args.family)
     print(
         json.dumps(
             {

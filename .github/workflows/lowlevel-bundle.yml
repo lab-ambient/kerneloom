@@ -1,0 +1,53 @@
+name: lowlevel-device-bundle
+on:
+  workflow_dispatch:
+    inputs:
+      search_run_id:
+        type: string
+        required: true
+      dataset:
+        type: choice
+        options: [uci-har, dsads]
+        required: true
+      model:
+        type: choice
+        options: [cnn-seed-7, cnn-seed-19, tcn-seed-7, tcn-seed-19, attention-seed-7, attention-seed-19]
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src
+      DATASET: ${{ inputs.dataset }}
+      MODEL: ${{ inputs.model }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .audit-env
+          uv pip install --python .audit-env/bin/python -r experiments/mobile/requirements.txt
+      - uses: actions/download-artifact@v5
+        with:
+          name: lowlevel-${{ inputs.dataset }}
+          run-id: ${{ inputs.search_run_id }}
+          github-token: ${{ github.token }}
+          path: search
+      - run: .audit-env/bin/python experiments/sequence-models/prepare.py --dataset "$DATASET" --out artifacts/source
+      - run: .audit-env/bin/python experiments/mobile/refine_bundle.py --source artifacts/source --search search --model "$MODEL" --family rewrite --out artifacts/bundle
+      - run: .audit-env/bin/python experiments/mobile/kernel_audit.py --bundle artifacts/bundle --out artifacts/kernel-audit
+      - run: .audit-env/bin/python experiments/mobile/cloud.py plan --bundle artifacts/bundle --out artifacts/plan --device 'Samsung Galaxy S24 (Family)' --chunk-size 10000
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lowlevel-${{ inputs.dataset }}-${{ inputs.model }}
+          path: |
+            artifacts/bundle/
+            artifacts/plan/
+            artifacts/kernel-audit/
+          if-no-files-found: error
+          retention-days: 30

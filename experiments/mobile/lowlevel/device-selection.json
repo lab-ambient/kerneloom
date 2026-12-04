@@ -1,0 +1,130 @@
+{
+  "search_run": "https://github.com/lab-ambient/kerneloom/actions/runs/47442860097",
+  "test_outputs_accessed": false,
+  "selection": "Top validation speed ratio, preferring distinct architecture families; all eligible rankings retained. Frozen before follow-up packaging evaluates test outputs.",
+  "selected": [
+    {
+      "dataset": "uci-har",
+      "model": "cnn-seed-19",
+      "family": "cnn",
+      "candidate": "lift_h-fp32",
+      "candidate_sha256": "93695d1af56fb79d912a4d16b54b6ae36e85f61af45b9c0d752682a623d17056",
+      "direct": "direct-fp32",
+      "direct_sha256": "6bb8fd32d902486e2211fa8e7fe908cb131e882c64b5dce512bdb788412a6653",
+      "validation_speed_ratio": 1.1049691790729244,
+      "search_sha256": "8614efa5cdf323fc5c7e8b98d8d420d70ecb6e0e59380e27b0e000dd92945c16"
+    },
+    {
+      "dataset": "dsads",
+      "model": "tcn-seed-7",
+      "family": "tcn",
+      "candidate": "equalize_lift_h-fp32",
+      "candidate_sha256": "fbee9c9d59f26fa8d2a031ded253e2433c5521d0e975c24128e4fc51f54cf236",
+      "direct": "direct-fp32",
+      "direct_sha256": "384341418138dfab4cfc4539c710dbf630853f22688de2d674ca9699166dc62e",
+      "validation_speed_ratio": 1.0643881350853914,
+      "search_sha256": "263d0d69cf1be09a2c6851ea2416ee3e618f70ad02d31facb31a85d5205fe91b"
+    }
+  ],
+  "all_eligible_ranked": [
+    {
+      "dataset": "uci-har",
+      "model": "cnn-seed-19",
+      "family": "cnn",
+      "candidate": "lift_h-fp32",
+      "candidate_sha256": "93695d1af56fb79d912a4d16b54b6ae36e85f61af45b9c0d752682a623d17056",
+      "direct": "direct-fp32",
+      "direct_sha256": "6bb8fd32d902486e2211fa8e7fe908cb131e882c64b5dce512bdb788412a6653",
+      "validation_speed_ratio": 1.1049691790729244,
+      "search_sha256": "8614efa5cdf323fc5c7e8b98d8d420d70ecb6e0e59380e27b0e000dd92945c16"
+    },
+    {
+      "dataset": "dsads",
+      "model": "tcn-seed-7",
+      "family": "tcn",
+      "candidate": "equalize_lift_h-fp32",
+      "candidate_sha256": "fbee9c9d59f26fa8d2a031ded253e2433c5521d0e975c24128e4fc51f54cf236",
+      "direct": "direct-fp32",
+      "direct_sha256": "384341418138dfab4cfc4539c710dbf630853f22688de2d674ca9699166dc62e",
+      "validation_speed_ratio": 1.0643881350853914,
+      "search_sha256": "263d0d69cf1be09a2c6851ea2416ee3e618f70ad02d31facb31a85d5205fe91b"
+    },
+    {
+      "dataset": "dsads",
+      "model": "tcn-seed-19",
+      "family": "tcn",
+      "candidate": "equalize_lift_h-fp32",
+      "candidate_sha256": "6f2c8b34e186c700ee8e971f0af8549a015863f1e28158ff9333a0b0e61d113a",
+      "direct": "direct-fp32",
+      "direct_sha256": "3b102988a866f1579c27fe8dfb31d4a5335df9f6e314ae7485fa2e67fd8baf10",
+      "validation_speed_ratio": 1.0640358268710086,
+      "search_sha256": "263d0d69cf1be09a2c6851ea2416ee3e618f70ad02d31facb31a85d5205fe91b"
+    },
+    {
+      "dataset": "dsads",
+      "model": "cnn-seed-7",
+      "family": "cnn",
+      "candidate": "equalize_lift_h-fp32",
+      "candidate_sha256": "b199ea071273dc73774e0e071bb7be2b811fa0a7a3ee73cbd90dabb511599247",
+      "direct": "direct-fp32",
+      "direct_sha256": "b20454469f8f1fdacfbfb85fe699be51d7a619d539eac9ebfbeb5a60e25f701e",
+      "validation_speed_ratio": 1.0395101532892133,
+      "search_sha256": "263d0d69cf1be09a2c6851ea2416ee3e618f70ad02d31facb31a85d5205fe91b"
+    },
+    {
+      "dataset": "dsads",
+      "model": "cnn-seed-19",
+      "family": "cnn",
+      "candidate": "lift_h-fp32",
+      "candidate_sha256": "08dd77f199ef83aaba23e1393be7a871a83170695257ef5c58ebd94f412d6d79",
+      "direct": "direct-fp32",
+      "direct_sha256": "2871edc8fb105a58a80c7f0a5889ca7f2aa4f16d07358bd701db3e8cc5bbcb63",
+      "validation_speed_ratio": 1.036712026792149,
+      "search_sha256": "263d0d69cf1be09a2c6851ea2416ee3e618f70ad02d31facb31a85d5205fe91b"
+    },
+    {
+      "dataset": "uci-har",
+      "model": "attention-seed-7",
+      "family": "attention",
+      "candidate": "lift_h-fp32",
+      "candidate_sha256": "d493216bc179e51d9aefc38557ea747e4cd3ac996514dfde7a03d2494e6d1fc2",
+      "direct": "direct-fp32",
+      "direct_sha256": "c9e896374b4daeb0a42b0b59b53e1928814bae07e7ac8162f2f75af035986587",
+      "validation_speed_ratio": 1.0018981484608787,
+      "search_sha256": "8614efa5cdf323fc5c7e8b98d8d420d70ecb6e0e59380e27b0e000dd92945c16"
+    },
+    {
+      "dataset": "uci-har",
+      "model": "attention-seed-19",
+      "family": "attention",
+      "candidate": "lift_h-fp32",
+      "candidate_sha256": "6c5efe6c59b7d012fb150adab239bfefbf628c55565be717e34338aaf57ef418",
+      "direct": "direct-fp32",
+      "direct_sha256": "9dcc9344169d9bfcecd86b8c5b312d3e9e79b007582e7da925d189a18f411f81",
+      "validation_speed_ratio": 0.9998648630386897,
+      "search_sha256": "8614efa5cdf323fc5c7e8b98d8d420d70ecb6e0e59380e27b0e000dd92945c16"
+    },
+    {
+      "dataset": "dsads",
+      "model": "attention-seed-7",
+      "family": "attention",
+      "candidate": "lift_h-fp32",
+      "candidate_sha256": "f8fb93fdf41aed9f55293f224e136cfe1e12a4d377433340540cc64ffacee8eb",
+      "direct": "direct-fp32",
+      "direct_sha256": "1d9c47cbc43e03141c3a402b55b1ab9049ff2c2b4ed68bb630646b1e31011a07",
+      "validation_speed_ratio": 0.9938267947912841,
+      "search_sha256": "263d0d69cf1be09a2c6851ea2416ee3e618f70ad02d31facb31a85d5205fe91b"
+    },
+    {
+      "dataset": "dsads",
+      "model": "attention-seed-19",
+      "family": "attention",
+      "candidate": "lift_h-fp32",
+      "candidate_sha256": "4ed700ec01521b1bf40d212e74a405b6d8175a14af2255cdca1fc15c4e431f36",
+      "direct": "direct-fp32",
+      "direct_sha256": "b1aee622879baae1738befeeef10069bb796616b922a8ea05627522fe4f4e345",
+      "validation_speed_ratio": 0.9909216231501554,
+      "search_sha256": "263d0d69cf1be09a2c6851ea2416ee3e618f70ad02d31facb31a85d5205fe91b"
+    }
+  ]
+}
