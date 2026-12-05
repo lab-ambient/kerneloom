@@ -23,6 +23,8 @@ Both original validation and test splits are evaluated, retaining split-specific
 | DSADS TCN/7 | direct_static_qdq | host | 105.027 | 141.340 | -34.57% | FAIL | FAIL |
 | DSADS TCN/7 | direct_static_qdq | bound | 99.100 | 135.788 | -37.02% | FAIL | FAIL |
 
+![All twelve CPU comparisons, including every quality and timing failure](https://raw.githubusercontent.com/lab-ambient/kerneloom/main/assets/backend-cpu.svg)
+
 Both models pass against FP32 in both paths. DSADS also passes against dynamic INT8. HAR has lower test macro F1 than the dynamic control; DSADS has lower validation macro F1 than static QDQ. Static QDQ is faster in both models. These failures remain failures even when another metric improves. Different direct-comparator pairs are independent runs, so the repeated candidate timings need not be identical.
 
 The full rule requires zero accuracy/macro-F1 loss overall and in each split, relative to both the matching direct graph and its CPU execution, plus `min(direct round medians) / max(candidate round medians) > 1.05`. This is a descriptive separation gate, not statistical independence or a confidence bound. Compare every direct control; these results do not establish superiority over an allowed-loss static-QDQ deployment.

@@ -48,8 +48,8 @@ jobs:
           python-version: ${{ matrix.python }}
           enable-cache: true
       - run: uv sync --locked --group dev
-      - run: uv run ruff check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py scripts/wheel_algebraic_smoke.py scripts/gpu_package_contract.py experiments/mobile/backend_confirm.py experiments/mobile/verify_backends.py experiments/mobile/inspect_jobs.py experiments/mobile/audit_accelerator.py experiments/mobile/audit_qnn_io.py
-      - run: uv run ruff format --check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py scripts/wheel_algebraic_smoke.py scripts/gpu_package_contract.py experiments/mobile/backend_confirm.py experiments/mobile/verify_backends.py experiments/mobile/inspect_jobs.py experiments/mobile/audit_accelerator.py experiments/mobile/audit_qnn_io.py
+      - run: uv run ruff check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py scripts/wheel_algebraic_smoke.py scripts/gpu_package_contract.py experiments/mobile/backend_confirm.py experiments/mobile/verify_backends.py experiments/mobile/inspect_jobs.py experiments/mobile/audit_accelerator.py experiments/mobile/audit_qnn_io.py experiments/mobile/plot_backends.py
+      - run: uv run ruff format --check src tests experiments/mixed-precision experiments/sequence-models scripts/wheel_structural_smoke.py scripts/wheel_algebraic_smoke.py scripts/gpu_package_contract.py experiments/mobile/backend_confirm.py experiments/mobile/verify_backends.py experiments/mobile/inspect_jobs.py experiments/mobile/audit_accelerator.py experiments/mobile/audit_qnn_io.py experiments/mobile/plot_backends.py
       - run: uv run pytest
   minimum-ort:
     runs-on: ubuntu-latest

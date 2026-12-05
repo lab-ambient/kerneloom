@@ -62,6 +62,8 @@ CUDA TF32 defaults to **off** in this harness; it is an explicit opt-in setting.
 
 Local QNN configuration requires an appropriate ORT build, QNN SDK libraries, supported device and explicit `qnn_backend_path`, for example `{"backend":"qnn_htp","qnn_backend_path":"/opt/qnn/lib/libQnnHtp.so"}`. Choosing a filename is not proof of physical placement; retain the kernel profile and device-specific telemetry. The current static-contract loader does not accept arbitrary external-data or custom-domain compiled context models.
 
+The existing Android benchmark APK still measures native ORT CPU execution. This Python QNN configuration does not add a QNN provider to that APK or certify Android Python-wheel support. Local QNN execution requires a supported host/build; the cloud adapter supplies the actual Snapdragon NPU evidence here. A native Android QNN application remains a separate integration requiring compatible ORT/QNN libraries and device validation.
+
 ### Explicit QNN precision and boundary policy
 
 The local HTP runner defaults `qnn_htp_fp16` to **false** and explicitly passes `enable_htp_fp16_precision=0`. It also sets `offload_graph_io_quantization=0`: input/output Q/DQ operators must stay within QNN rather than silently creating CPU partitions. If a graph or installed QNN build cannot satisfy this, execution fails. Set `qnn_htp_fp16: true` only as a separately evaluated configuration. This is different from the Qualcomm cloud service, whose documented ONNX defaults enable HTP FP16 and may place graph I/O quantization on CPU. A source FP32 model is therefore not proof of FP32 arithmetic inside the NPU.
