@@ -66,6 +66,19 @@ def verify(folder):
         audit_file.read_text()
     ):
         raise ValueError("published comparison audit differs from recomputed measurements")
+    accelerator_file = folder / "accelerator-audit.json"
+    if accelerator_file.exists():
+        from audit_accelerator import audit_accelerator
+
+        cpu = index["cpu_reference"]
+        cpu_path = safe_path(Path(__file__).resolve().parents[2], cpu["path"])
+        if digest(cpu_path) != cpu["sha256"]:
+            raise ValueError("CPU quality reference checksum mismatch")
+        expected = audit_accelerator(
+            result, record, json.loads(cpu_path.read_text()), bundle["protocol"]["quality"]
+        )
+        if expected != json.loads(accelerator_file.read_text()):
+            raise ValueError("accelerator placement/quality audit differs from raw evidence")
     return {"verified": True, "complete": result["complete"], "cases": len(result["rows"])}
 
 

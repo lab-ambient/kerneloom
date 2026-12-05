@@ -15,6 +15,10 @@ from common import digest, inputs, load_bundle, safe_path, write
 BACKENDS = {
     "onnx_cpu": ("--target_runtime onnx --compute_unit cpu", "--compute_unit cpu"),
     "onnx_npu": ("--target_runtime onnx --compute_unit npu", "--compute_unit npu"),
+    "onnx_npu_qnn_io": (
+        "--target_runtime onnx --compute_unit npu",
+        "--compute_unit npu --onnx_options qnn_offload_graph_io_quantization=0",
+    ),
     "qnn_npu": ("--target_runtime qnn_dlc --compute_unit npu", "--compute_unit npu"),
 }
 

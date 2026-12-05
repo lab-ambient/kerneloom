@@ -41,6 +41,8 @@ The verifier recomputes task scores, condition gates, timing summaries and full-
 
 The CUDA/CUDA Graph/TensorRT runner, strict provider checks, full-quality comparator and manually dispatched NVIDIA workflow are implemented. **No NVIDIA GPU measurements have been completed.** CPU tests and CUDA option tests are not GPU correctness or performance validation. The repository has no NVIDIA self-hosted runner at the time of this study.
 
+[The isolated GPU-wheel CI check](https://github.com/lab-ambient/kerneloom/actions/runs/47475025368) installed `onnxruntime-gpu==1.32.0` without the CPU distribution. The runtime registered CUDA and TensorRT providers, but actual accelerator initialization was unusable on the CPU worker. All three requested configurations were explicitly rejected, with no timing or speed comparison emitted. This tests packaging and fallback rejection, not GPU execution. It demonstrates why listing an available provider is insufficient proof of hardware acceleration.
+
 A separate Qualcomm `onnx_npu` follow-up uses the same ten frozen graphs and all original windows. Preliminary downloaded profiles confirm real NPU placement for both original FP32 graphs and some transformed graphs; at least one static-QDQ graph uses mixed CPU/NPU execution. These partial observations do not establish completed quality or acceleration. Final conclusions require the complete job journals and full-data results, with mixed placement retained explicitly.
 
 [Implementation, installation and measurement boundaries](accelerator-backends.md) · [Earlier CPU layout study](lowlevel-results.md).

@@ -66,6 +66,14 @@ CUDA TF32 defaults to **off** in this harness; it is an explicit opt-in setting.
 
 Local QNN configuration requires an appropriate ORT build, QNN SDK libraries, supported device and explicit `qnn_backend_path`, for example `{"backend":"qnn_htp","qnn_backend_path":"/opt/qnn/lib/libQnnHtp.so"}`. Choosing a filename is not proof of physical placement; retain the kernel profile and device-specific telemetry. The current static-contract loader does not accept arbitrary external-data or custom-domain compiled context models.
 
+### Explicit QNN precision and boundary policy
+
+The local HTP runner defaults `qnn_htp_fp16` to **false** and explicitly passes `enable_htp_fp16_precision=0`. It also sets `offload_graph_io_quantization=0`: input/output Q/DQ operators must stay within QNN rather than silently creating CPU partitions. If a graph or installed QNN build cannot satisfy this, execution fails. Set `qnn_htp_fp16: true` only as a separately evaluated configuration. This is different from the Qualcomm cloud service, whose documented ONNX defaults enable HTP FP16 and may place graph I/O quantization on CPU. A source FP32 model is therefore not proof of FP32 arithmetic inside the NPU.
+
+`qnn_graph_optimization_level` (0–3) controls HTP finalization and `qnn_performance_mode` controls the vendor power/performance request. Defaults are 0 and `default`; a high-performance mode is not evidence of improved energy efficiency. These settings are rejected on other backends. The default local strict placement rule remains in force at every setting.
+
+A bounded cloud follow-up uses `onnx_npu_qnn_io`, which changes only the inference option `--onnx_options qnn_offload_graph_io_quantization=0` from the original `onnx_npu` plan. It evaluates the same two frozen direct static-QDQ models, five profile jobs and every validation/test window; the single-arm workflow filter avoids rerunning unrelated candidates. The original 80-job study is unchanged. This tests an explicit vendor option available to direct ORT, not a new quantization algorithm. See the [frozen follow-up protocol](../experiments/mobile/qnn-io-protocol.json) and [Qualcomm ONNX options](https://workbench.aihub.qualcomm.com/docs/hub/api.html).
+
 ## Read the report correctly
 
 Each direct/candidate pair is evaluated on **every supplied sample** through both host and bound paths. The report retains output tensors with SHA-256 hashes, fidelity to the original graph's CPU execution, labeled confusion matrices and condition-specific accuracy/macro F1. With labels, a full-rule observation requires both arms to preserve CPU-reference quality, the candidate to preserve same-backend direct quality, and more than 5% separation between all round medians. Without labels, no task-accuracy win is inferred. This descriptive gate is not a confidence interval or a guarantee on future data.
@@ -89,6 +97,19 @@ All failures remain in the report. `complete: true` means all requested attempts
 The `cpu` target uses hosted Linux. The `nvidia` target requires an existing trusted Linux x64 runner labeled `kerneloom-nvidia`, with compatible driver/CUDA/cuDNN/TensorRT libraries. It is manual-only, does not run untrusted pull-request code on a GPU host, does not provision a paid GPU, and never falls back to a CPU worker. GPU measurements remain unavailable until that actual workflow completes on supported hardware.
 
 ## Next optimization decisions
+
+### Related systems and what to borrow
+
+| System | Relevant idea | Kerneloom decision |
+| --- | --- | --- |
+| CUDA Graphs | Replay a fixed GPU launch graph with stable buffers | Implemented as an explicit runner mode; actual NVIDIA execution remains unvalidated |
+| [Triton](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html) | Fuse memory-bound operations to reduce intermediate memory traffic | A possible custom-kernel path after a measured bottleneck; no Triton kernel or performance claim is included now |
+| TensorRT | Hardware-specific graph compilation and optional reduced precision | A matched backend configuration, with direct ORT receiving the same settings |
+| Qualcomm QNN | Compile and execute supported partitions on Snapdragon accelerators | Prioritize the cloud NPU experiment for this phone family, retaining mixed CPU/NPU partitions |
+| [Arm KleidiAI in ORT](https://onnxruntime.ai/docs/performance/kleidiai/) | Optimized Arm microkernels integrated through MLAS | Inspect actual kernel dispatch before adding code; existing ORT integration is a baseline capability, not a new Kerneloom contribution |
+| [IREE](https://iree.dev/guides/deployment-configurations/) | Ahead-of-time compilation and different deployment/runtime configurations | A future compiler comparison requiring separately validated imports, numerics and deployment artifacts; not an implemented backend here |
+
+These systems operate at different layers. A launch API, a kernel language, a graph compiler and an inference runtime are not interchangeable. None of their published benchmark gains are transferred to Kerneloom's sensor models.
 
 Prioritize measured partition boundaries and unnecessary transfers before writing custom kernels. For continuous sensing, test dispatch cost, load cost, batching delay and sustained operating modes separately. A custom CUDA/Triton kernel is justified only when profiling identifies a concrete uncovered operator or fusion and its numerical contract can be tested. It will not help the Snapdragon NPU path automatically.
 
@@ -338,6 +359,8 @@ The verifier recomputes task scores, condition gates, timing summaries and full-
 ## Accelerator evidence status
 
 The CUDA/CUDA Graph/TensorRT runner, strict provider checks, full-quality comparator and manually dispatched NVIDIA workflow are implemented. **No NVIDIA GPU measurements have been completed.** CPU tests and CUDA option tests are not GPU correctness or performance validation. The repository has no NVIDIA self-hosted runner at the time of this study.
+
+[The isolated GPU-wheel CI check](https://github.com/lab-ambient/kerneloom/actions/runs/47475025368) installed `onnxruntime-gpu==1.32.0` without the CPU distribution. The runtime registered CUDA and TensorRT providers, but actual accelerator initialization was unusable on the CPU worker. All three requested configurations were explicitly rejected, with no timing or speed comparison emitted. This tests packaging and fallback rejection, not GPU execution. It demonstrates why listing an available provider is insufficient proof of hardware acceleration.
 
 A separate Qualcomm `onnx_npu` follow-up uses the same ten frozen graphs and all original windows. Preliminary downloaded profiles confirm real NPU placement for both original FP32 graphs and some transformed graphs; at least one static-QDQ graph uses mixed CPU/NPU execution. These partial observations do not establish completed quality or acceleration. Final conclusions require the complete job journals and full-data results, with mixed placement retained explicitly.
 
@@ -3360,7 +3383,7 @@ Software tests, task benchmarks and native runtime conformance cover different p
 
 ## Software and installation
 
-The full pinned experiment environment passes **248 tests** (including the optional Qualcomm SDK check). The default development environment passes **247 tests with one optional SDK check skipped**. Coverage includes:
+The full pinned experiment environment passes **250 tests** (including the optional Qualcomm SDK check). The default development environment passes **249 tests with one optional SDK check skipped**. Coverage includes:
 
 - Actual ONNX transformations and five synthetic architecture fixtures.
 - Fixed-buffer execution, output ownership, unavailable/failed provider initialization, real kernel-placement checks, condition-specific quality gates, and complete backend-evidence recomputation.

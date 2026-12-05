@@ -9,7 +9,7 @@ from common import quality
 def audit_accelerator(summary, record, cpu_summary, policy):
     if policy["max_accuracy_drop"] != 0 or policy["max_macro_f1_drop"] != 0:
         raise ValueError("accelerator confirmation requires zero observed accuracy/macro-F1 loss")
-    if record.get("backend_request") not in ("onnx_npu", "qnn_npu"):
+    if record.get("backend_request") not in ("onnx_npu", "onnx_npu_qnn_io", "qnn_npu"):
         raise ValueError("requires an explicit NPU request")
     if not (summary["bundle_sha256"] == record["bundle_sha256"] == cpu_summary["bundle_sha256"]):
         raise ValueError("accelerator and CPU source bundles differ")

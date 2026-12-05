@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "frozen_before_submission": true,
+  "purpose": "Test whether retaining graph I/O quantization within QNN removes observed CPU boundaries without quality loss. This is a vendor-option ablation, not a Kerneloom algorithm claim.",
+  "device": "Samsung Galaxy S24 (Family)",
+  "control_backend": "onnx_npu",
+  "followup_backend": "onnx_npu_qnn_io",
+  "only_requested_change": "--onnx_options qnn_offload_graph_io_quantization=0",
+  "compile_options": "--target_runtime onnx --compute_unit npu",
+  "profiles_per_arm": 5,
+  "chunk_size": 10000,
+  "maximum_new_hardware_jobs": 16,
+  "models": [
+    {
+      "panel": "har19",
+      "dataset": "uci-har",
+      "model": "cnn-seed-19",
+      "source_bundle_run": 47444438202,
+      "artifact": "corridor-uci-har-cnn-seed-19",
+      "bundle_sha256": "86054b92b982e8d1b4a841c41c9761acc944cc5b8359d0bb9c71f3e33d51e1f0",
+      "arm": "direct_static_qdq",
+      "case": "cnn-seed-19--direct_static_qdq",
+      "validation_windows": 1109,
+      "test_windows": 2947
+    },
+    {
+      "panel": "dsads-tcn7",
+      "dataset": "dsads",
+      "model": "tcn-seed-7",
+      "source_bundle_run": 47444438202,
+      "artifact": "corridor-dsads-tcn-seed-7",
+      "bundle_sha256": "2e58b5e9131f6dc1d8b47c4f01c5a79307cafb42709f4ba0a76ae4373ce6ca80",
+      "arm": "direct_static_qdq",
+      "case": "tcn-seed-7--direct_static_qdq",
+      "validation_windows": 1140,
+      "test_windows": 2280
+    }
+  ],
+  "quality_rule": "Every validation/test window, no accuracy or macro-F1 decrease relative to the same graph in the original NPU study and original CPU execution. Separately report quality versus original FP32 CPU.",
+  "timing_rule": "Vendor inference trace only. More than 5% separation between slowest tuned round median and fastest control round median; all five profiles retained. Noninterleaved follow-up is not a causal hardware-speedup guarantee.",
+  "placement_rule": "Report each profile CPU/NPU/UNKNOWN entry counts; NPU-only requires every reported entry NPU in every profile.",
+  "limitations": [
+    "Vendor defaults other than the explicit option remain unchanged; record versions and settings returned by each job.",
+    "No energy, battery, worst-case guarantee, NVIDIA performance or end-to-end application latency measurement.",
+    "No selection of alternate graphs or shortened quality sets based on timing results."
+  ]
+}

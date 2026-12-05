@@ -150,3 +150,25 @@ def test_equal_aggregate_quality_cannot_hide_condition_regression(tmp_path):
     task = classification([right, wrong], [wrong, right], samples, tmp_path / "labels.json", "y")
     assert task["accuracy_delta"] == task["macro_f1_delta"] == 0
     assert not no_task_loss(task)
+
+
+def test_qnn_avoids_implicit_half_precision_and_cpu_io_offload(tmp_path):
+    htp = tmp_path / "libQnnHtp.so"
+    htp.write_bytes(b"fixture-policy-only")
+    config = BackendConfig(backend="qnn_htp", qnn_backend_path=str(htp))
+    options = config.providers()[0][1]
+    assert options["enable_htp_fp16_precision"] == "0"
+    assert options["offload_graph_io_quantization"] == "0"
+    tuned = BackendConfig(
+        backend="qnn_htp",
+        qnn_backend_path=str(htp),
+        qnn_htp_fp16=True,
+        qnn_graph_optimization_level=3,
+        qnn_performance_mode="burst",
+    )
+    assert tuned.providers()[0][1]["enable_htp_fp16_precision"] == "1"
+    assert tuned.providers()[0][1]["htp_graph_finalization_optimization_mode"] == "3"
+    with pytest.raises(ContractError, match="HTP tuning"):
+        BackendConfig(qnn_htp_fp16=True).validate()
+    with pytest.raises(ContractError, match="integer 0..3"):
+        BackendConfig(qnn_graph_optimization_level=True).validate()

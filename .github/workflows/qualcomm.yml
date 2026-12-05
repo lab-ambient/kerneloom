@@ -21,7 +21,7 @@ on:
         type: string
       backend:
         type: choice
-        options: [onnx_cpu, onnx_npu, qnn_npu]
+        options: [onnx_cpu, onnx_npu, onnx_npu_qnn_io, qnn_npu]
         default: onnx_cpu
       model:
         description: One frozen model or all
@@ -32,6 +32,11 @@ on:
         description: Maximum new jobs in this invocation; pending jobs can be resumed
         type: number
         default: 24
+      arm:
+        description: Frozen arm filter; all preserves the complete source panel
+        type: choice
+        options: [all, fp32, direct_dynamic_int8, direct_static_qdq, rewrite_candidate, rewrite_corridor]
+        default: all
       chunk_size:
         description: Quality windows per upload (1 to 10000, at most 64 MiB); does not change model batch shape
         type: number
@@ -55,7 +60,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: qualcomm-${{ inputs.bundle_run_id }}-${{ inputs.dataset }}-${{ inputs.device }}-${{ inputs.backend }}-${{ inputs.model }}
+  group: qualcomm-${{ inputs.bundle_run_id }}-${{ inputs.dataset }}-${{ inputs.device }}-${{ inputs.backend }}-${{ inputs.model }}-${{ inputs.arm }}
   cancel-in-progress: false
 jobs:
   compare:
@@ -107,10 +112,12 @@ jobs:
           DEVICE: ${{ inputs.device }}
           BACKEND: ${{ inputs.backend }}
           MODEL: ${{ inputs.model }}
+          ARM: ${{ inputs.arm }}
           CHUNK_SIZE: ${{ inputs.chunk_size }}
         run: |
           args=()
           if [ "$MODEL" != all ]; then args+=(--models "$MODEL"); fi
+          if [ "$ARM" != all ]; then args+=(--arms "$ARM"); fi
           .mobile-env/bin/python experiments/mobile/cloud.py plan --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" --chunk-size "$CHUNK_SIZE" "${args[@]}"
       - name: Submit and collect bounded hardware jobs
         if: inputs.mode == 'run'
@@ -119,6 +126,7 @@ jobs:
           DEVICE: ${{ inputs.device }}
           BACKEND: ${{ inputs.backend }}
           MODEL: ${{ inputs.model }}
+          ARM: ${{ inputs.arm }}
           CHUNK_SIZE: ${{ inputs.chunk_size }}
           JOB_BUDGET: ${{ inputs.max_new_jobs }}
           WATCH_SECONDS: ${{ inputs.watch_seconds }}
@@ -129,6 +137,7 @@ jobs:
           fi
           args=()
           if [ "$MODEL" != all ]; then args+=(--models "$MODEL"); fi
+          if [ "$ARM" != all ]; then args+=(--arms "$ARM"); fi
           .mobile-env/bin/python experiments/mobile/cloud.py run --bundle input/artifacts/bundle --out artifacts/cloud --device "$DEVICE" --backend "$BACKEND" --chunk-size "$CHUNK_SIZE" --max-new-jobs "$JOB_BUDGET" --watch-seconds "$WATCH_SECONDS" "${args[@]}"
       - name: Render partial or complete cloud evidence
         if: always()

@@ -698,3 +698,18 @@ def test_published_lowlevel_screening_is_recomputable():
         "selected": 9,
         "runtime_configurations": 324,
     }
+
+
+def test_qnn_io_followup_changes_only_explicit_inference_option(tmp_path):
+    from cloud import BACKENDS
+
+    root, _ = fixture_bundle(tmp_path)
+    bundle = load_bundle(root)
+    usual = make_plan(bundle, root, "device", "onnx_npu", arms=["fp32"], chunk=4)
+    tuned = make_plan(bundle, root, "device", "onnx_npu_qnn_io", arms=["fp32"], chunk=4)
+    assert usual["compile_options"] == tuned["compile_options"]
+    assert usual["cases"] == tuned["cases"]
+    assert usual["bundle_sha256"] == tuned["bundle_sha256"]
+    assert tuned["inference_options"] == BACKENDS["onnx_npu_qnn_io"][1]
+    assert "qnn_offload_graph_io_quantization=0" in tuned["inference_options"]
+    assert usual["inference_options"] != tuned["inference_options"]

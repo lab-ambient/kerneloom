@@ -31,6 +31,9 @@ class BackendConfig:
     cuda_prefer_nhwc: bool = False
     tensorrt_fp16: bool = False
     qnn_backend_path: str | None = None
+    qnn_htp_fp16: bool = False
+    qnn_graph_optimization_level: int = 0
+    qnn_performance_mode: str = "default"
     workspace_bytes: int = 256 * 1024**2
 
     def validate(self):
@@ -44,7 +47,13 @@ class BackendConfig:
             value = getattr(self, key)
             if type(value) is not int or not low <= value <= high:
                 raise ContractError(f"invalid backend {key}")
-        for key in ("cuda_tf32", "cuda_conv1d_pad_to_nc1d", "cuda_prefer_nhwc", "tensorrt_fp16"):
+        for key in (
+            "cuda_tf32",
+            "cuda_conv1d_pad_to_nc1d",
+            "cuda_prefer_nhwc",
+            "tensorrt_fp16",
+            "qnn_htp_fp16",
+        ):
             if type(getattr(self, key)) is not bool:
                 raise ContractError(f"{key} must be boolean")
         nvidia = self.backend in ("cuda", "cuda_graph", "tensorrt")
@@ -63,6 +72,29 @@ class BackendConfig:
                 raise ContractError("QNN backend library name does not match the requested target")
         elif self.qnn_backend_path is not None:
             raise ContractError("QNN library supplied for a non-QNN backend")
+        if (
+            type(self.qnn_graph_optimization_level) is not int
+            or not 0 <= self.qnn_graph_optimization_level <= 3
+        ):
+            raise ContractError("qnn_graph_optimization_level must be an integer 0..3")
+        if self.qnn_performance_mode not in (
+            "default",
+            "balanced",
+            "burst",
+            "sustained_high_performance",
+            "high_performance",
+            "high_power_saver",
+            "low_balanced",
+            "low_power_saver",
+            "power_saver",
+        ):
+            raise ContractError("invalid QNN performance mode")
+        if self.backend != "qnn_htp" and (
+            self.qnn_htp_fp16
+            or self.qnn_graph_optimization_level != 0
+            or self.qnn_performance_mode != "default"
+        ):
+            raise ContractError("HTP tuning options require qnn_htp")
 
     def providers(self):
         self.validate()
@@ -94,7 +126,16 @@ class BackendConfig:
                 ),
                 ("CUDAExecutionProvider", cuda),
             ]
-        return [("QNNExecutionProvider", {"backend_path": self.qnn_backend_path})]
+        qnn = {"backend_path": self.qnn_backend_path}
+        if self.backend == "qnn_htp":
+            qnn.update(
+                enable_htp_fp16_precision=str(int(self.qnn_htp_fp16)),
+                # Keep graph-I/O Q/DQ in QNN; the default CPU offload conflicts with strict offload.
+                offload_graph_io_quantization="0",
+                htp_graph_finalization_optimization_mode=str(self.qnn_graph_optimization_level),
+                htp_performance_mode=self.qnn_performance_mode,
+            )
+        return [("QNNExecutionProvider", qnn)]
 
 
 def placement_audit(events, config):

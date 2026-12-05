@@ -5,6 +5,7 @@
 - Matched backend confirmation through CPU, CUDA, CUDA Graph, TensorRT and QNN configurations; unavailable or fallback execution is retained as failure.
 - Fixed-address I/O, synchronized forward timing, separate host-transfer paths, and complete labeled quality on both execution paths.
 - Reproducible three-control frozen-model matrix, raw output archives and offline verification; NVIDIA hardware performance remains unvalidated.
+- Explicit QNN HTP precision, graph-finalization and performance policy; frozen single-option graph-I/O offload experiment.
 - Independent Linux CPU confirmation retains gains against direct FP32 with matched preallocated buffers; every quality/timing failure remains visible.
 
 ## Unreleased — algebraic layouts and target confirmation
