@@ -1,5 +1,7 @@
 # Qualcomm real-device results
 
+A separate [layout and kernel-fusion follow-up](lowlevel-results.md#qualcomm-cpu-confirmation) adds 80 completed cloud jobs and preserves all outcomes. It does not establish consistent phone acceleration. The four panels below remain the earlier low-rank/temporal study.
+
 **Complete: 144/144 unique cloud jobs, 18 executed graphs, 90 primary profiles and 67,920 labeled input evaluations.** All four frozen panels completed. The study establishes a narrow measured trade-off, not general superiority over ONNX Runtime. **None of the three new temporal candidates passed the combined zero-observed-quality-loss and separated-timing gate.** Direct static QDQ has the lowest primary median in every panel. [Aggregate evidence index](../experiments/mobile/results/qualcomm-full/index.json).
 
 The original low-rank panel has a useful scoped result: weighted FP32 and direct dynamic INT8 share 91.5847% test accuracy, with 40 versus 54 µs raw median latency. Their timing ranges overlap. The new temporal experiment reduces actual convolution work without reducing parameter count, but its test-quality and timing results do not justify an accuracy-preserving default.

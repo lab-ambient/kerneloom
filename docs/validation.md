@@ -27,9 +27,9 @@ passed; desktop/mobile checks covered accessibility, overflow and evidence downl
 
 ## Algebraic deployment study
 
-The [low-level study](lowlevel-results.md) retains 348 screening attempts and 324 matched runtime settings. Twelve independent confirmation panels cover two frozen models, three host platforms and two ORT versions. The ORT 1.32.0 x86 panels preserve full-test accuracy/macro F1 while lowering FP32 latency by 18.22% and 12.06%; neither ARM host platform establishes a full-rule win. All raw predictions, timings, portable graph hashes and optimized-kernel diagnostics are retained. These are observed CPU results, not future-data, energy, RAM or NPU guarantees.
+The [low-level study](lowlevel-results.md) retains 348 screening attempts and 324 matched runtime settings. Twelve independent confirmation panels cover two frozen models, three host platforms and two ORT versions. The ORT 1.32.0 x86 panels preserve full-test accuracy/macro F1 while lowering FP32 latency by 18.22% and 12.06%; neither ARM host platform establishes a full-rule win. The additional 80-job Snapdragon CPU study completes both full-data panels; 0/2 corridor proposals pass the full-rule timing gate and no consistent phone acceleration is established. All raw predictions, timings, portable graph hashes and optimized-kernel diagnostics are retained. These are observed CPU results, not future-data, energy, RAM or NPU guarantees.
 
-The installed wheel executes both layout pipelines and independently evaluates a transformed graph from outside the checkout. Nine website checks include source-backed layout claims and preservation of both positive and negative platform outcomes.
+The installed wheel executes both layout pipelines and independently evaluates a transformed graph from outside the checkout. Ten website checks include source-backed layout claims, every phone control, and preservation of both positive and negative platform outcomes.
 
 ## Sensor deployment measurements
 

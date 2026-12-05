@@ -46,6 +46,10 @@ recomputable records. The [initial pilot](../../docs/qualcomm-pilot.md) remains 
 The separate [temporal-tail study](../../docs/temporal-tail.md) uses frozen validation-selected
 compute-reduction candidates and a stricter zero-observed accuracy/macro-F1 loss gate.
 
+## Algebraic layout follow-up
+
+The [layout/runtime study](../../docs/lowlevel-results.md) retains 348 screening attempts, 324 matched configurations, two ORT versions on three host platforms, and 80 completed Qualcomm jobs. Scoped x86 gains persist with ORT 1.32.0; neither phone panel establishes a consistent full-rule advantage. [Frozen five-arm Android packages](https://github.com/lab-ambient/kerneloom/actions/runs/47448453728) pass all ten emulator smoke executions; physical HONOR testing remains separate.
+
 ## Verification record
 
 [Build/run evidence and APK SHA-256](validation.json) records the successful cloud builds,

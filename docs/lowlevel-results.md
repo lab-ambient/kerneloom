@@ -2,7 +2,7 @@
 
 **Real, scoped latency improvements—not smaller-file proxies.** On independent AMD EPYC 9V74 runners using the repository’s locked **ORT 1.32.0**, the frozen layout-corridor candidates reduce median latency by **18.22% for HAR CNN/19** and **12.06% for DSADS TCN/7**, with the same full-test accuracy and macro F1 as direct ORT FP32. Both pass the five-round >5% range-separation rule. An earlier ORT 1.23.2 confirmation on EPYC 9V45 measured 21.88% lower latency for the CNN.
 
-The result is hardware-dependent. Neither ARM platform establishes a full-rule win in either ORT version. In ORT 1.32.0, three ARM panels regress by 1.23–3.27%; macOS TCN improves 2.38% but fails timing separation. In ORT 1.23.2, all four ARM panels are 1.04–2.36% slower than FP32. Direct static QDQ is faster than the proposed FP32 rewrites but loses test quality. This study does not establish a universal advantage over ORT, a new quantization algorithm, or an energy/RAM improvement.
+The result is hardware-dependent. Neither ARM platform establishes a full-rule win in either ORT version. In ORT 1.32.0, three ARM panels regress by 1.23–3.27%; macOS TCN improves 2.38% but fails timing separation. In ORT 1.23.2, all four ARM panels are 1.04–2.36% slower than FP32. Direct static QDQ is faster in all native confirmation panels but loses test quality. The completed **80-job Snapdragon CPU follow-up has 0/2 full-rule corridor wins**: CNN regresses in the primary aggregate; TCN improves that aggregate but has overlapping ranges and a slower supplementary full-test job. This study does not establish a universal advantage over ORT, a new quantization algorithm, or an energy/RAM improvement.
 
 [Use the opt-in algebraic optimizer](algebraic-rewrites.md) · [Prior temporal experiment](temporal-tail.md) · [Prior complete cloud study](qualcomm-results.md).
 
@@ -95,6 +95,21 @@ These runs do not isolate the causal effect of upgrading ORT: hosted CPU models 
 
 [ORT 1.32.0 raw records](../experiments/mobile/results/lowlevel-native-ort132/) · [Six-job confirmation](https://github.com/lab-ambient/kerneloom/actions/runs/47447725334).
 
+### Tail latency and observed stalls
+
+The ORT 1.32.0 records also retain tail measurements. P95/P99 below are the median of five per-round percentiles; maximum is the largest of 5,000 measured calls per graph. These are observed resident-session timings on hosted operating systems, **not worst-case execution-time bounds**.
+
+| Platform / model | P95 FP32 → corridor (µs) | P99 FP32 → corridor (µs) | Observed maximum FP32 → corridor (µs) |
+| --- | ---: | ---: | ---: |
+| Linux x86 / HAR CNN/19 | 57.241 → 43.216 | 60.645 → 50.146 | 86.020 → 73.711 |
+| Linux x86 / DSADS TCN/7 | 144.254 → 128.416 | 154.641 → 135.605 | 182.524 → 270.035 |
+| Linux ARM64 / HAR CNN/19 | 114.423 → 115.892 | 120.984 → 121.376 | 230.600 → 162.702 |
+| Linux ARM64 / DSADS TCN/7 | 271.954 → 278.144 | 278.584 → 287.512 | 411.842 → 893.675 |
+| macOS ARM64 / HAR CNN/19 | 104.196 → 116.385 | 222.867 → 193.132 | 1212.834 → 2188.000 |
+| macOS ARM64 / DSADS TCN/7 | 232.525 → 210.706 | 484.178 → 347.922 | 1166.333 → 776.000 |
+
+Both x86 candidates improve P95/P99 in these runs, but the DSADS corridor has a larger single observed stall (270.035 versus 182.524 µs). The p50 result therefore does not establish uniformly better tail behavior, a hard real-time guarantee or sustained thermal stability. The acceptance rule in this study remains the prespecified round-median rule; tail observations do not retroactively change selection.
+
 ### Full-test quality, identical across all six host platform/version settings
 
 | Model | Arm | Correct / total | Accuracy | Macro F1 |
@@ -115,7 +130,7 @@ The zero-loss audit compares validation and test accuracy, macro F1 and per-clas
 - In ORT 1.23.2, corridor versus FP32 passes the full rule in **1/6 host model/platform panels**: HAR/x86. Its five medians are 19.719, 19.489, 19.709, 19.850 and 19.519 µs; FP32 is 24.937, 24.927, 25.268, 25.399 and 25.228 µs.
 - In ORT 1.23.2, DSADS/x86 passes against dynamic INT8: **5.47% lower latency**, 0.2632 percentage points higher test accuracy, no loss against original FP32. It does **not** meet the >5% range criterion against FP32.
 - HAR corridor does not pass the zero-loss comparison against dynamic INT8 because its macro F1 is 0.0108 percentage points lower, despite equal accuracy and lower latency.
-- Static QDQ remains faster in every panel. A product allowing its quality loss can reasonably choose that direct recipe.
+- Static QDQ remains faster in every native host panel. A product allowing its quality loss can reasonably choose that direct recipe.
 
 The older generic compression report contains a file-size-based `strict_exploratory_win` flag. That flag is not the criterion for this algebraic study: use `audit.json`, which tests quality and latency without inferring speed from file size. Layout metadata can slightly increase file bytes.
 
@@ -139,7 +154,80 @@ The x86 ORT 1.32.0 savings are **9.113 µs per CNN forward** and **15.163 µs pe
 
 ## Qualcomm CPU confirmation
 
-Two five-arm cloud panels are being collected from the frozen corridor bundles: [HAR CNN/19](https://github.com/lab-ambient/kerneloom/actions/runs/47444813064) and [DSADS TCN/7](https://github.com/lab-ambient/kerneloom/actions/runs/47444817969). Each panel budgets 40 jobs: compile, five profiles, complete validation and complete test per arm. Pending jobs are not measured results. This section will be replaced with complete results after collection and offline verification.
+Both five-arm panels completed: **80 successful hardware jobs**, ten executed graphs, 50 primary profile jobs, **5,000 raw primary timing samples** and **37,380 labeled validation/test input evaluations**. Every planned arm and job is retained. The target is Samsung Galaxy S24 (Family), Android 14, Snapdragon 8 Gen 3; all reported operator placement is CPU. The cloud service manages the execution runtime; do not equate it with a locally pinned ORT build or a physical HONOR measurement.
+
+Primary latency is the median of five per-job raw-trace medians, including initial calls. The vendor estimated time is retained separately and is not mislabeled p50. Jobs are not assumed paired or statistically independent. Full clean-input quality uses 1,109 validation + 2,947 test windows for HAR and 1,140 + 2,280 for DSADS.
+
+![All ten cloud arms and every primary job median](https://raw.githubusercontent.com/lab-ambient/kerneloom/main/assets/lowlevel-cloud.svg)
+
+| Model | Arm | Median µs | Five-job median range µs | Validation accuracy | Validation macro F1 | Test accuracy | Test macro F1 |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| HAR CNN/19 | Direct FP32 | 52.000 | 49.000–69.000 | 91.8846% | 92.4421% | 91.8901% | 91.9190% |
+| HAR CNN/19 | Direct dynamic INT8 | 71.000 | 52.000–72.000 | 91.8846% | 92.4421% | 91.8901% | 91.9298% |
+| HAR CNN/19 | Direct static QDQ | 33.000 | 32.000–34.000 | 91.7944% | 92.3576% | 91.6186% | 91.6629% |
+| HAR CNN/19 | Original layout | 56.000 | 54.000–72.000 | 91.8846% | 92.4421% | 91.8901% | 91.9190% |
+| HAR CNN/19 | Layout + corridor | 64.000 | 52.000–86.000 | 91.8846% | 92.4421% | 91.8901% | 91.9190% |
+| DSADS TCN/7 | Direct FP32 | 106.000 | 90.000–108.000 | 88.5965% | 86.7703% | 81.6667% | 79.9486% |
+| DSADS TCN/7 | Direct dynamic INT8 | 97.000 | 94.000–130.000 | 88.5088% | 86.6758% | 81.4035% | 79.7259% |
+| DSADS TCN/7 | Direct static QDQ | 96.000 | 63.000–102.000 | 88.4211% | 86.8705% | 81.4035% | 79.6739% |
+| DSADS TCN/7 | Original layout | 114.000 | 98.000–129.000 | 88.5965% | 86.7703% | 81.6667% | 79.9486% |
+| DSADS TCN/7 | Layout + corridor | 95.000 | 93.000–99.000 | 88.5965% | 86.7703% | 81.6667% | 79.9486% |
+
+### Corridor versus every direct control
+
+| Model | Direct comparator | Latency reduction | Test accuracy delta (pp) | Test macro-F1 delta (pp) | Validation + test quality | >5% timing separation | Full rule |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| HAR CNN/19 | Direct FP32 | -23.08% | +0.0000 | +0.0000 | PASS | FAIL | FAIL |
+| HAR CNN/19 | Direct dynamic INT8 | 9.86% | +0.0000 | -0.0108 | FAIL | FAIL | FAIL |
+| HAR CNN/19 | Direct static QDQ | -93.94% | +0.2715 | +0.2562 | PASS | FAIL | FAIL |
+| DSADS TCN/7 | Direct FP32 | 10.38% | +0.0000 | +0.0000 | PASS | FAIL | FAIL |
+| DSADS TCN/7 | Direct dynamic INT8 | 2.06% | +0.2632 | +0.2227 | PASS | FAIL | FAIL |
+| DSADS TCN/7 | Direct static QDQ | 1.04% | +0.2632 | +0.2747 | FAIL | FAIL | FAIL |
+
+**0/2 corridor panels pass the complete quality-and-separated-timing rule against direct FP32 on this cloud CPU target.** Negative latency reductions mean slower. The audit also retains the original-layout comparisons, and never reselects a graph using test outcomes. A file-size reduction is not required and does not count as speed evidence.
+
+[All cloud raw records and immutable job journals](../experiments/mobile/results/lowlevel-cloud/) · [HAR workflow](https://github.com/lab-ambient/kerneloom/actions/runs/47444813064) · [DSADS workflow](https://github.com/lab-ambient/kerneloom/actions/runs/47444817969).
+
+### Supplementary full-input timing
+
+The existing validation/test inference jobs also expose timing traces. These are downloaded read-only, with no additional hardware submissions. They are supplementary workload views, not replacements for the frozen primary five-profile aggregate. Input ordering and service overhead differ. Every available trace and unavailable status is retained in `quality-profiles.json.gz`.
+
+| Model | Arm | Validation median / p95 µs | Test median / p95 µs |
+| --- | --- | --- | --- |
+| HAR CNN/19 | Direct FP32 | 50.000 / 53.000 | 50.000 / 69.000 |
+| HAR CNN/19 | Direct dynamic INT8 | 51.000 / 59.000 | 51.000 / 63.000 |
+| HAR CNN/19 | Direct static QDQ | 33.000 / 42.000 | 36.000 / 41.000 |
+| HAR CNN/19 | Original layout | 56.000 / 62.000 | 54.000 / 75.000 |
+| HAR CNN/19 | Layout + corridor | 50.000 / 68.000 | 50.000 / 64.000 |
+| DSADS TCN/7 | Direct FP32 | 95.000 / 127.050 | 89.000 / 106.050 |
+| DSADS TCN/7 | Direct dynamic INT8 | 97.000 / 141.050 | 92.000 / 110.000 |
+| DSADS TCN/7 | Direct static QDQ | 74.000 / 109.000 | 74.000 / 89.000 |
+| DSADS TCN/7 | Original layout | 100.000 / 130.050 | 95.000 / 116.000 |
+| DSADS TCN/7 | Layout + corridor | 93.000 / 136.000 | 93.000 / 111.000 |
+
+**No consistent phone advantage is established.** In the supplementary full-test job, HAR corridor and FP32 both measure 50 µs. DSADS corridor measures 93 µs versus FP32 at 89 µs (4.49% higher), reversing the primary aggregate’s direction. These workloads are reported separately; neither replaces the prespecified primary result. The original layout proposal also has no full-rule wins. TCN corridor fails the zero-loss comparison against QDQ because validation macro F1 is 86.7703% versus 86.8705%, even though its test metrics are higher.
+
+### Loading and vendor memory telemetry
+
+Qualcomm documents load times in microseconds and memory ranges in bytes. On Android, the range accounts for possible reuse of allocator-managed space; it is an application-process measure, not whole-device or NPU memory. [Official measurement definitions](https://workbench.aihub.qualcomm.com/docs/hub/how-inference-jobs-work.html).
+
+The table reports medians of five first/subsequent app-load observations and the envelope of all five reported inference-memory ranges. A zero lower endpoint does not mean zero physical RAM. These are vendor telemetry, not independent power/peak-RAM instrumentation. No uniform memory reduction or end-to-end speedup is established.
+
+| Model | Arm | First app load median ms | Subsequent load median ms | Inference memory range envelope MiB |
+| --- | --- | ---: | ---: | --- |
+| HAR CNN/19 | Direct FP32 | 78.426 | 28.452 | 0.00–7.32 |
+| HAR CNN/19 | Direct dynamic INT8 | 93.278 | 21.414 | 0.00–7.52 |
+| HAR CNN/19 | Direct static QDQ | 88.368 | 27.542 | 0.00–24.87 |
+| HAR CNN/19 | Original layout | 49.375 | 15.691 | 0.00–10.53 |
+| HAR CNN/19 | Layout + corridor | 50.581 | 33.744 | 0.00–40.85 |
+| DSADS TCN/7 | Direct FP32 | 84.285 | 28.008 | 0.00–7.87 |
+| DSADS TCN/7 | Direct dynamic INT8 | 70.533 | 28.926 | 0.00–7.86 |
+| DSADS TCN/7 | Direct static QDQ | 78.291 | 34.811 | 0.00–8.15 |
+| DSADS TCN/7 | Original layout | 50.654 | 23.885 | 0.00–7.64 |
+| DSADS TCN/7 | Layout + corridor | 89.484 | 31.547 | 0.00–7.84 |
+
+All individual fields, including the older single-number memory estimates, remain in the raw profiles. The range envelope retains outliers and is not a confidence interval. The steady-state inference result cannot be substituted for startup or a full sensing pipeline.
+
 
 ## Android packages for the same frozen graphs
 
@@ -160,7 +248,8 @@ for bundle in experiments/mobile/results/lowlevel-bundles/*; do
 done
 
 for panel in experiments/mobile/results/lowlevel-native/* \
-             experiments/mobile/results/lowlevel-native-ort132/*; do
+             experiments/mobile/results/lowlevel-native-ort132/* \
+             experiments/mobile/results/lowlevel-cloud/*; do
   uv run python experiments/mobile/recompute.py "$panel"
 done
 ```

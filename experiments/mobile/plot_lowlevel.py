@@ -69,7 +69,10 @@ def render(kind):
         }
     )
     fig, axs = plt.subplots(
-        len(paths) // 2, 2, figsize=(14, 3.0 * (len(paths) // 2) + 1.3), squeeze=False
+        len(paths) // 2,
+        2,
+        figsize=(14, 5.6 if kind == "cloud" else 3.0 * (len(paths) // 2) + 1.3),
+        squeeze=False
     )
     fig.patch.set_facecolor("#f8f8f5")
     for ax, (folder, platform, model) in zip(axs.flat, paths):
@@ -143,14 +146,19 @@ def render(kind):
     fig.text(
         0.025,
         0.025,
-        "Bars: median of five round/job medians. Marks: every round/job. Red: corridor passes zero observed quality loss + >5% range separation vs FP32.\nStatic QDQ is faster but loses test quality. See full quality tables; timing excludes acquisition, preprocessing and loading. No energy/RAM claim.",
+        "Bars: median of five round/job medians. Marks: every round/job. Red: corridor passes zero observed quality loss + >5% range separation vs FP32.\n"
+        + (
+            "Consult full quality/audit tables. Cloud job ranges overlap; no energy/RAM or end-to-end inference claim."
+            if kind == "cloud"
+            else "Static QDQ is faster but loses test quality. See full quality tables; timing excludes acquisition, preprocessing and loading. No energy/RAM claim."
+        ),
         fontsize=9,
         color="#43596b",
     )
     fig.subplots_adjust(
         left=0.15,
         right=0.96,
-        top=0.86 if kind == "cloud" else 0.89,
+        top=0.76 if kind == "cloud" else 0.89,
         bottom=0.29 if kind == "cloud" else 0.14,
         hspace=0.8,
         wspace=0.64,

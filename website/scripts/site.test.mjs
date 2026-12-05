@@ -276,6 +276,45 @@ test("structural evidence keeps all 24 cases and derives scoped claims from meas
   assert.match(html, /FAIL/);
 });
 
+test("phone layout evidence preserves every control and the negative confirmation", () => {
+  const html = fs.readFileSync(path.join(root, "docs/lowlevel-results/index.html"), "utf8");
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  let completedJobs = 0;
+  let wins = 0;
+  for (const panel of ["har19", "dsads-tcn7"]) {
+    const base = `../experiments/mobile/results/lowlevel-cloud/${panel}`;
+    const summary = JSON.parse(fs.readFileSync(`${base}/summary.json`, "utf8"));
+    const audit = JSON.parse(fs.readFileSync(`${base}/audit.json`, "utf8"));
+    const index = JSON.parse(fs.readFileSync(`${base}/index.json`, "utf8"));
+    assert.equal(summary.complete, true);
+    assert.equal(summary.smoke_only, false);
+    assert.equal(summary.emulator, false);
+    assert.deepEqual(index.reported_compute_units, ["CPU"]);
+    assert.deepEqual(index.job_statuses, { done: 40 });
+    completedJobs += index.job_statuses.done;
+    assert.equal(summary.rows.length, 5);
+    const direct = summary.rows.find(r => r.arm === "fp32");
+    const candidate = summary.rows.find(r => r.arm === "rewrite_corridor");
+    for (const row of summary.rows) {
+      assert.equal(row.status, "ok");
+      assert.equal(row.vendor_trace_round_median_ms.length, 5);
+      assert.ok(html.includes((100 * row.test.accuracy).toFixed(4) + "%"));
+      assert.ok(html.includes((100 * row.test.macro_f1).toFixed(4) + "%"));
+    }
+    assert.equal(candidate.test.accuracy, direct.test.accuracy);
+    assert.equal(candidate.test.macro_f1, direct.test.macro_f1);
+    const comparison = audit.comparisons.find(r => r.candidate === candidate.id && r.direct === direct.id);
+    wins += Number(comparison.observed_accuracy_preserving_speedup);
+    assert.ok(html.includes(Math.abs(100 * comparison.trace_latency_reduction).toFixed(2) + "%"));
+  }
+  assert.equal(completedJobs, 80);
+  assert.equal(wins, 0);
+  assert.match(html, /80 successful hardware jobs/);
+  assert.match(html, /0\/2 corridor panels/);
+  assert.match(html, /reversing the primary aggregate/);
+  assert.match(home, /zero full-rule phone wins/);
+});
+
 test("layout claims retain both ORT versions, all platforms and the quality controls", () => {
   const html = fs.readFileSync(path.join(root, "docs/lowlevel-results/index.html"), "utf8");
   const home = fs.readFileSync(path.join(root, "index.html"), "utf8");

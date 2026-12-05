@@ -92,12 +92,14 @@ export function StructuralEvidence() {
       </div>
       <div className="structural-boundary">
         <p>
-          <strong>New: backend-aware layout rewrites.</strong> Independent ORT
+          <strong>Separate study: backend-aware layout rewrites.</strong> Independent ORT
           1.32.0 confirmation on EPYC 9V74 measured 18.22% lower CNN latency and
           12.06% lower TCN latency versus direct FP32, with unchanged full-test
           accuracy and macro F1. Two of six model/platform panels pass the full
-          rule; neither ARM host platform establishes a win. Static QDQ remains
-          faster with lower task quality.
+          rule; neither ARM host platform establishes a win. Static QDQ is faster
+          in those host panels with lower test quality. The separate 80-job
+          Snapdragon layout study has zero full-rule phone wins: timing ranges
+          overlap, and the supplementary workload does not confirm acceleration.
         </p>
         <Link className="text-link" href="/docs/lowlevel-results/">
           Layout, kernel and runtime study: all platforms ↗
@@ -108,7 +110,7 @@ export function StructuralEvidence() {
             model/platform cases meet the strict win criterion.
           </strong>{" "}
           Twelve trained CNN/TCN/attention models on two datasets and two
-          platforms. Linux has no strict wins. These are small experimental
+          platforms. Linux has no strict wins in that low-rank experiment. These are small experimental
           classifiers; no general advantage is established.
         </p>
         <p>
@@ -123,7 +125,7 @@ export function StructuralEvidence() {
         <p>
           The completed Snapdragon CPU study covers 144 cloud jobs and 18 graphs.
           Three new temporal candidates did not pass the combined zero-quality-loss
-          and separated-timing gate. Direct static QDQ was fastest in every panel.
+          and separated-timing gate. Direct static QDQ was fastest in those four panels.
         </p>
         <p>
           <Link className="text-link" href="/docs/qualcomm-results/">

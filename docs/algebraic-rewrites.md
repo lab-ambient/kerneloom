@@ -2,7 +2,7 @@
 
 Kerneloom now offers an opt-in `algebraic` search strategy. It changes how standard ONNX operators are expressed so the target runtime can select and fuse different kernels. It preserves temporal positions, receptive fields and external bindings. It does not thin the time axis, retrain a model, or require a custom runtime.
 
-**Measured scope:** independent x86 confirmation with ORT 1.32.0 preserves full test accuracy and macro F1 while reducing FP32 median latency by 18.22% (UCI HAR CNN) and 12.06% (DSADS TCN). Earlier ORT 1.23.2 confirmation measured 21.88% lower latency for the CNN on a different CPU. Neither tested ARM host platform establishes a full-rule win. This is a target-dependent result, not universal superiority over ORT. [Full study and limitations](lowlevel-results.md).
+**Measured scope:** independent x86 confirmation with ORT 1.32.0 preserves full test accuracy and macro F1 while reducing FP32 median latency by 18.22% (UCI HAR CNN) and 12.06% (DSADS TCN). Earlier ORT 1.23.2 confirmation measured 21.88% lower latency for the CNN on a different CPU. Neither tested ARM host platform establishes a full-rule win. The separate 80-job Snapdragon CPU follow-up has 0/2 full-rule wins; primary and supplementary timings do not establish consistent phone acceleration. This is a target-dependent result, not universal superiority over ORT. [Full study and limitations](lowlevel-results.md).
 
 ## What the passes do
 

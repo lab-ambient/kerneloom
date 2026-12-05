@@ -58,7 +58,9 @@ An opt-in **`algebraic`** strategy changes tensor layout and fusion boundaries w
 | UCI HAR CNN, seed 19 | 50.015 µs | **40.902 µs · 18.22% lower** | **Unchanged:** 91.8901% / 91.9190% |
 | DSADS TCN, seed 7 | 125.769 µs | **110.606 µs · 12.06% lower** | **Unchanged:** 81.6667% / 79.9486% |
 
-**2/6 model/platform panels pass the full zero-observed-quality-loss and separated-timing gate versus FP32 in this version; both are x86.** Neither ARM host platform establishes a full-rule win. Direct static QDQ is faster with lower test quality. Against dynamic INT8, DSADS improves latency by 12.41% and accuracy by 0.2632 percentage points; HAR does not pass zero macro-F1 loss. No general superiority claim.
+**2/6 model/platform panels pass the full zero-observed-quality-loss and separated-timing gate versus FP32 in this version; both are x86.** Neither ARM host platform establishes a full-rule win. Direct static QDQ is faster in the native host panels with lower test quality. Against dynamic INT8, DSADS improves latency by 12.41% and accuracy by 0.2632 percentage points; HAR does not pass zero macro-F1 loss. No general superiority claim.
+
+**Completed Snapdragon CPU follow-up: 80 jobs, 0/2 full-rule corridor wins.** CNN measures 64 versus 52 µs FP32; TCN measures 95 versus 106 µs, but job ranges overlap and its supplementary full-test job is slower (93 versus 89 µs). Both preserve FP32 test accuracy/macro F1. These results do not establish consistent phone acceleration.
 
 The broad screening retains **348 attempts across 12 models**, eight direct recipes, unsupported outcomes and **324 matched runtime configurations**. Independent confirmation covers two ORT versions and three host platforms. Established algebraic identities and channel equalization are not presented as new quantization algorithms. Timing excludes loading/preprocessing and does not establish energy or RAM savings.
 
@@ -102,7 +104,7 @@ adds bounded, resumable compile/profile/inference jobs with complete failure rec
 emulator checks do not establish phone/NPU performance. A physical phone run or authenticated
 Qualcomm job is required. No measured energy or battery-life claim is made.
 
-**Four complete Snapdragon CPU panels:** 144 cloud jobs, 18 executed graphs and 67,920 labeled input evaluations. Weighted low-rank FP32 and direct dynamic INT8 both reached 91.585% test accuracy; raw trace median latency was 40 versus 54 µs. Direct static QDQ was faster at 33 µs with 91.415% accuracy. Job ranges overlap; this is a measured trade-off, not general or statistically established superiority. [All results and raw records](docs/qualcomm-results.md).
+**Prior low-rank/temporal study—four complete Snapdragon CPU panels:** 144 cloud jobs, 18 executed graphs and 67,920 labeled input evaluations. Weighted low-rank FP32 and direct dynamic INT8 both reached 91.585% test accuracy; raw trace median latency was 40 versus 54 µs. Direct static QDQ was faster at 33 µs with 91.415% accuracy. Job ranges overlap; this is a measured trade-off, not general or statistically established superiority. [All results and raw records](docs/qualcomm-results.md).
 
 **New compute-reduction experiment:** temporal-tail thinning reduced convolution work without reducing parameter count. All three validation-selected candidates completed device testing; **0/3 met the combined zero-observed-quality-loss and separated-timing gate**. UCI HAR seed 19 was faster but lost test accuracy; DSADS seed 7 preserved accuracy but slightly reduced macro F1; DSADS seed 19 lost quality and did not improve the primary timing aggregate. Direct static QDQ remained fastest in every panel. [Method, complete controls and limitations](docs/temporal-tail.md).
 
