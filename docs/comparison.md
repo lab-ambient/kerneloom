@@ -43,7 +43,7 @@ See [PyTorch's ONNX documentation](https://docs.pytorch.org/docs/stable/onnx.htm
 
 OpenVINO documents NNCF workflows for post-training quantization and training-time compression,
 including accuracy-controlled quantization. Kerneloom does not claim that numerical gates or
-quantization are unique to this project. It currently implements an ORT CPU workflow and has
+quantization are unique to this project. Its optimizer measures ORT CPU candidates; a separate explicit-backend confirmation stage covers CUDA, TensorRT and QNN configurations. It has
 not benchmarked OpenVINO head to head. See the [official OpenVINO optimization guide](https://docs.openvino.ai/2025/openvino-workflow/model-optimization.html).
 
 There are no verified cross-framework speed or accuracy rankings in this repository. A fair
@@ -61,3 +61,9 @@ an expanded direct-ORT grid and ordinary SVD. One HAR CNN on macOS ARM has 39.87
 files and 7.40% lower p50 than tuned ORT while passing independent clean/stress quality gates.
 Only 1/24 model/platform cases meets the strict win criterion; Linux has no strict wins.
 It is evidence of a scoped additional capability, not a reason to replace direct ORT universally.
+
+## Does adding CUDA make Kerneloom faster than ORT?
+
+CUDA, TensorRT and QNN are vendor execution routes that direct ORT can use too. Kerneloom's new confirmation harness gives the direct control identical provider options, fixed-buffer execution and timing boundaries. Any graph-rewrite gain must survive that comparison; switching only Kerneloom to an accelerator would confound backend speed with the graph transformation.
+
+[The matched backend study](backend-results.md) retains all three direct controls and both host/bound paths. NVIDIA configuration and fallback tests are implemented, but no NVIDIA hardware performance is claimed. [Installation and provider details](accelerator-backends.md) explain which route applies to each device family.

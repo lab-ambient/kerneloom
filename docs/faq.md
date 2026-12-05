@@ -3,7 +3,7 @@
 ## What is Kerneloom?
 
 Kerneloom is an open-source offline optimization toolkit for existing ONNX sensor models. It
-runs a bounded set of quantization and weight-storage experiments, measures output fidelity and CPU performance,
+runs bounded quantization, weight-storage and graph-rewrite experiments, measures output fidelity and CPU performance,
 and selects a candidate only when explicit quality and resource constraints pass.
 
 ## Does Kerneloom train a sensor foundation model?
@@ -115,3 +115,9 @@ The repository includes 12 original trained sequence checkpoints for reproductio
 training. Across 24 model/platform cases, one macOS HAR CNN is 39.87% smaller and has 7.40%
 lower p50 than the tuned direct-ORT deployment, passing all independent quality gates. Linux
 has no strict wins. See [all outcomes](sequence-results.md) and [supported scope](structural-compression.md).
+
+## Can I use CUDA on a Snapdragon Android phone?
+
+CUDA targets NVIDIA hardware. Snapdragon acceleration uses a different stack, including Qualcomm QNN with the HTP/NPU or GPU backend. Kerneloom provides separate explicit configurations and reports them separately. CUDA Graph replay and fixed device buffers are implemented in the NVIDIA runner; actual NVIDIA execution remains unvalidated here. A phone's chipset family alone does not certify the same behavior as a cloud catalog device.
+
+Use [the backend guide](accelerator-backends.md) for setup and [the result report](backend-results.md) for completed evidence, failures and measurement boundaries.

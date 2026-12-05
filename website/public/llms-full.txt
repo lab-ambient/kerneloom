@@ -312,6 +312,14 @@ stress-execution failure leaves a failed candidate record and removes that graph
 be selected based on its earlier clean-input metrics. Independent evaluation reloads the
 saved suite/policy and audits unperturbed source provenance before generating any stress view.
 
+## Target execution and confirmation
+
+`backends` owns explicit provider configuration, reusable fixed-shape buffers, synchronization, single-caller access and placement audits. `backend_benchmark` compares a frozen graph pair using identical target options, independently evaluates every labeled input through host and bound paths, and retains raw outputs, profiles and failed attempts. CPU search and accelerator confirmation are separate stages; this does not introduce an automatic GPU optimizer.
+
+The local runner rejects missing providers and CPU partition fallback on accelerator targets. TensorRT may use explicitly declared CUDA partitions and must execute at least one TensorRT partition. QNN's EP trace establishes execution through that provider; physical NPU/GPU placement still depends on the selected library, driver and device telemetry. The Qualcomm cloud collector is a separate adapter with full raw device profiles, so mixed CPU/NPU execution remains visible rather than being relabeled as full offload.
+
+[Backend contracts and timing boundaries](accelerator-backends.md) · [Measured results](backend-results.md).
+
 
 ---
 
@@ -806,7 +814,7 @@ See [PyTorch's ONNX documentation](https://docs.pytorch.org/docs/stable/onnx.htm
 
 OpenVINO documents NNCF workflows for post-training quantization and training-time compression,
 including accuracy-controlled quantization. Kerneloom does not claim that numerical gates or
-quantization are unique to this project. It currently implements an ORT CPU workflow and has
+quantization are unique to this project. Its optimizer measures ORT CPU candidates; a separate explicit-backend confirmation stage covers CUDA, TensorRT and QNN configurations. It has
 not benchmarked OpenVINO head to head. See the [official OpenVINO optimization guide](https://docs.openvino.ai/2025/openvino-workflow/model-optimization.html).
 
 There are no verified cross-framework speed or accuracy rankings in this repository. A fair
@@ -824,6 +832,12 @@ an expanded direct-ORT grid and ordinary SVD. One HAR CNN on macOS ARM has 39.87
 files and 7.40% lower p50 than tuned ORT while passing independent clean/stress quality gates.
 Only 1/24 model/platform cases meets the strict win criterion; Linux has no strict wins.
 It is evidence of a scoped additional capability, not a reason to replace direct ORT universally.
+
+## Does adding CUDA make Kerneloom faster than ORT?
+
+CUDA, TensorRT and QNN are vendor execution routes that direct ORT can use too. Kerneloom's new confirmation harness gives the direct control identical provider options, fixed-buffer execution and timing boundaries. Any graph-rewrite gain must survive that comparison; switching only Kerneloom to an accelerator would confound backend speed with the graph transformation.
+
+[The matched backend study](backend-results.md) retains all three direct controls and both host/bound paths. NVIDIA configuration and fallback tests are implemented, but no NVIDIA hardware performance is claimed. [Installation and provider details](accelerator-backends.md) explain which route applies to each device family.
 
 
 ---
@@ -1177,7 +1191,7 @@ Source: https://lab-ambient.github.io/kerneloom/docs/faq/
 ## What is Kerneloom?
 
 Kerneloom is an open-source offline optimization toolkit for existing ONNX sensor models. It
-runs a bounded set of quantization and weight-storage experiments, measures output fidelity and CPU performance,
+runs bounded quantization, weight-storage and graph-rewrite experiments, measures output fidelity and CPU performance,
 and selects a candidate only when explicit quality and resource constraints pass.
 
 ## Does Kerneloom train a sensor foundation model?
@@ -1289,6 +1303,12 @@ The repository includes 12 original trained sequence checkpoints for reproductio
 training. Across 24 model/platform cases, one macOS HAR CNN is 39.87% smaller and has 7.40%
 lower p50 than the tuned direct-ORT deployment, passing all independent quality gates. Linux
 has no strict wins. See [all outcomes](sequence-results.md) and [supported scope](structural-compression.md).
+
+## Can I use CUDA on a Snapdragon Android phone?
+
+CUDA targets NVIDIA hardware. Snapdragon acceleration uses a different stack, including Qualcomm QNN with the HTP/NPU or GPU backend. Kerneloom provides separate explicit configurations and reports them separately. CUDA Graph replay and fixed device buffers are implemented in the NVIDIA runner; actual NVIDIA execution remains unvalidated here. A phone's chipset family alone does not certify the same behavior as a cloud catalog device.
+
+Use [the backend guide](accelerator-backends.md) for setup and [the result report](backend-results.md) for completed evidence, failures and measurement boundaries.
 
 
 ---
@@ -2528,8 +2548,7 @@ research: Android ARM64 hardware measurements first, then causal adaptive infere
 against fixed-rate and simple-gate controls, with backend-aware graph work driven by
 measured bottlenecks. Cloud Qualcomm profiling can supplement physical-phone tests.
 An Android CPU benchmark app and a resumable Qualcomm job adapter now implement the
-[device experiment workflow](../experiments/mobile/README.md); physical phone/NPU measurements
-still require connected hardware or authenticated cloud jobs.
+[device experiment workflow](../experiments/mobile/README.md). Completed authenticated Snapdragon CPU evidence is public; the separate NPU and backend study is tracked in [backend results](backend-results.md). An attached HONOR phone remains a separate, unmeasured deployment target.
 Energy, peak-memory and event-delay evidence are separate gates; desktop compression
 does not establish wearable deployment. The broader continuous-inference and MCU capabilities remain planned work.
 "Hardware-aware Sensor Intelligence Compiler" remains a long-term direction.
@@ -2571,6 +2590,10 @@ Structural research backlog: validation-driven layer/rank allocation (the curren
 eligible layers together), established pretrained sensor checkpoints, new external cohorts and
 embedding/retrieval metrics. Any recovery or adaptive policy needs a new frozen protocol and
 independent test evidence; this study's failures must not be optimized against and relabeled as unseen.
+
+## Explicit accelerator confirmation
+
+The backend runner now implements fixed buffers, synchronized I/O binding, CUDA Graph replay, TensorRT and explicit QNN precision/boundary settings. These are execution configurations around vendor runtimes, not a new kernel library. The same direct graph receives the same settings. NVIDIA hardware validation and sustained phone energy/thermal measurements remain outstanding. Prioritize measured transfer/partition bottlenecks before introducing custom CUDA/Triton kernels; vendor options and optimized Arm kernels already available in ORT belong in the direct baseline.
 
 
 ---
@@ -3383,7 +3406,7 @@ Software tests, task benchmarks and native runtime conformance cover different p
 
 ## Software and installation
 
-The full pinned experiment environment passes **250 tests** (including the optional Qualcomm SDK check). The default development environment passes **249 tests with one optional SDK check skipped**. Coverage includes:
+The full pinned experiment environment passes **251 tests** (including the optional Qualcomm SDK check). The default development environment passes **250 tests with one optional SDK check skipped**. Coverage includes:
 
 - Actual ONNX transformations and five synthetic architecture fixtures.
 - Fixed-buffer execution, output ownership, unavailable/failed provider initialization, real kernel-placement checks, condition-specific quality gates, and complete backend-evidence recomputation.

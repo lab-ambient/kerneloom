@@ -7,8 +7,7 @@ research: Android ARM64 hardware measurements first, then causal adaptive infere
 against fixed-rate and simple-gate controls, with backend-aware graph work driven by
 measured bottlenecks. Cloud Qualcomm profiling can supplement physical-phone tests.
 An Android CPU benchmark app and a resumable Qualcomm job adapter now implement the
-[device experiment workflow](../experiments/mobile/README.md); physical phone/NPU measurements
-still require connected hardware or authenticated cloud jobs.
+[device experiment workflow](../experiments/mobile/README.md). Completed authenticated Snapdragon CPU evidence is public; the separate NPU and backend study is tracked in [backend results](backend-results.md). An attached HONOR phone remains a separate, unmeasured deployment target.
 Energy, peak-memory and event-delay evidence are separate gates; desktop compression
 does not establish wearable deployment. The broader continuous-inference and MCU capabilities remain planned work.
 "Hardware-aware Sensor Intelligence Compiler" remains a long-term direction.
@@ -50,3 +49,7 @@ Structural research backlog: validation-driven layer/rank allocation (the curren
 eligible layers together), established pretrained sensor checkpoints, new external cohorts and
 embedding/retrieval metrics. Any recovery or adaptive policy needs a new frozen protocol and
 independent test evidence; this study's failures must not be optimized against and relabeled as unseen.
+
+## Explicit accelerator confirmation
+
+The backend runner now implements fixed buffers, synchronized I/O binding, CUDA Graph replay, TensorRT and explicit QNN precision/boundary settings. These are execution configurations around vendor runtimes, not a new kernel library. The same direct graph receives the same settings. NVIDIA hardware validation and sustained phone energy/thermal measurements remain outstanding. Prioritize measured transfer/partition bottlenecks before introducing custom CUDA/Triton kernels; vendor options and optimized Arm kernels already available in ORT belong in the direct baseline.

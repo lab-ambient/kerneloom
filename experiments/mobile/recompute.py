@@ -79,6 +79,34 @@ def verify(folder):
         )
         if expected != json.loads(accelerator_file.read_text()):
             raise ValueError("accelerator placement/quality audit differs from raw evidence")
+    qnn_file = folder / "qnn-io-audit.json"
+    if qnn_file.exists():
+        from audit_qnn_io import audit_qnn_io
+
+        if not accelerator_file.exists() or set(index.get("qnn_io_control", {})) != {
+            "summary",
+            "record",
+            "plan",
+        }:
+            raise ValueError("QNN I/O verification requires complete accelerator references")
+        references = {}
+        for key, entry in index["qnn_io_control"].items():
+            path = safe_path(Path(__file__).resolve().parents[2], entry["path"])
+            if digest(path) != entry["sha256"]:
+                raise ValueError("QNN I/O control checksum mismatch")
+            data = path.read_bytes()
+            references[key] = json.loads(gzip.decompress(data) if path.suffix == ".gz" else data)
+        expected = audit_qnn_io(
+            references["summary"],
+            result,
+            references["record"],
+            record,
+            json.loads(cpu_path.read_text()),
+            bundle["protocol"]["quality"],
+            (references["plan"], json.loads((folder / "plan.json").read_text())),
+        )
+        if expected != json.loads(qnn_file.read_text()):
+            raise ValueError("QNN I/O audit differs from retained evidence")
     return {"verified": True, "complete": result["complete"], "cases": len(result["rows"])}
 
 

@@ -5,7 +5,7 @@ Software tests, task benchmarks and native runtime conformance cover different p
 
 ## Software and installation
 
-The full pinned experiment environment passes **250 tests** (including the optional Qualcomm SDK check). The default development environment passes **249 tests with one optional SDK check skipped**. Coverage includes:
+The full pinned experiment environment passes **251 tests** (including the optional Qualcomm SDK check). The default development environment passes **250 tests with one optional SDK check skipped**. Coverage includes:
 
 - Actual ONNX transformations and five synthetic architecture fixtures.
 - Fixed-buffer execution, output ownership, unavailable/failed provider initialization, real kernel-placement checks, condition-specific quality gates, and complete backend-evidence recomputation.

@@ -33,3 +33,11 @@ compared against the corresponding reference. Every declared scenario must pass.
 stress-execution failure leaves a failed candidate record and removes that graph; it cannot
 be selected based on its earlier clean-input metrics. Independent evaluation reloads the
 saved suite/policy and audits unperturbed source provenance before generating any stress view.
+
+## Target execution and confirmation
+
+`backends` owns explicit provider configuration, reusable fixed-shape buffers, synchronization, single-caller access and placement audits. `backend_benchmark` compares a frozen graph pair using identical target options, independently evaluates every labeled input through host and bound paths, and retains raw outputs, profiles and failed attempts. CPU search and accelerator confirmation are separate stages; this does not introduce an automatic GPU optimizer.
+
+The local runner rejects missing providers and CPU partition fallback on accelerator targets. TensorRT may use explicitly declared CUDA partitions and must execute at least one TensorRT partition. QNN's EP trace establishes execution through that provider; physical NPU/GPU placement still depends on the selected library, driver and device telemetry. The Qualcomm cloud collector is a separate adapter with full raw device profiles, so mixed CPU/NPU execution remains visible rather than being relabeled as full offload.
+
+[Backend contracts and timing boundaries](accelerator-backends.md) · [Measured results](backend-results.md).
