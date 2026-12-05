@@ -174,3 +174,9 @@ classification settings and independent evaluation are in the [structural guide]
 ## Algebraic layout search
 
 `search_strategy: "algebraic"` compares guarded standard-ONNX layout and reparameterization candidates with direct ORT controls. Set `objective: "latency"` and `min_size_reduction: 0` when file savings are not required. The full 19-attempt grid contains twelve direct recipes and seven rewrite pipelines; unsupported attempts remain visible. See the [complete settings and evaluation example](algebraic-rewrites.md) and [all target-dependent results](lowlevel-results.md).
+
+## Explicit backend confirmation
+
+`benchmark-backends --reference ORIGINAL --model CANDIDATE --data MANIFEST --out DIR` confirms a frozen pair with CPU by default. Add `--configs FILE` for a JSON list of explicit backend configurations and pair `--labels FILE` with `--classification-output NAME` for task-quality gates. Defaults: five rounds, 50 warmups, 300 calls per arm/path/round. `--rounds`, `--warmup` and `--repeats` are bounded integers. The output directory must not already exist.
+
+The report retains all backend failures, raw output arrays, actual provider placement and separate host/bound timing. Exit 1 means one or more execution attempts failed; exit 2 means invalid inputs/configuration. Exit 0 means execution completed successfully, not that the candidate won. Without labels, task-quality and accuracy-preserving-win fields are null. `optimize` remains CPU-based. See [backend setup, GPU dependencies and complete semantics](accelerator-backends.md).

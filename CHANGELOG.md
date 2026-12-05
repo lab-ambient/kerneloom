@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — explicit accelerator execution
+
+- Matched backend confirmation through CPU, CUDA, CUDA Graph, TensorRT and QNN configurations; unavailable or fallback execution is retained as failure.
+- Fixed-address I/O, synchronized forward timing, separate host-transfer paths, and complete labeled quality on both execution paths.
+- Reproducible three-control frozen-model matrix, raw output archives and offline verification; NVIDIA hardware performance remains unvalidated.
+- Independent Linux CPU confirmation retains gains against direct FP32 with matched preallocated buffers; every quality/timing failure remains visible.
+
 ## Unreleased — algebraic layouts and target confirmation
 
 - Opt-in 19-attempt algebraic strategy: guarded Conv1D layout lifting, activation/rank corridor fusion, channel equalization, global pooling and pointwise lowering alongside direct ORT controls.

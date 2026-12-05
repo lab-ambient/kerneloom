@@ -1,0 +1,17 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47473790330",
+  "source_commit": "20f2fdf",
+  "hardware": "GitHub hosted Linux x86_64; CPU model not recorded in this run",
+  "ort_version": "1.32.0",
+  "scope": "Matched full-data confirmation; host and bound paths are separate workloads. No GPU or NPU measurement. Input arrays are omitted, reconstruct from frozen source bundle.",
+  "files": {
+    "summary.json": {
+      "sha256": "73489f6cf07974aa19ea39f905972c2cb6117a0d29567bb500465b484f77392a",
+      "bytes": 366836
+    },
+    "evidence.tar.gz": {
+      "sha256": "79566f923a1a7b202880b6279e57b9d81bf483e527b66b78bd37a5f8a3cff227",
+      "bytes": 3770622
+    }
+  }
+}

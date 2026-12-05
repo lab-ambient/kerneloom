@@ -43,6 +43,8 @@ def doctor():
         "onnx": onnx.__version__,
         "onnxruntime": ort.__version__,
         "provider": "CPUExecutionProvider",
+        "available_providers": ort.get_available_providers(),
+        "accelerator_validation": "not_run; provider registration is not execution proof",
         "self_test": "passed",
         "scope": "CPU installation check; not a model benchmark",
     }

@@ -38,7 +38,8 @@ jobs:
           uv pip install --python .backend-env/bin/python numpy==2.5.5 onnx==1.23.2
           if [ "$TARGET" = nvidia ]; then
             uv pip install --python .backend-env/bin/python onnxruntime-gpu==1.32.0
-            nvidia-smi
+            mkdir -p artifacts/hardware
+            nvidia-smi --query-gpu=name,uuid,driver_version,memory.total --format=csv > artifacts/hardware/nvidia.csv
           else
             uv pip install --python .backend-env/bin/python onnxruntime==1.32.0
           fi
@@ -56,6 +57,6 @@ jobs:
         if: always()
         with:
           name: backend-${{ inputs.target }}-${{ matrix.panel }}
-          path: artifacts/confirmation/
+          path: artifacts/
           if-no-files-found: error
           retention-days: 30

@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from kerneloom.backend_benchmark import compare_backends
 from kerneloom.demo import create_demo
 from kerneloom.engine import Settings, optimize
 from kerneloom.evaluation import evaluate
@@ -30,4 +31,19 @@ assessment = evaluate(
 )
 assert assessment["quality_pass"]
 assert not list((root / "run").glob(".kerneloom-rewrite-*"))
+backend = compare_backends(
+    root / "model.onnx",
+    root / "run/rewrite_layout_h.onnx",
+    root / "test.json",
+    root / "backend",
+    rounds=3,
+    warmup=1,
+    repeats=10,
+)
+assert backend["panels"][0]["status"] == "ok"
+assert all(a["placement"]["verified"] for a in backend["panels"][0]["arms"].values())
+assert all(
+    c["observed_accuracy_preserving_speedup"] is None
+    for c in backend["panels"][0]["comparisons"].values()
+)
 print(json.dumps({"layout_graphs_executed": len(layouts), "selected": report["selected"]}))

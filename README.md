@@ -66,6 +66,12 @@ The broad screening retains **348 attempts across 12 models**, eight direct reci
 
 [Run algebraic optimization](docs/algebraic-rewrites.md) · [Every result, raw trace and kernel diagnostic](docs/lowlevel-results.md)
 
+## Explicit accelerator confirmation
+
+`kerneloom benchmark-backends` compares a frozen candidate with direct ORT under identical CPU, CUDA, CUDA Graph, TensorRT or QNN configurations. It reuses fixed I/O buffers, verifies actual execution-provider placement, preserves all output tensors and separates transfer-inclusive from bound-forward timing. Unsupported providers and CPU fallback are explicit failures.
+
+**NVIDIA hardware results are not yet validated.** The existing optimizer still selects CPU candidates; accelerator confirmation is a separate stage. [Backend setup and exact boundaries](docs/accelerator-backends.md) · [Matched host/backend evidence](docs/backend-results.md).
+
 ## Beyond a direct ORT recipe
 
 Kerneloom now **rewrites supported Conv1D / MatMul / Gemm operators into smaller low-rank factors**

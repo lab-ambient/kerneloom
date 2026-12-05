@@ -5,7 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
-from common import digest, inputs, load_bundle, safe_path, write
+from common import digest, environment, inputs, load_bundle, safe_path, write
 
 from kerneloom.backend_benchmark import compare_backends
 from kerneloom.backends import BackendConfig
@@ -54,6 +54,7 @@ def run(root, out, target):
         write(data / "data.json", {"version": 1, "arrays": "arrays.npz", "samples": rows})
         write(data / "labels.json", {"version": 1, "labels": labels})
         protocol = {
+            "environment": environment(),
             "source_bundle_sha256": digest(root / "manifest.json"),
             "target": target,
             "candidate": candidate["id"],

@@ -128,3 +128,25 @@ def test_cuda_graph_and_direct_use_explicit_precision_and_padding_controls():
     assert direct[0][1]["use_tf32"] == "0"
     assert direct[0][1]["cudnn_conv1d_pad_to_nc1d"] == "1"
     assert graph[0][1] == {**direct[0][1], "enable_cuda_graph": "1"}
+
+
+def test_qnn_library_cannot_silently_change_requested_accelerator(tmp_path):
+    gpu = tmp_path / "libQnnGpu.so"
+    gpu.write_bytes(b"fixture-name-check-only")
+    with pytest.raises(ContractError, match="does not match"):
+        BackendConfig(backend="qnn_htp", qnn_backend_path=str(gpu)).validate()
+    BackendConfig(backend="qnn_gpu", qnn_backend_path=str(gpu)).validate()
+
+
+def test_equal_aggregate_quality_cannot_hide_condition_regression(tmp_path):
+    from kerneloom.backend_benchmark import no_task_loss
+    from kerneloom.contracts import write_json
+    from kerneloom.tasks import classification
+
+    samples = [{"id": "a", "condition": "test"}, {"id": "b", "condition": "validation"}]
+    write_json(tmp_path / "labels.json", {"version": 1, "labels": {"a": [0], "b": [0]}})
+    right = {"y": np.array([[1, 0]], dtype="f4")}
+    wrong = {"y": np.array([[0, 1]], dtype="f4")}
+    task = classification([right, wrong], [wrong, right], samples, tmp_path / "labels.json", "y")
+    assert task["accuracy_delta"] == task["macro_f1_delta"] == 0
+    assert not no_task_loss(task)

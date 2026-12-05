@@ -5,9 +5,11 @@ Software tests, task benchmarks and native runtime conformance cover different p
 
 ## Software and installation
 
-The full pinned experiment environment passes **225 tests** (including the optional Qualcomm SDK check). The default development environment passes **224 tests with one optional SDK check skipped**. Coverage includes:
+The full pinned experiment environment passes **248 tests** (including the optional Qualcomm SDK check). The default development environment passes **247 tests with one optional SDK check skipped**. Coverage includes:
 
 - Actual ONNX transformations and five synthetic architecture fixtures.
+- Fixed-buffer execution, output ownership, unavailable/failed provider initialization, real kernel-placement checks, condition-specific quality gates, and complete backend-evidence recomputation.
+- CPU backend execution and installed-wheel checks; CUDA/TensorRT option and failure tests do not constitute NVIDIA hardware validation.
 - Algebraic layout equivalence across groups, strides, dilation and asymmetric padding; residual/output preservation, shared constants, guarded publication and optimizer integration.
 - Frozen device plans, partial/ambiguous submissions, evidence tampering, complete quality/timing records and raw-screening recomputation.
 - Model and archive boundaries, malformed inputs, batch-row fidelity and bounded metric memory.
