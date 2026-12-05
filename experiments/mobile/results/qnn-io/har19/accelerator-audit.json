@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "backend_request": "onnx_npu_qnn_io",
+  "rows": [
+    {
+      "id": "cnn-seed-19--direct_static_qdq",
+      "arm": "direct_static_qdq",
+      "status": "ok",
+      "profile_operator_counts": [
+        {
+          "NPU": 21
+        },
+        {
+          "NPU": 21
+        },
+        {
+          "NPU": 21
+        },
+        {
+          "NPU": 21
+        },
+        {
+          "NPU": 21
+        }
+      ],
+      "npu_observed_every_profile": true,
+      "npu_only_every_profile": true,
+      "original_cpu_fp32_quality_pass": {
+        "validation": false,
+        "test": false
+      },
+      "same_graph_cpu_quality_pass": {
+        "validation": true,
+        "test": true
+      },
+      "test_accuracy_delta_vs_original_cpu_pp": -0.1696640651510095,
+      "test_macro_f1_delta_vs_original_cpu_pp": -0.15678272273156324
+    }
+  ],
+  "comparisons": [],
+  "scope": "NPU requests are not assumed full offload. Report every primary profile's compute placement, original CPU FP32 quality, and all direct controls on the same requested backend. Mixed CPU/NPU paths remain measured results but cannot pass the NPU-only claim. Vendor compilation and runtime acceleration are available to direct ORT too. Different CPU/NPU service jobs are not a paired causal comparison; source FP32 does not prove internal FP32 arithmetic. No energy or end-to-end claim."
+}

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "bundle_sha256": "2e58b5e9131f6dc1d8b47c4f01c5a79307cafb42709f4ba0a76ae4373ce6ca80",
+  "device": "Samsung Galaxy S24 (Family)",
+  "backend": "onnx_npu_qnn_io",
+  "compile_options": "--target_runtime onnx --compute_unit npu",
+  "inference_options": "--compute_unit npu --onnx_options qnn_offload_graph_io_quantization=0",
+  "chunk_size": 10000,
+  "cases": [
+    {
+      "id": "tcn-seed-7--direct_static_qdq",
+      "build_status": "ready",
+      "build_error": null,
+      "tasks": [
+        {
+          "key": "compile",
+          "kind": "compile"
+        },
+        {
+          "key": "profile-0",
+          "kind": "profile",
+          "round": 0
+        },
+        {
+          "key": "profile-1",
+          "kind": "profile",
+          "round": 1
+        },
+        {
+          "key": "profile-2",
+          "kind": "profile",
+          "round": 2
+        },
+        {
+          "key": "profile-3",
+          "kind": "profile",
+          "round": 3
+        },
+        {
+          "key": "profile-4",
+          "kind": "profile",
+          "round": 4
+        },
+        {
+          "key": "validation-0",
+          "kind": "quality",
+          "split": "validation",
+          "start": 0,
+          "end": 1140
+        },
+        {
+          "key": "test-0",
+          "kind": "quality",
+          "split": "test",
+          "start": 0,
+          "end": 2280
+        }
+      ]
+    }
+  ],
+  "maximum_jobs": 8,
+  "scope": "Same source graphs and options for all arms; vendor compilation is not a Kerneloom kernel. NPU requests may fall back; inspect raw layer placement. Profiling and labeled evaluation are separate jobs."
+}

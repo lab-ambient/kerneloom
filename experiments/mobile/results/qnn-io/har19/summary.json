@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "kind": "qualcomm_cloud",
+  "bundle_sha256": "86054b92b982e8d1b4a841c41c9761acc944cc5b8359d0bb9c71f3e33d51e1f0",
+  "smoke_only": false,
+  "emulator": false,
+  "complete": true,
+  "rows": [
+    {
+      "id": "cnn-seed-19--direct_static_qdq",
+      "model": "cnn-seed-19",
+      "arm": "direct_static_qdq",
+      "status": "ok",
+      "error": null,
+      "size_bytes": 67055,
+      "family": "direct",
+      "validation": {
+        "accuracy": 0.9179440937781785,
+        "macro_f1": 0.9235761625828453,
+        "recall": [
+          1.0,
+          1.0,
+          1.0,
+          0.8041237113402062,
+          0.7389162561576355,
+          1.0
+        ],
+        "confusion": [
+          [
+            172,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            165,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            156,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            156,
+            38,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            53,
+            150,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            219
+          ]
+        ]
+      },
+      "validation_host_tolerance_mismatches": 670,
+      "test": {
+        "accuracy": 0.9172039362063115,
+        "macro_f1": 0.9176225274481925,
+        "recall": [
+          1.0,
+          0.9235668789808917,
+          0.95,
+          0.8635437881873728,
+          0.825187969924812,
+          0.9497206703910615
+        ],
+        "confusion": [
+          [
+            496,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            435,
+            29,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            399,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            0,
+            424,
+            44,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            93,
+            439,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            0,
+            0,
+            510
+          ]
+        ]
+      },
+      "test_host_tolerance_mismatches": 1850,
+      "full_timing_protocol": false,
+      "timing_rounds": 5,
+      "raw_sample_count": 5,
+      "vendor_median_estimate_ms": 0.069,
+      "vendor_estimates_ms": [
+        0.067,
+        0.066,
+        0.071,
+        0.069,
+        0.069
+      ],
+      "vendor_trace_round_median_ms": [
+        0.072,
+        0.069,
+        0.0995,
+        0.08449999999999999,
+        0.076
+      ],
+      "vendor_trace_round_p95_ms": [
+        0.126,
+        0.097,
+        0.13524999999999993,
+        0.12835,
+        0.13314999999999994
+      ],
+      "vendor_trace_median_ms": 0.076,
+      "vendor_trace_p95_ms": 0.12835,
+      "vendor_trace_samples": 500,
+      "vendor_trace_scope": "All vendor-reported inference samples, including initial calls; median of per-job medians/p95. No samples discarded. Not an independent end-to-end or battery measurement."
+    }
+  ],
+  "comparisons": [
+    {
+      "model": "cnn-seed-19",
+      "status": "no_feasible_candidate",
+      "reason": "FP32 quality/timing reference missing"
+    }
+  ],
+  "scope": "Validation-only selection; test quality never reselects a candidate. Timing wins are exploratory, not independent held-out timing confirmation. Host/emulator runs are not phone evidence. Clean-input classification only; no noise/dropout or continuous-event study."
+}

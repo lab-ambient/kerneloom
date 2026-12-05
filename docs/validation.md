@@ -5,7 +5,7 @@ Software tests, task benchmarks and native runtime conformance cover different p
 
 ## Software and installation
 
-The full pinned experiment environment passes **251 tests** (including the optional Qualcomm SDK check). The default development environment passes **250 tests with one optional SDK check skipped**. Coverage includes:
+The full pinned experiment environment passes **258 tests** (including the optional Qualcomm SDK check). The default development environment passes **257 tests with one optional SDK check skipped**. Coverage includes:
 
 - Actual ONNX transformations and five synthetic architecture fixtures.
 - Fixed-buffer execution, output ownership, unavailable/failed provider initialization, real kernel-placement checks, condition-specific quality gates, and complete backend-evidence recomputation.
@@ -32,6 +32,12 @@ passed; desktop/mobile checks covered accessibility, overflow and evidence downl
 The [low-level study](lowlevel-results.md) retains 348 screening attempts and 324 matched runtime settings. Twelve independent confirmation panels cover two frozen models, three host platforms and two ORT versions. The ORT 1.32.0 x86 panels preserve full-test accuracy/macro F1 while lowering FP32 latency by 18.22% and 12.06%; neither ARM host platform establishes a full-rule win. The additional 80-job Snapdragon CPU study completes both full-data panels; 0/2 corridor proposals pass the full-rule timing gate and no consistent phone acceleration is established. All raw predictions, timings, portable graph hashes and optimized-kernel diagnostics are retained. These are observed CPU results, not future-data, energy, RAM or NPU guarantees.
 
 The installed wheel executes both layout pipelines and independently evaluates a transformed graph from outside the checkout. Ten website checks include source-backed layout claims, every phone control, and preservation of both positive and negative platform outcomes.
+
+## Explicit-backend and NPU confirmation
+
+Two independent CPU confirmation runs retain all three direct controls and both timing boundaries, with full validation/test outputs. The named-CPU repeat observes a 17.67% DSADS host-latency reduction versus FP32 on Xeon 8573C while preserving observed task quality; HAR on EPYC 7763 does not pass the timing gate. Both static-QDQ controls remain faster.
+
+The additional 96 completed Qualcomm cloud jobs cover ten primary frozen graphs and two QNN I/O configurations. All 44,856 labeled evaluations (7,476 distinct source windows reused across configurations), raw profiles, compiled models and output tensors are retained. No strict NPU rewrite win or stable quality-preserving I/O-ablation speedup is established. Tests recompute every archive and reject a rehashed false placement claim. NVIDIA hardware, the actual HONOR phone, energy, sustained thermals and application latency remain unvalidated. See [the complete backend report](backend-results.md).
 
 ## Sensor deployment measurements
 

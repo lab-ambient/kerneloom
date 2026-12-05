@@ -31,10 +31,17 @@ def render(kind):
         ax.set_facecolor(COLORS["paper"])
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.set_title(title, loc="left", fontsize=12, pad=16)
-        if kind == "cpu":
-            records = read(
-                ROOT / "experiments/mobile/results/backend-host" / panel / "summary.json"
-            )["records"]
+        if kind.startswith("cpu"):
+            folder = "backend-host-repeat" if kind == "cpu-repeat" else "backend-host"
+            summary = read(ROOT / "experiments/mobile/results" / folder / panel / "summary.json")
+            records = summary["records"]
+            if kind == "cpu-repeat":
+                ax.set_title(
+                    title + "\n" + summary["protocol"]["environment"]["model name"],
+                    loc="left",
+                    fontsize=10,
+                    pad=16,
+                )
             labels = []
             for i, row in enumerate(records):
                 c = row["comparison"]
@@ -56,8 +63,10 @@ def render(kind):
                 )
                 ax.text(43, i, f"{delta:+.2f}% · {verdict}", va="center", fontsize=9)
             ax.set_yticks(range(len(labels)), labels)
-            ax.set_xlim(-45, 91)
-            ax.set_xticks([-40, -20, 0, 20, 40])
+            ax.set_xlim(-80 if kind == "cpu-repeat" else -45, 91)
+            ax.set_xticks(
+                [-80, -60, -40, -20, 0, 20, 40] if kind == "cpu-repeat" else [-40, -20, 0, 20, 40]
+            )
             ax.axvline(0, color=COLORS["ink"], linewidth=0.8)
             ax.set_xlabel("Latency reduction vs matched direct control (%)")
         else:
@@ -118,36 +127,49 @@ def render(kind):
         ax.set_axisbelow(True)
     title = (
         "Every direct control. Every quality gate."
-        if kind == "cpu"
+        if kind.startswith("cpu")
         else "NPU execution is not automatically a faster deployment."
     )
     subtitle = (
         "Matched Linux x86 CPU · ORT 1.32.0 · frozen corridor candidates · all 12 comparisons"
-        if kind == "cpu"
+        if kind.startswith("cpu")
         else "Galaxy S24 family · all five frozen arms + the separate single-option QNN I/O follow-up"
     )
+    if kind == "cpu-repeat":
+        title = "A measured gain is hardware-specific."
+        subtitle = "Independent CPU repeat · ORT 1.32.0 · same frozen models · all 12 comparisons"
     fig.suptitle(title + "\n" + subtitle, x=0.025, ha="left", fontsize=14, y=0.98)
     footer = (
         "Positive: lower latency. Negative: higher latency. PASS requires zero observed task loss in both splits and >5% separation of all round medians.\n"
         "Static QDQ remains faster. Host and bound paths have different timing boundaries. Exact CPU model was not recorded; no GPU claim."
-        if kind == "cpu"
+        if kind.startswith("cpu")
         else "Bars: median of five job medians. Marks: every job. Q+: original CPU FP32 quality policy passes on both splits; Q−: at least one fails.\n"
         "NPU/mixed: reported operator placement. Vendor defaults can use FP16. Follow-up jobs are not paired trials. No energy or end-to-end claim."
     )
+    if kind == "cpu-repeat":
+        footer = footer.replace(
+            "Exact CPU model was not recorded; no GPU claim.",
+            "CPU identity is recorded per panel; no GPU claim.",
+        )
     fig.text(0.025, 0.035, footer, fontsize=9, color=COLORS["ink"])
     fig.subplots_adjust(left=0.16, right=0.98, top=0.77, bottom=0.23, wspace=0.65)
     target = ROOT / "assets" / f"backend-{kind}"
-    for suffix in ("svg", "png"):
+    for suffix in ("png", "svg"):
         fig.savefig(
             target.with_suffix("." + suffix),
             dpi=150,
             facecolor=fig.get_facecolor(),
             metadata={"Creator": "Kerneloom public evidence"},
         )
+        if suffix == "svg":
+            path = target.with_suffix(".svg")
+            path.write_text(
+                "\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n"
+            )
     plt.close(fig)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--kind", choices=("cpu", "npu"), required=True)
+    parser.add_argument("--kind", choices=("cpu", "cpu-repeat", "npu"), required=True)
     render(parser.parse_args().kind)

@@ -7,6 +7,8 @@
 - Reproducible three-control frozen-model matrix, raw output archives and offline verification; NVIDIA hardware performance remains unvalidated.
 - Explicit QNN HTP precision, graph-finalization and performance policy; frozen single-option graph-I/O offload experiment.
 - Independent Linux CPU confirmation retains gains against direct FP32 with matched preallocated buffers; every quality/timing failure remains visible.
+- Independent named-CPU replication: retain DSADS Xeon gains, the HAR EPYC timing failure, and all direct static-QDQ controls.
+- Complete 96-job Snapdragon NPU/graph-I/O study with full quality, every raw profile, compiled artifacts and offline claim verification; no strict NPU speedup established.
 
 ## Unreleased — algebraic layouts and target confirmation
 

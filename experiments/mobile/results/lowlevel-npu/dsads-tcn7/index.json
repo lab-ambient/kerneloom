@@ -1,0 +1,50 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47480324160",
+  "bundle_sha256": "2e58b5e9131f6dc1d8b47c4f01c5a79307cafb42709f4ba0a76ae4373ce6ca80",
+  "dataset": "dsads",
+  "backend_request": "onnx_npu",
+  "job_statuses": {
+    "done": 40
+  },
+  "reported_compute_units": [
+    "CPU",
+    "NPU"
+  ],
+  "collector_sdk": "0.59.0",
+  "device": "Device(name='Samsung Galaxy S24 (Family)', os='14', attributes=['os:android', 'framework:tflite', 'framework:onnx', 'abi:aarch64-android', 'vendor:samsung', 'format:phone', 'chipset:qualcomm-snapdragon-8gen3', 'chipset:sm8650', 'hexagon:v75', 'soc-model:57', 'num-htp-cores:1', 'htp-supports-fp16:true', 'htp-supports-weight-sharing:true', 'framework:qnn'])",
+  "cpu_reference": {
+    "path": "experiments/mobile/results/lowlevel-cloud/dsads-tcn7/summary.json",
+    "sha256": "183226b95485fb244782bd85a35740df69e2a33ea91464a3968ac68c382f08b0"
+  },
+  "files": {
+    "accelerator-audit.json": {
+      "sha256": "f243b1cc097fad798acfabd3de3a36ce635ccac3d3bfd8357eec0231b84b6c54",
+      "bytes": 9766
+    },
+    "audit.json": {
+      "sha256": "02ec75494d389a33ecf5764a3cf3f783319d4070ede331f5f497e601d91039f9",
+      "bytes": 5399
+    },
+    "cloud-state.tar.gz": {
+      "sha256": "dd7f80b72cdb3ba9958a73576b539c33684e3ceca19673dc75f8053d7f78e99f",
+      "bytes": 1301453
+    },
+    "collected.json.gz": {
+      "sha256": "4c872a634d92abd1610279d3214425393f7ea6caff842efceae33a6e47ce952b",
+      "bytes": 16633
+    },
+    "manifest.json.gz": {
+      "sha256": "be2a4742fcfbcb340fd23f8db7e527e7e7d78046dabb7f3f55b59af98b16b2a2",
+      "bytes": 14405
+    },
+    "plan.json": {
+      "sha256": "27152fa577bbea9995f74e8b5b6bba963e7d5b66750a4d751a8cc334a97174da",
+      "bytes": 5698
+    },
+    "summary.json": {
+      "sha256": "35e2ebe09dae961e06a2b4132944beda50af04ce4e5beecf5e66ade546fafdee",
+      "bytes": 71655
+    }
+  },
+  "scope": "Complete NPU-requested comparison; inspect per-profile mixed compute placement. All original validation/test windows retained. Source FP32 does not imply internal FP32 computation. Vendor compile and acceleration available to direct ORT. No NVIDIA, energy or battery result."
+}

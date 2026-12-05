@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "policy": {
+    "min_accuracy": 0.75,
+    "max_accuracy_drop": 0.0,
+    "max_macro_f1_drop": 0.0,
+    "max_class_recall_drop": 0.05
+  },
+  "comparisons": [
+    {
+      "candidate": "tcn-seed-7--rewrite_candidate",
+      "direct": "tcn-seed-7--fp32",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": false,
+      "test_accuracy_delta_pp": 0.0,
+      "test_macro_f1_delta_pp": -0.003573931969436117,
+      "trace_latency_reduction": -0.3448275862068968,
+      "direct_trace_round_medians_ms": [
+        0.088,
+        0.087,
+        0.081,
+        0.0875,
+        0.081
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.083,
+        0.0875,
+        0.139,
+        0.117,
+        0.1375
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_candidate",
+      "direct": "tcn-seed-7--direct_dynamic_int8",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.17543859649122862,
+      "test_macro_f1_delta_pp": 0.12095900695112682,
+      "trace_latency_reduction": -0.3764705882352941,
+      "direct_trace_round_medians_ms": [
+        0.081,
+        0.1105,
+        0.088,
+        0.081,
+        0.085
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.083,
+        0.0875,
+        0.139,
+        0.117,
+        0.1375
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_candidate",
+      "direct": "tcn-seed-7--direct_static_qdq",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.2631578947368429,
+      "test_macro_f1_delta_pp": 0.28305644081787484,
+      "trace_latency_reduction": -0.6250000000000002,
+      "direct_trace_round_medians_ms": [
+        0.128,
+        0.109,
+        0.072,
+        0.07,
+        0.071
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.083,
+        0.0875,
+        0.139,
+        0.117,
+        0.1375
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_corridor",
+      "direct": "tcn-seed-7--fp32",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": false,
+      "test_accuracy_delta_pp": 0.0,
+      "test_macro_f1_delta_pp": -0.003573931969436117,
+      "trace_latency_reduction": -0.02298850574712641,
+      "direct_trace_round_medians_ms": [
+        0.088,
+        0.087,
+        0.081,
+        0.0875,
+        0.081
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.108,
+        0.0845,
+        0.089,
+        0.085,
+        0.095
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_corridor",
+      "direct": "tcn-seed-7--direct_dynamic_int8",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.17543859649122862,
+      "test_macro_f1_delta_pp": 0.12095900695112682,
+      "trace_latency_reduction": -0.0470588235294116,
+      "direct_trace_round_medians_ms": [
+        0.081,
+        0.1105,
+        0.088,
+        0.081,
+        0.085
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.108,
+        0.0845,
+        0.089,
+        0.085,
+        0.095
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_corridor",
+      "direct": "tcn-seed-7--direct_static_qdq",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.2631578947368429,
+      "test_macro_f1_delta_pp": 0.28305644081787484,
+      "trace_latency_reduction": -0.23611111111111116,
+      "direct_trace_round_medians_ms": [
+        0.128,
+        0.109,
+        0.072,
+        0.07,
+        0.071
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.108,
+        0.0845,
+        0.089,
+        0.085,
+        0.095
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false
+    }
+  ],
+  "scope": "Every direct control retained; no test-based selection. Five vendor jobs, median of all raw samples per job, including initial calls. Range separation is descriptive, not a confidence interval or independent paired confirmation. Zero observed quality loss is not a guarantee on future data. No file-size, energy, RAM or end-to-end inference claim."
+}

@@ -15,9 +15,17 @@ from audit_accelerator import audit_accelerator
 from verify_backends import verify
 
 
-@pytest.mark.parametrize("panel,wins", [("har19", 2), ("dsads-tcn7", 4)])
-def test_all_backend_controls_recompute(panel, wins):
-    folder = MOBILE / "results/backend-host" / panel
+@pytest.mark.parametrize(
+    "kind,panel,wins",
+    [
+        ("backend-host", "har19", 2),
+        ("backend-host", "dsads-tcn7", 4),
+        ("backend-host-repeat", "har19", 0),
+        ("backend-host-repeat", "dsads-tcn7", 4),
+    ],
+)
+def test_all_backend_controls_recompute(kind, panel, wins):
+    folder = MOBILE / "results" / kind / panel
     assert verify(folder) == {"verified": True, "panels": 3}
     records = read_json(folder / "summary.json")["records"]
     assert len(records) == 6
@@ -134,6 +142,15 @@ def test_qnn_io_ablation_rejects_extra_changes_and_quality_losses():
 
     assert result()["observed_same_graph_quality_preserving_speedup"]
     assert result()["id"] == ident
+    assert not result()["cpu_boundary_eliminated_all_profiles"]
+    baseline_raw = next(c for c in records[0]["cases"] if c["id"] == ident)
+    for profile in baseline_raw["raw_profiles"]:
+        profile["execution_detail"].append({"compute_unit": "CPU"})
+    assert result()["cpu_boundary_eliminated_all_profiles"]
+    records[1]["cases"][0]["raw_profiles"][4]["execution_detail"].append({"compute_unit": "CPU"})
+    assert not result()["cpu_boundary_eliminated_all_profiles"]
+    assert result()["observed_same_graph_quality_preserving_speedup"]
+    records[1]["cases"][0]["raw_profiles"][4]["execution_detail"].pop()
     plans[1]["inference_options"] += " --extra-setting"
     with pytest.raises(ValueError, match="unexpected QNN experiment options"):
         result()
@@ -144,3 +161,48 @@ def test_qnn_io_ablation_rejects_extra_changes_and_quality_losses():
     plans[1]["cases"][0]["tasks"] = ["same-tasks"]
     tuned["rows"][0]["validation"]["macro_f1"] -= 0.01
     assert not result()["observed_same_graph_quality_preserving_speedup"]
+    baseline_row = next(r for r in control["rows"] if r["id"] == ident)
+    baseline_row["validation"]["macro_f1"] -= 0.01
+    assert all(result()["quality_vs_control"].values())
+    assert not result()["observed_same_graph_quality_preserving_speedup"]
+
+
+@pytest.mark.parametrize(
+    "kind,panel,cases,jobs",
+    [
+        ("lowlevel-npu", "har19", 5, 40),
+        ("lowlevel-npu", "dsads-tcn7", 5, 40),
+        ("qnn-io", "har19", 1, 8),
+        ("qnn-io", "dsads-tcn7", 1, 8),
+    ],
+)
+def test_real_accelerator_archive_is_complete_and_recomputes(kind, panel, cases, jobs):
+    from recompute import verify as verify_cloud
+
+    folder = MOBILE / "results" / kind / panel
+    assert verify_cloud(folder) == {"verified": True, "complete": True, "cases": cases}
+    assert read_json(folder / "index.json")["job_statuses"] == {"done": jobs}
+    rows = read_json(folder / "summary.json")["rows"]
+    assert len(rows) == cases and all(row["status"] == "ok" for row in rows)
+    assert all(len(row["vendor_trace_round_median_ms"]) == 5 for row in rows)
+
+
+def test_qnn_io_rehashed_false_placement_claim_is_rejected(tmp_path):
+    from recompute import verify as verify_cloud
+
+    folder = tmp_path / "evidence"
+    shutil.copytree(MOBILE / "results/qnn-io/har19", folder)
+    audit_file = folder / "qnn-io-audit.json"
+    value = read_json(audit_file)
+    value["cpu_boundary_eliminated_all_profiles"] = not value[
+        "cpu_boundary_eliminated_all_profiles"
+    ]
+    write_json(audit_file, value)
+    index = read_json(folder / "index.json")
+    index["files"][audit_file.name] = {
+        "sha256": sha256(audit_file),
+        "bytes": audit_file.stat().st_size,
+    }
+    write_json(folder / "index.json", index)
+    with pytest.raises(ValueError, match="QNN I/O audit differs from retained evidence"):
+        verify_cloud(folder)

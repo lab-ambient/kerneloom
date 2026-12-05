@@ -171,14 +171,14 @@ Open [qualcomm-device-comparison](https://github.com/lab-ambient/kerneloom/actio
 1. Set `bundle_run_id` to a completed mobile workflow run, choose its dataset and model.
 2. Set an exact available device-catalog name. The default `Samsung Galaxy S24 (Family)`
    is an example, not a guaranteed current device or an HONOR-specific measurement.
-3. Choose `onnx_cpu`, `onnx_npu` or `qnn_npu`; all arms use the same backend/options.
+3. Choose `onnx_cpu`, `onnx_npu`, `onnx_npu_qnn_io` or `qnn_npu`; all selected arms use the same backend/options. `onnx_npu_qnn_io` is a single-option ONNX/QNN variant that keeps graph I/O quantization within QNN. Use `arm=all` for a complete model panel, or explicitly freeze one arm for an ablation.
 4. Run `mode=plan`. This requires no Qualcomm credentials and submits zero jobs.
 5. Add your API token as the repository Actions secret **`QAI_HUB_API_TOKEN`**; never commit it.
 6. Run `mode=run`. `max_new_jobs` caps submissions (default 24); the collector watches for
    20 minutes by default. `watch_seconds` permits up to 14,400 seconds (four hours).
    A full study may need more jobs and/or multiple invocations.
 7. To continue, supply the preceding Qualcomm run as `resume_run_id`, with identical bundle,
-   dataset, model, backend and device. State and raw outputs are downloaded and reused.
+   dataset, model, arm filter, chunk size, backend and device. State and raw outputs are downloaded and reused.
 
 For frozen temporal packages, set `bundle_artifact` explicitly (for example,
 `refined-dsads-cnn-seed-19`) together with the package workflow's run ID. Otherwise the default
@@ -214,6 +214,8 @@ strict wins. Requested NPU execution is not proof of full delegation:
 inspect `execution_detail` compute units in each raw profile. ONNX may fall back to CPU;
 QNN conversion/operator failures are retained. Source ONNX bytes and compiled artifact bytes
 are distinct. An improvement from Qualcomm compilation itself is not Kerneloom originality.
+
+The [explicit-backend study](../../docs/backend-results.md) compares frozen graphs under matched execution settings, and [the QNN I/O protocol](qnn-io-protocol.json) specifies the two-model single-option follow-up. Placement is audited for every profile, while full-data accuracy/macro F1 is checked against both the same-backend direct graph and the original CPU reference. Cloud ONNX defaults may enable HTP FP16; source recipe names do not certify the arithmetic used inside the accelerator.
 
 The separate `qualcomm-quality-profiles.yml` workflow can read supplementary timing from
 completed validation/test jobs using a completed comparison's `run_id`. It downloads existing

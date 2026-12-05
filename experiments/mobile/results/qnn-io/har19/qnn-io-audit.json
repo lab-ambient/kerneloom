@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "cnn-seed-19--direct_static_qdq",
+  "status": "complete",
+  "control_round_medians_ms": [
+    0.0775,
+    0.098,
+    0.1025,
+    0.0925,
+    0.0725
+  ],
+  "tuned_round_medians_ms": [
+    0.072,
+    0.069,
+    0.0995,
+    0.08449999999999999,
+    0.076
+  ],
+  "trace_latency_reduction": 0.17837837837837844,
+  "all_round_ranges_separated_by_5_percent": false,
+  "quality_vs_control": {
+    "validation": true,
+    "test": true
+  },
+  "control_placement_and_quality": {
+    "id": "cnn-seed-19--direct_static_qdq",
+    "arm": "direct_static_qdq",
+    "status": "ok",
+    "profile_operator_counts": [
+      {
+        "CPU": 2,
+        "NPU": 19
+      },
+      {
+        "CPU": 2,
+        "NPU": 19
+      },
+      {
+        "CPU": 2,
+        "NPU": 19
+      },
+      {
+        "CPU": 2,
+        "NPU": 19
+      },
+      {
+        "CPU": 2,
+        "NPU": 19
+      }
+    ],
+    "npu_observed_every_profile": true,
+    "npu_only_every_profile": false,
+    "original_cpu_fp32_quality_pass": {
+      "validation": false,
+      "test": false
+    },
+    "same_graph_cpu_quality_pass": {
+      "validation": true,
+      "test": true
+    },
+    "test_accuracy_delta_vs_original_cpu_pp": -0.20359687818121142,
+    "test_macro_f1_delta_vs_original_cpu_pp": -0.18441227563001927
+  },
+  "tuned_placement_and_quality": {
+    "id": "cnn-seed-19--direct_static_qdq",
+    "arm": "direct_static_qdq",
+    "status": "ok",
+    "profile_operator_counts": [
+      {
+        "NPU": 21
+      },
+      {
+        "NPU": 21
+      },
+      {
+        "NPU": 21
+      },
+      {
+        "NPU": 21
+      },
+      {
+        "NPU": 21
+      }
+    ],
+    "npu_observed_every_profile": true,
+    "npu_only_every_profile": true,
+    "original_cpu_fp32_quality_pass": {
+      "validation": false,
+      "test": false
+    },
+    "same_graph_cpu_quality_pass": {
+      "validation": true,
+      "test": true
+    },
+    "test_accuracy_delta_vs_original_cpu_pp": -0.1696640651510095,
+    "test_macro_f1_delta_vs_original_cpu_pp": -0.15678272273156324
+  },
+  "cpu_boundary_eliminated_all_profiles": true,
+  "observed_same_graph_quality_preserving_speedup": false,
+  "scope": "Identical static-QDQ source graph with one explicit vendor option. Five noninterleaved service profiles per configuration; range separation is descriptive, not a causal or statistical guarantee. Full original validation/test quality. Not a Kerneloom algorithm advantage, FP32-quality guarantee, or energy measurement."
+}

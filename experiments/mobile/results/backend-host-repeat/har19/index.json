@@ -1,0 +1,23 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47482755478",
+  "source_commit": "f582f25",
+  "hardware": {
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "processor": "",
+    "model name": "AMD EPYC 7763 64-Core Processor",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves user_shstk clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload umip vaes vpclmulqdq rdpid fsrm"
+  },
+  "ort_version": "1.32.0",
+  "scope": "Matched full-data confirmation; host and bound paths are separate workloads. No GPU or NPU measurement. Input arrays are omitted, reconstruct from frozen source bundle.",
+  "files": {
+    "summary.json": {
+      "sha256": "4d1a38e06e96a5eeccfc099218aabd5d5c40853caeb02739c452551f266abdad",
+      "bytes": 70701
+    },
+    "evidence.tar.gz": {
+      "sha256": "03111d2018ab060cc014bdd85cd971ee265c0ea719da575676a9850afaf9f7e7",
+      "bytes": 1843630
+    }
+  }
+}

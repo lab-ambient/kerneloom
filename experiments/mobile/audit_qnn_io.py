@@ -60,6 +60,11 @@ def audit_qnn_io(control, tuned, control_record, tuned_record, cpu, policy, plan
         quality_vs_control=q,
         control_placement_and_quality=placement_before,
         tuned_placement_and_quality=placement_after,
+        cpu_boundary_eliminated_all_profiles=bool(
+            len(placement_before["profile_operator_counts"]) == 5
+            and all(c.get("CPU", 0) > 0 for c in placement_before["profile_operator_counts"])
+            and placement_after["npu_only_every_profile"]
+        ),
         observed_same_graph_quality_preserving_speedup=bool(
             separated and all(q.values()) and all(original_quality.values())
         ),

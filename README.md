@@ -72,6 +72,10 @@ The broad screening retains **348 attempts across 12 models**, eight direct reci
 
 **NVIDIA hardware results are not yet validated.** The existing optimizer still selects CPU candidates; accelerator confirmation is a separate stage. [Backend setup and exact boundaries](docs/accelerator-backends.md) · [Matched host/backend evidence](docs/backend-results.md).
 
+The independent named-CPU repeat measures **17.67% lower host latency** for DSADS TCN on **Intel Xeon 8573C**, with unchanged observed FP32 accuracy/macro F1; HAR on AMD EPYC 7763 improves only 3.76% and misses the timing gate. Direct static QDQ remains faster in both cases. The initial run and every failed control are retained.
+
+The completed **96-job Snapdragon NPU study and boundary ablation** retain all full-split outputs and five profiles per configuration. No rewrite/control pair establishes a stable NPU-only speedup under the original-quality rule. Moving QDQ I/O to NPU removes CPU boundaries but does not establish a stable same-graph quality-preserving speedup. These are target-dependent observations, not universal ORT superiority. [Complete comparisons and reproducible raw evidence](docs/backend-results.md).
+
 ## Beyond a direct ORT recipe
 
 Kerneloom now **rewrites supported Conv1D / MatMul / Gemm operators into smaller low-rank factors**

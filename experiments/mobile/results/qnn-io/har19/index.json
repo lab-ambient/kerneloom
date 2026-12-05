@@ -1,0 +1,60 @@
+{
+  "workflow": "https://github.com/lab-ambient/kerneloom/actions/runs/47476039748",
+  "bundle_sha256": "86054b92b982e8d1b4a841c41c9761acc944cc5b8359d0bb9c71f3e33d51e1f0",
+  "dataset": "uci-har",
+  "backend_request": "onnx_npu_qnn_io",
+  "job_statuses": {
+    "done": 8
+  },
+  "collector_sdk": "0.59.0",
+  "device": "Device(name='Samsung Galaxy S24 (Family)', os='14', attributes=['os:android', 'framework:tflite', 'framework:onnx', 'abi:aarch64-android', 'vendor:samsung', 'format:phone', 'chipset:qualcomm-snapdragon-8gen3', 'chipset:sm8650', 'hexagon:v75', 'soc-model:57', 'num-htp-cores:1', 'htp-supports-fp16:true', 'htp-supports-weight-sharing:true', 'framework:qnn'])",
+  "cpu_reference": {
+    "path": "experiments/mobile/results/lowlevel-cloud/har19/summary.json",
+    "sha256": "37ad6564d2382d53ecaec7373711709df0330518cb9c3ddae4aaa18ce9645563"
+  },
+  "qnn_io_control": {
+    "summary": {
+      "path": "experiments/mobile/results/lowlevel-npu/har19/summary.json",
+      "sha256": "7e4ebab477d1fc6a776612077bd66104c23049b31db36864e71bb8cbf67af352"
+    },
+    "record": {
+      "path": "experiments/mobile/results/lowlevel-npu/har19/collected.json.gz",
+      "sha256": "a14d77f11052c0c24d495a49b8e9c5f4a0185a409839dd8aab43d31340801ec9"
+    },
+    "plan": {
+      "path": "experiments/mobile/results/lowlevel-npu/har19/plan.json",
+      "sha256": "36c373d7f92cf39ef91e9121136a4b66c95ae069b04ec938a8790ed3b4b49dc3"
+    }
+  },
+  "files": {
+    "accelerator-audit.json": {
+      "sha256": "5d505b3659723751a7e8af37765b5aeb5f81a271c6f6e61db874ecdd9d97c35a",
+      "bytes": 1373
+    },
+    "cloud-state.tar.gz": {
+      "sha256": "a56421e49e4761bd3dc1f9721ba45231c2e8eca171d1813b9419fea1b5e472f4",
+      "bytes": 80180
+    },
+    "collected.json.gz": {
+      "sha256": "cf5f18b1e95d1da672f89031cf9512bc0f8f9e55a36f32bfbd1cbe9ee210d246",
+      "bytes": 3726
+    },
+    "manifest.json.gz": {
+      "sha256": "1df539b8e8aaac80697da9eb15e5ba4c4cebcab5d470cec5f677a04561de416d",
+      "bytes": 16214
+    },
+    "plan.json": {
+      "sha256": "c6325f8f64283e62565ba06ce87715b33dca9822f86136761d14eca82fc0a617",
+      "bytes": 1648
+    },
+    "qnn-io-audit.json": {
+      "sha256": "fc876258a5f1fbfbe629635ca8a60642eeb1b909f75c35cd28f2a1d037135568",
+      "bytes": 2477
+    },
+    "summary.json": {
+      "sha256": "a2c0de79c6b659c5998cb131f9bf554e950a6db1139c13f4fb7ef1438facb416",
+      "bytes": 3830
+    }
+  },
+  "scope": "Identical static-QDQ source graph with one explicit vendor option. Five noninterleaved service profiles per configuration; range separation is descriptive, not a causal or statistical guarantee. Full original validation/test quality. Not a Kerneloom algorithm advantage, FP32-quality guarantee, or energy measurement."
+}

@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "backend_request": "onnx_npu",
+  "rows": [
+    {
+      "id": "tcn-seed-7--fp32",
+      "arm": "fp32",
+      "status": "ok",
+      "profile_operator_counts": [
+        {
+          "NPU": 27
+        },
+        {
+          "NPU": 27
+        },
+        {
+          "NPU": 27
+        },
+        {
+          "NPU": 27
+        },
+        {
+          "NPU": 27
+        }
+      ],
+      "npu_observed_every_profile": true,
+      "npu_only_every_profile": true,
+      "original_cpu_fp32_quality_pass": {
+        "validation": true,
+        "test": true
+      },
+      "same_graph_cpu_quality_pass": {
+        "validation": true,
+        "test": true
+      },
+      "test_accuracy_delta_vs_original_cpu_pp": 0.043859649122812705,
+      "test_macro_f1_delta_vs_original_cpu_pp": 0.07972199893608867
+    },
+    {
+      "id": "tcn-seed-7--direct_dynamic_int8",
+      "arm": "direct_dynamic_int8",
+      "status": "ok",
+      "profile_operator_counts": [
+        {
+          "NPU": 29
+        },
+        {
+          "NPU": 29
+        },
+        {
+          "NPU": 29
+        },
+        {
+          "NPU": 29
+        },
+        {
+          "NPU": 29
+        }
+      ],
+      "npu_observed_every_profile": true,
+      "npu_only_every_profile": true,
+      "original_cpu_fp32_quality_pass": {
+        "validation": false,
+        "test": false
+      },
+      "same_graph_cpu_quality_pass": {
+        "validation": true,
+        "test": true
+      },
+      "test_accuracy_delta_vs_original_cpu_pp": -0.1315789473684159,
+      "test_macro_f1_delta_vs_original_cpu_pp": -0.044810939984474274
+    },
+    {
+      "id": "tcn-seed-7--direct_static_qdq",
+      "arm": "direct_static_qdq",
+      "status": "ok",
+      "profile_operator_counts": [
+        {
+          "CPU": 2,
+          "NPU": 29
+        },
+        {
+          "CPU": 2,
+          "NPU": 29
+        },
+        {
+          "CPU": 2,
+          "NPU": 29
+        },
+        {
+          "CPU": 2,
+          "NPU": 29
+        },
+        {
+          "CPU": 2,
+          "NPU": 29
+        }
+      ],
+      "npu_observed_every_profile": true,
+      "npu_only_every_profile": false,
+      "original_cpu_fp32_quality_pass": {
+        "validation": false,
+        "test": false
+      },
+      "same_graph_cpu_quality_pass": {
+        "validation": false,
+        "test": true
+      },
+      "test_accuracy_delta_vs_original_cpu_pp": -0.21929824561403022,
+      "test_macro_f1_delta_vs_original_cpu_pp": -0.2069083738512223
+    },
+    {
+      "id": "tcn-seed-7--rewrite_candidate",
+      "arm": "rewrite_candidate",
+      "status": "ok",
+      "profile_operator_counts": [
+        {
+          "NPU": 31
+        },
+        {
+          "NPU": 31
+        },
+        {
+          "NPU": 31
+        },
+        {
+          "NPU": 31
+        },
+        {
+          "NPU": 31
+        }
+      ],
+      "npu_observed_every_profile": true,
+      "npu_only_every_profile": true,
+      "original_cpu_fp32_quality_pass": {
+        "validation": true,
+        "test": true
+      },
+      "same_graph_cpu_quality_pass": {
+        "validation": true,
+        "test": true
+      },
+      "test_accuracy_delta_vs_original_cpu_pp": 0.043859649122812705,
+      "test_macro_f1_delta_vs_original_cpu_pp": 0.07614806696665255
+    },
+    {
+      "id": "tcn-seed-7--rewrite_corridor",
+      "arm": "rewrite_corridor",
+      "status": "ok",
+      "profile_operator_counts": [
+        {
+          "NPU": 22
+        },
+        {
+          "NPU": 22
+        },
+        {
+          "NPU": 22
+        },
+        {
+          "NPU": 22
+        },
+        {
+          "NPU": 22
+        }
+      ],
+      "npu_observed_every_profile": true,
+      "npu_only_every_profile": true,
+      "original_cpu_fp32_quality_pass": {
+        "validation": true,
+        "test": true
+      },
+      "same_graph_cpu_quality_pass": {
+        "validation": true,
+        "test": true
+      },
+      "test_accuracy_delta_vs_original_cpu_pp": 0.043859649122812705,
+      "test_macro_f1_delta_vs_original_cpu_pp": 0.07614806696665255
+    }
+  ],
+  "comparisons": [
+    {
+      "candidate": "tcn-seed-7--rewrite_candidate",
+      "direct": "tcn-seed-7--fp32",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": false,
+      "test_accuracy_delta_pp": 0.0,
+      "test_macro_f1_delta_pp": -0.003573931969436117,
+      "trace_latency_reduction": -0.3448275862068968,
+      "direct_trace_round_medians_ms": [
+        0.088,
+        0.087,
+        0.081,
+        0.0875,
+        0.081
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.083,
+        0.0875,
+        0.139,
+        0.117,
+        0.1375
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false,
+      "observed_npu_only_original_quality_speedup": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_candidate",
+      "direct": "tcn-seed-7--direct_dynamic_int8",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.17543859649122862,
+      "test_macro_f1_delta_pp": 0.12095900695112682,
+      "trace_latency_reduction": -0.3764705882352941,
+      "direct_trace_round_medians_ms": [
+        0.081,
+        0.1105,
+        0.088,
+        0.081,
+        0.085
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.083,
+        0.0875,
+        0.139,
+        0.117,
+        0.1375
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false,
+      "observed_npu_only_original_quality_speedup": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_candidate",
+      "direct": "tcn-seed-7--direct_static_qdq",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.2631578947368429,
+      "test_macro_f1_delta_pp": 0.28305644081787484,
+      "trace_latency_reduction": -0.6250000000000002,
+      "direct_trace_round_medians_ms": [
+        0.128,
+        0.109,
+        0.072,
+        0.07,
+        0.071
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.083,
+        0.0875,
+        0.139,
+        0.117,
+        0.1375
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false,
+      "observed_npu_only_original_quality_speedup": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_corridor",
+      "direct": "tcn-seed-7--fp32",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": false,
+      "test_accuracy_delta_pp": 0.0,
+      "test_macro_f1_delta_pp": -0.003573931969436117,
+      "trace_latency_reduction": -0.02298850574712641,
+      "direct_trace_round_medians_ms": [
+        0.088,
+        0.087,
+        0.081,
+        0.0875,
+        0.081
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.108,
+        0.0845,
+        0.089,
+        0.085,
+        0.095
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false,
+      "observed_npu_only_original_quality_speedup": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_corridor",
+      "direct": "tcn-seed-7--direct_dynamic_int8",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.17543859649122862,
+      "test_macro_f1_delta_pp": 0.12095900695112682,
+      "trace_latency_reduction": -0.0470588235294116,
+      "direct_trace_round_medians_ms": [
+        0.081,
+        0.1105,
+        0.088,
+        0.081,
+        0.085
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.108,
+        0.0845,
+        0.089,
+        0.085,
+        0.095
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false,
+      "observed_npu_only_original_quality_speedup": false
+    },
+    {
+      "candidate": "tcn-seed-7--rewrite_corridor",
+      "direct": "tcn-seed-7--direct_static_qdq",
+      "status": "complete",
+      "validation_quality_pass": true,
+      "test_quality_pass": true,
+      "test_accuracy_delta_pp": 0.2631578947368429,
+      "test_macro_f1_delta_pp": 0.28305644081787484,
+      "trace_latency_reduction": -0.23611111111111116,
+      "direct_trace_round_medians_ms": [
+        0.128,
+        0.109,
+        0.072,
+        0.07,
+        0.071
+      ],
+      "candidate_trace_round_medians_ms": [
+        0.108,
+        0.0845,
+        0.089,
+        0.085,
+        0.095
+      ],
+      "all_round_ranges_separated_by_5_percent": false,
+      "observed_accuracy_preserving_speedup": false,
+      "fp32_validation_quality_pass": true,
+      "fp32_test_quality_pass": false,
+      "observed_npu_only_original_quality_speedup": false
+    }
+  ],
+  "scope": "NPU requests are not assumed full offload. Report every primary profile's compute placement, original CPU FP32 quality, and all direct controls on the same requested backend. Mixed CPU/NPU paths remain measured results but cannot pass the NPU-only claim. Vendor compilation and runtime acceleration are available to direct ORT too. Different CPU/NPU service jobs are not a paired causal comparison; source FP32 does not prove internal FP32 arithmetic. No energy or end-to-end claim."
+}
