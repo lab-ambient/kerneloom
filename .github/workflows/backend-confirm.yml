@@ -1,0 +1,61 @@
+name: explicit-backend-confirmation
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_run_id:
+        type: string
+        required: true
+        default: '47444438202'
+      target:
+        description: NVIDIA requires an existing dedicated self-hosted Linux x64 GPU runner
+        type: choice
+        options: [cpu, nvidia]
+        default: cpu
+permissions:
+  contents: read
+  actions: read
+jobs:
+  confirm:
+    runs-on: ${{ inputs.target == 'nvidia' && fromJSON('["self-hosted","linux","x64","kerneloom-nvidia"]') || fromJSON('["ubuntu-latest"]') }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        panel: [uci-har-cnn-seed-19, dsads-tcn-seed-7]
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - name: Isolated runtime with exactly one ORT distribution
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          uv venv .backend-env
+          uv pip install --python .backend-env/bin/python numpy==2.5.5 onnx==1.23.2
+          if [ "$TARGET" = nvidia ]; then
+            uv pip install --python .backend-env/bin/python onnxruntime-gpu==1.32.0
+            nvidia-smi
+          else
+            uv pip install --python .backend-env/bin/python onnxruntime==1.32.0
+          fi
+      - uses: actions/download-artifact@v5
+        with:
+          name: corridor-${{ matrix.panel }}
+          run-id: ${{ inputs.bundle_run_id }}
+          github-token: ${{ github.token }}
+          path: input
+      - name: Confirm every direct control and both transfer boundaries
+        env:
+          TARGET: ${{ inputs.target }}
+        run: .backend-env/bin/python experiments/mobile/backend_confirm.py --bundle input/bundle --out artifacts/confirmation --target "$TARGET"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: backend-${{ inputs.target }}-${{ matrix.panel }}
+          path: artifacts/confirmation/
+          if-no-files-found: error
+          retention-days: 30
