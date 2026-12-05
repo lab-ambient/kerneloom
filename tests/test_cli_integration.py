@@ -93,6 +93,98 @@ def test_cli_labeled_evaluation_actual_inference(scores_fixture, capsys):
     assert "classification" in report["scope"]
 
 
+def test_backend_confirmation_rejects_real_task_loss_and_retains_evidence(scores_fixture, capsys):
+    from kerneloom.contracts import sha256
+
+    root = scores_fixture
+    out = root / "backend"
+    assert (
+        main(
+            [
+                "benchmark-backends",
+                "--reference",
+                str(root / "reference.onnx"),
+                "--model",
+                str(root / "candidate.onnx"),
+                "--data",
+                str(root / "data.json"),
+                "--labels",
+                str(root / "labels.json"),
+                "--classification-output",
+                "scores",
+                "--out",
+                str(out),
+                "--rounds",
+                "3",
+                "--warmup",
+                "1",
+                "--repeats",
+                "10",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    report = json.loads((out / "report.json").read_text())
+    assert report["complete"]
+    panel = report["panels"][0]
+    assert panel["status"] == "ok"
+    for mode in ("host", "bound"):
+        comparison = panel["comparisons"][mode]
+        assert not comparison["observed_zero_task_loss"]
+        assert not comparison["observed_accuracy_preserving_speedup"]
+        assert comparison["task_vs_same_backend_direct"]["candidate"]["accuracy"] == 0.25
+        for arm in ("direct", "candidate"):
+            record = panel["arms"][arm]
+            assert record["placement"]["verified"]
+            assert len(record["timing"][mode]["rounds"]) == 3
+            archive = record["quality"][mode]["outputs"]
+            assert sha256(out / archive["file"]) == archive["sha256"]
+            with np.load(out / archive["file"]) as arrays:
+                assert arrays["scores"].shape == (2, 2, 3)
+
+
+def test_backend_unavailable_is_a_recorded_failure_and_nonzero_exit(
+    scores_fixture, capsys, monkeypatch
+):
+    from kerneloom import backends
+
+    monkeypatch.setattr(backends.ort, "get_available_providers", lambda: ["CPUExecutionProvider"])
+    root = scores_fixture
+    write_json(root / "gpu.json", [{"backend": "cuda_graph"}])
+    assert (
+        main(
+            [
+                "benchmark-backends",
+                "--reference",
+                str(root / "reference.onnx"),
+                "--model",
+                str(root / "candidate.onnx"),
+                "--data",
+                str(root / "data.json"),
+                "--configs",
+                str(root / "gpu.json"),
+                "--out",
+                str(root / "failed"),
+                "--rounds",
+                "3",
+                "--warmup",
+                "1",
+                "--repeats",
+                "10",
+            ]
+        )
+        == 1
+    )
+    capsys.readouterr()
+    report = json.loads((root / "failed/report.json").read_text())
+    assert report["complete"]
+    panel = report["panels"][0]
+    assert panel["status"] == "failed"
+    assert panel["comparisons"] == {}
+    assert all("unavailable" in r["error"] for r in panel["arms"].values())
+
+
 @pytest.mark.parametrize("argument", ["--labels", "--classification-output"])
 def test_cli_task_arguments_must_be_paired(scores_fixture, capsys, argument):
     value = str(scores_fixture / "labels.json") if argument == "--labels" else "scores"

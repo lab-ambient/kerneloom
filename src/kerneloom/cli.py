@@ -37,6 +37,19 @@ def main(argv=None):
     )
     compatibility.add_argument("model")
     compatibility.add_argument("--data", help="optionally execute an input manifest")
+    backend = sub.add_parser(
+        "benchmark-backends", help="confirm frozen graphs on matched explicit execution backends"
+    )
+    backend.add_argument("--reference", required=True)
+    backend.add_argument("--model", required=True)
+    backend.add_argument("--data", required=True)
+    backend.add_argument("--out", required=True)
+    backend.add_argument("--configs", help="JSON list of BackendConfig objects; default CPU")
+    backend.add_argument("--labels")
+    backend.add_argument("--classification-output")
+    backend.add_argument("--rounds", type=int, default=5)
+    backend.add_argument("--warmup", type=int, default=50)
+    backend.add_argument("--repeats", type=int, default=300)
     opt = sub.add_parser("optimize", help="bounded PTQ search using development data")
     opt.add_argument("--model", required=True)
     opt.add_argument("--calibration", required=True)
@@ -74,6 +87,7 @@ def main(argv=None):
         help="local Ambit executable; reject export unless native validation passes",
     )
     args = parser.parse_args(argv)
+    exit_status = 0
     try:
         if args.command == "doctor":
             result = doctor()
@@ -89,6 +103,36 @@ def main(argv=None):
             result = inspect_model(args.model)
         elif args.command == "compatibility":
             result = model_compatibility(args.model, args.data)
+        elif args.command == "benchmark-backends":
+            from .backend_benchmark import compare_backends
+            from .backends import BackendConfig
+
+            configs = None
+            if args.configs:
+                obj = read_json(args.configs)
+                if not isinstance(obj, list) or not all(isinstance(c, dict) for c in obj):
+                    raise ContractError("backend configs must be a JSON list of objects")
+                configs = [BackendConfig(**c) for c in obj]
+            report = compare_backends(
+                args.reference,
+                args.model,
+                args.data,
+                args.out,
+                configs,
+                labels=args.labels,
+                classification_output=args.classification_output,
+                rounds=args.rounds,
+                warmup=args.warmup,
+                repeats=args.repeats,
+            )
+            result = {
+                "report": str(Path(args.out) / "report.json"),
+                "complete": report["complete"],
+                "panels": [
+                    {"config": p["config"], "status": p["status"]} for p in report["panels"]
+                ],
+            }
+            exit_status = 0 if all(p["status"] == "ok" for p in report["panels"]) else 1
         elif args.command == "optimize":
             obj = read_json(args.settings) if args.settings else {}
             if not isinstance(obj, dict):
@@ -131,7 +175,7 @@ def main(argv=None):
                 else "Run the installed Ambit native CLI: ambit validate <package>",
             }
         print(json.dumps(result, indent=2, allow_nan=False))
-        return 0
+        return exit_status
     except (ValueError, TypeError, OSError, RuntimeError) as error:
         print(f"kerneloom: {error}", file=sys.stderr)
         return 2

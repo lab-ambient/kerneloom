@@ -1,0 +1,35 @@
+name: qualcomm-readonly-placement
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: Up to 20 comma-separated existing service job IDs; no submissions
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv .inspect-env
+          uv pip install --python .inspect-env/bin/python -r experiments/mobile/requirements.txt
+      - name: Download existing profiles only
+        env:
+          QAI_HUB_API_TOKEN: ${{ secrets.QAI_HUB_API_TOKEN }}
+          JOB_IDS: ${{ inputs.jobs }}
+        run: .inspect-env/bin/python experiments/mobile/inspect_jobs.py --jobs "$JOB_IDS" --out artifacts/inspection
+      - uses: actions/upload-artifact@v7
+        with:
+          name: existing-job-profiles
+          path: artifacts/inspection/
+          if-no-files-found: error
+          retention-days: 30
