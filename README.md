@@ -22,7 +22,7 @@ the repeatable comparison and selection process; performance depends on your gra
 
 ## Experimental per-layer allocation
 
-Opt-in per-layer low-rank + INT8 search now measures layer-specific choices under a fixed candidate budget. The exploratory follow-up passed held-out checks on 7/8 models and produced smaller files than tuned ORT in all six jointly passing cases; one random-allocation control was smaller. The original FP32 attempt had no selected adaptive candidate. These are reused benchmarks, not independent confirmation.
+Opt-in per-layer low-rank + INT8 search now measures layer-specific choices under a fixed candidate budget. The exploratory follow-up passed held-out checks on 7/8 models and produced smaller files than tuned ORT in all six jointly passing cases; one random-allocation control was smaller. The original FP32 attempt had no selected adaptive candidate. These are reused benchmarks, not independent confirmation. A prospectively frozen new-dataset MHEALTH run is less favorable: one of four models has a quality-passing size gain (31.26%), two tie direct ORT controls, and one fails in every arm. Real-device confirmation is pending. [All new-data outcomes](experiments/independent-mhealth/).
 
 [Use the feature, inspect the controls and all outcomes](docs/layer-allocation.md).
 
