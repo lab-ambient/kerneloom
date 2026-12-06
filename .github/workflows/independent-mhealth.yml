@@ -1,11 +1,19 @@
 name: independent-mhealth-confirmation
 on:
   workflow_dispatch:
+    inputs:
+      frozen_run_id:
+        description: Original run providing independent-mhealth-frozen (required when resuming)
+        type: string
+      resume_run_id:
+        description: Completed run providing independent-mhealth-device; reuses its job IDs
+        type: string
 permissions:
   contents: read
   actions: read
 jobs:
   freeze:
+    if: inputs.resume_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -32,9 +40,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   device:
+    if: always() && (needs.freeze.result == 'success' || inputs.resume_run_id != '')
     needs: freeze
+    concurrency:
+      group: independent-mhealth-device
+      cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 250
     env:
       PYTHONPATH: src
     steps:
@@ -48,12 +60,21 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: independent-mhealth-frozen
+          run-id: ${{ inputs.frozen_run_id || github.run_id }}
+          github-token: ${{ github.token }}
           path: input
+      - uses: actions/download-artifact@v5
+        if: inputs.resume_run_id != ''
+        with:
+          name: independent-mhealth-device
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+          path: artifacts/mhealth-device
       - name: Real Galaxy S24 CPU, all frozen arms and five profile rounds
         env:
           QAI_HUB_API_TOKEN: ${{ secrets.QAI_HUB_API_TOKEN }}
         run: |
-          .mobile-env/bin/python experiments/mobile/cloud.py run --bundle input/artifacts/mhealth-bundle --out artifacts/mhealth-device --device 'Samsung Galaxy S24 (Family)' --backend onnx_cpu --chunk-size 1000 --max-new-jobs 200 --watch-seconds 7200
+          .mobile-env/bin/python experiments/mobile/cloud.py run --bundle input/artifacts/mhealth-bundle --out artifacts/mhealth-device --device 'Samsung Galaxy S24 (Family)' --backend onnx_cpu --chunk-size 1000 --max-new-jobs 200 --watch-seconds 14400
       - uses: actions/upload-artifact@v7
         if: always()
         with:

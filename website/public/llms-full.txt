@@ -1591,6 +1591,10 @@ Quality budgets: at most 0.01 accuracy drop, 0.01 macro-F1 drop and 0.05 per-cla
 
 [Follow-up protocol, runner and raw results](../experiments/layer-allocation-int8/) include all candidate failures and independent paired latency rounds in `complete-results.json.gz` / `results.json`. Timings are one CPU machine, not target-device confirmation. Before adopting, repeat on new data and the intended device; compare with your own tuned ORT/Olive pipeline. No external developer effort or adoption advantage has been measured.
 
+## Prospective new-dataset confirmation
+
+The frozen MHEALTH study trains CNN/TCN seeds 43/73 with disjoint subjects. Only CNN 43 shows a passing size advantage: 49,820 versus 72,480 bytes (31.26%, or 22,660 bytes saved). Both TCN cases tie the same direct ORT controls; CNN 73 fails the held-out quality gate in every arm. Thus only one of four models supports additional size value. No retuning or test-based reselection was performed. [Protocol, complete outcomes and limitations](../experiments/independent-mhealth/). Galaxy S24 device confirmation is pending; no phone gain follows from this host result.
+
 
 ---
 

@@ -107,22 +107,42 @@ def summarize(bundle, record):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bundle", type=Path, required=True)
-    parser.add_argument("--cloud", type=Path, required=True)
+    parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--cloud", type=Path)
+    parser.add_argument(
+        "--replay", type=Path, help="Offline archive with manifest, collected and summary"
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    bundle = load_bundle(args.bundle)
-    record = cloud_record(args.bundle, bundle, args.cloud)
+    if args.replay:
+        if args.bundle or args.cloud:
+            parser.error("Use --replay OR --bundle with --cloud")
+        bundle_path = args.replay / "manifest.json"
+        bundle = json.loads(bundle_path.read_text())
+        previous = json.loads((args.replay / "summary.json").read_text())
+        if digest(args.replay / "collected.json.gz") != previous["collected_sha256"]:
+            raise ValueError("Collected archive checksum mismatch")
+        with gzip.open(args.replay / "collected.json.gz", "rt") as stream:
+            record = json.load(stream)
+        if digest(bundle_path) != record["bundle_sha256"]:
+            raise ValueError("Archived bundle mismatch")
+    else:
+        if not args.bundle or not args.cloud:
+            parser.error("Provide --bundle and --cloud")
+        bundle_path = args.bundle / "manifest.json"
+        bundle = load_bundle(args.bundle)
+        record = cloud_record(args.bundle, bundle, args.cloud)
     result = summarize(bundle, record)
     result.update(
-        bundle_sha256=digest(args.bundle / "manifest.json"),
+        bundle_sha256=digest(bundle_path),
         protocol_sha256=digest(HERE / "protocol.json"),
         analysis_sha256=digest(HERE / "device-analysis.json"),
     )
     args.out.mkdir(parents=True, exist_ok=True)
-    write(args.out / "summary.json", result)
     with gzip.GzipFile(filename=str(args.out / "collected.json.gz"), mode="wb", mtime=0) as stream:
         stream.write(json.dumps(record, allow_nan=False).encode())
+    result["collected_sha256"] = digest(args.out / "collected.json.gz")
+    write(args.out / "summary.json", result)
     write(args.out / "manifest.json", bundle)
     print(json.dumps(result["comparisons"], indent=2))
 

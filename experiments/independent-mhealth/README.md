@@ -17,4 +17,4 @@ Only **one of four** models shows a quality-passing size advantage over tuned OR
 
 Device confirmation is pending; no real-device gain is claimed here yet. Vendor profile timing is not sensor-to-prediction latency; energy remains unmeasured. The raw runner's warmup/repeat metadata does not override the vendor profiler's own execution controls.
 
-Data: [MHEALTH, UCI](https://archive.ics.uci.edu/dataset/319/mhealth+dataset), DOI 10.24432/C5TW22, CC BY 4.0. Downloaded source hashes are recorded; raw recordings and trained weights are not committed.
+Data: Banos, O., Garcia, R., and Saez, A. (2014), [MHEALTH, UCI](https://archive.ics.uci.edu/dataset/319/mhealth+dataset), DOI 10.24432/C5TW22, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Our normalization, windowing and subject splits are described above. Downloaded source hashes are recorded; raw recordings and trained weights are not committed.
