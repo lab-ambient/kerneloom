@@ -1,0 +1,38 @@
+{
+  "protocol_version": 1,
+  "status": "frozen before first execution",
+  "date": "2026-12-06",
+  "question": "Does candidate selection honor predeclared quality/size constraints and preserve refusals and holdout provenance?",
+  "architectures": [
+    "mlp",
+    "conv",
+    "tcn",
+    "lstm",
+    "attention"
+  ],
+  "policies": {
+    "normal": {
+      "max_relative_l2": 0.1,
+      "min_cosine": 0.99,
+      "min_size_reduction": 0.0
+    },
+    "exact": {
+      "max_relative_l2": 0.0,
+      "min_cosine": 1.0,
+      "min_size_reduction": 0.0
+    },
+    "size99": {
+      "max_relative_l2": 0.1,
+      "min_cosine": 0.99,
+      "min_size_reduction": 0.99
+    }
+  },
+  "candidate_budget": 6,
+  "repeats": 30,
+  "timing_rounds": 3,
+  "seed": 7,
+  "control": "Smallest successfully built candidate regardless of quality or resource budgets; intentionally ungated heuristic, not a competing product.",
+  "primary": "Agreement with independent report-level constraint oracle; invalid selected artifacts; correct no-candidate outcomes.",
+  "secondary": "Ungated choices violating declared budgets; independent heldout fidelity; validation reuse rejection.",
+  "limitations": "Seeded untrained fixtures; software decision experiment, not sensor accuracy, external adoption or speed superiority. Latency is recorded but not used as an acceptance gate."
+}
