@@ -11,6 +11,8 @@ The fixed four-model host result is mixed:
 | TCN seed 43 | 72,481 | 72,481 | Tie; both select the same direct FP16 storage control |
 | TCN seed 73 | 52,089 | 52,089 | Tie; both select the same direct INT8 control |
 
+Search wall time was not matched: layerwise took 1.124–1.815 seconds and tuned ORT 1.009–1.727 seconds across these four hosted-runner cases. The same maximum candidate budget does not imply identical search cost.
+
 Only **one of four** models shows a quality-passing size advantage over tuned ORT. This materially narrows the earlier reused-dataset exploratory result. A size advantage alone is not a mobile usefulness result, and these small graphs save only 22,660 bytes in the winning host case. Relative quality gates are not minimum task usefulness criteria; inspect the absolute accuracy and class-specific failures in the raw results.
 
 `results.json`, `training-results.json` and `complete-results.json.gz` retain every arm, metrics, split hashes and search failures. Artifacts come from [the frozen GitHub run](https://github.com/lab-ambient/kerneloom/actions/runs/47700938575). The workflow fixes Samsung Galaxy S24 (Family), ONNX CPU, all five arms including FP32 reference, full validation/test inference and five profile rounds. Device acceptance requires passing test quality, at least 10% smaller and at least 5% faster in **every** round than a passing tuned ORT control. Host-failed choices are still sent to hardware and cannot be replaced after seeing results.

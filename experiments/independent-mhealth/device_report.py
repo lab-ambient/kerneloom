@@ -16,6 +16,9 @@ from report import cloud_record
 
 def summarize(bundle, record):
     cases = {c["id"]: c for c in bundle["cases"]}
+    observed_ids = [r["id"] for r in record["cases"]]
+    if len(observed_ids) != len(cases) or set(observed_ids) != set(cases):
+        raise ValueError("Missing or duplicate frozen arm in device record")
     rows = []
     for observed in record["cases"]:
         case = cases[observed["id"]]
@@ -132,6 +135,8 @@ def main():
         bundle_path = args.bundle / "manifest.json"
         bundle = load_bundle(args.bundle)
         record = cloud_record(args.bundle, bundle, args.cloud)
+    if bundle["source_protocol_sha256"] != digest(HERE / "protocol.json"):
+        raise ValueError("Protocol changed after bundle freeze")
     result = summarize(bundle, record)
     result.update(
         bundle_sha256=digest(bundle_path),
