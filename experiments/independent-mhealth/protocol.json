@@ -1,0 +1,109 @@
+{
+  "question": "Prospective new-dataset confirmation of frozen layerwise INT8 search",
+  "models": "MHEALTH CNN/TCN, newly trained seeds 43 and 73; no algorithm retuning",
+  "arms": [
+    "ort_tuned",
+    "structural",
+    "layerwise_random",
+    "layerwise"
+  ],
+  "settings": {
+    "max_candidates": 12,
+    "factorization_energies": [
+      0.9,
+      0.99,
+      0.999
+    ],
+    "calibration_count": 32,
+    "factorization_tokens": 64,
+    "seed": 20261206,
+    "objective": "size",
+    "quality_policy": "classification",
+    "max_accuracy_drop": 0.01,
+    "max_macro_f1_drop": 0.01,
+    "max_class_recall_drop": 0.05,
+    "warmup": 10,
+    "repeats": 100,
+    "timing_rounds": 3,
+    "threads": 1,
+    "layerwise_int8": true
+  },
+  "selection": "Validation only; one frozen choice per arm, then held-out testing. Every failed probe counts. Same 6 direct controls, up to 6 extra candidates per arm.",
+  "outcomes": [
+    "all candidate metrics and failures",
+    "test quality",
+    "selected size",
+    "independent paired latency",
+    "search elapsed seconds"
+  ],
+  "limitations": [
+    "New dataset for this project, not independently conducted by external researchers",
+    "No retuning after validation/test outcomes; retain all four models",
+    "Host latency is not mobile evidence",
+    "Device acceptance requires measured device outputs, same backend controls, and independent paired runs"
+  ],
+  "version": 1,
+  "fixed_before_execution": true,
+  "dataset": {
+    "url": "https://archive.ics.uci.edu/static/public/319/mhealth%2Bdataset.zip",
+    "doi": "10.24432/C5TW22",
+    "license": "CC-BY-4.0",
+    "channels": "all 23 recorded columns, no derived features",
+    "window": 128,
+    "stride": 128,
+    "labels": "only homogeneous nonzero windows, labels 1..12 shifted to 0..11",
+    "subjects": {
+      "training": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "calibration": [
+        7
+      ],
+      "validation": [
+        8
+      ],
+      "test": [
+        9,
+        10
+      ]
+    },
+    "normalization": "training windows only, per-channel mean/std"
+  },
+  "training": {
+    "architectures": [
+      "cnn",
+      "tcn"
+    ],
+    "seeds": [
+      43,
+      73
+    ],
+    "epochs": 12,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "threads": 2
+  },
+  "algorithm_commit": "ca54c3465701f8719973faa8ced09864479fd48c",
+  "device_plan": {
+    "target": "existing GitHub device configuration if available; record exact device before execution",
+    "arms": [
+      "reference",
+      "ort_tuned",
+      "structural",
+      "layerwise_random",
+      "layerwise"
+    ],
+    "selection": "host validation selections frozen; device failure does not trigger reselection",
+    "success": "test quality passes, >=10% smaller than passing tuned ORT, >=5% faster in every one of 5 paired device timing rounds",
+    "missing_metrics": [
+      "energy",
+      "sensor-to-prediction latency"
+    ]
+  }
+}
