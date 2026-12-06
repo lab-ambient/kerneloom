@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "declared_before_reading_device_profiles": true,
+  "primary_latency": "Median of all raw all_inference_times samples per vendor job, with no discarded samples; compare corresponding round indices across arms",
+  "secondary_latency": "Vendor estimated_inference_time, reported separately without substituting it for the primary statistic",
+  "acceptance": "Original protocol: same model, passing device test quality for both arms, at least 10% smaller portable graph, and at least 5% lower primary latency in every one of five rounds",
+  "compiled_size": "Report separately; portable ONNX savings need not survive vendor compilation",
+  "placement": "Retain device and compute-unit metadata for every job; requested Family target is not proof of identical physical unit",
+  "interpretation": "Even all-round acceptance is an observed cloud-panel result, not controlled paired-device causal proof. Thermal state, clock, physical unit and other load are not controlled.",
+  "quality": "Frozen full validation and held-out test splits; compare device predictions with the same model's device FP32 reference; report host-logit discrepancies separately",
+  "missing_and_failed": "Retain every model and arm; incomplete or failed jobs cannot count as wins; no reselection"
+}
