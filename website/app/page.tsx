@@ -161,6 +161,14 @@ export default function Home() {
           </li>
         </ol>
       </section>
+      <div className="definition">
+        <p><strong>Decision audit: 15 cases, all outcomes retained.</strong>{" "}
+          Five synthetic graph families under three policies produced five selections and ten refusals.
+          Every decision matched the independent constraint oracle; all five selected graphs passed held-out fidelity checks.
+          This tests the selection workflow, not sensor accuracy or an advantage over a configured competing tool.
+          {" "}<Link href="/docs/positioning-experiment/">Read the protocol and complete results ↗</Link>
+        </p><span>Synthetic engineering experiment</span>
+      </div>
       <StructuralEvidence />
       <ResultsAtlas />
       <PrecisionSearch />

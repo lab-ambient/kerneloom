@@ -51,3 +51,9 @@ Describe implemented capabilities as implemented, repository measurements as sco
 ## Next validation priority
 
 Have external developers evaluate their own models and report setup effort, unsupported graphs and whether the report helped them choose a deployment recipe.
+
+## New workflow experiment
+
+15/15 decisions matched an independent constraint oracle across five synthetic graph families and three policies. 5 runs selected a graph; 10 returned no feasible candidate. All 5 selected graphs passed held-out fidelity checks, and all 5 attempts to reuse validation data were rejected.
+
+Synthetic engineering cases. [Protocol and complete outcomes](positioning-experiment.md). External adoption and time-saving claims still need external validation.

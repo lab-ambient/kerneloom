@@ -44,3 +44,5 @@ are tracked in the [changelog](../CHANGELOG.md).
 - [Reproduce frozen checkpoints](../experiments/sequence-models/README.md) — exact model binaries and input fingerprints, no retraining.
 
 - [Positioning, audience and reusable public copy](positioning.md)
+
+- [Positioning experiment: protocol and complete outcomes](positioning-experiment.md)
