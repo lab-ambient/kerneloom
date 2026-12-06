@@ -59,6 +59,14 @@ def main(argv=None):
     opt.add_argument("--stress-suite", help="explicit input perturbation suite JSON")
     opt.add_argument("--labels", help="validation labels for explicit classification selection")
     opt.add_argument("--classification-output", help="explicit validation class-score binding")
+    reuse = sub.add_parser(
+        "reselect", help="apply new budgets to hash-verified measured candidates"
+    )
+    reuse.add_argument("--run", required=True)
+    reuse.add_argument("--out", required=True)
+    reuse.add_argument(
+        "--budgets", required=True, help="JSON selection-budget overrides; measurements are reused"
+    )
     evaluation = sub.add_parser(
         "evaluate", help="compare a candidate with its reference on new data"
     )
@@ -133,6 +141,16 @@ def main(argv=None):
                 ],
             }
             exit_status = 0 if all(p["status"] == "ok" for p in report["panels"]) else 1
+        elif args.command == "reselect":
+            from .reselection import reselect
+
+            report = reselect(args.run, args.out, read_json(args.budgets))
+            result = {
+                "status": report["status"],
+                "selected": report["selected"],
+                "timing_reused": True,
+                "report": str(Path(args.out) / "report.json"),
+            }
         elif args.command == "optimize":
             obj = read_json(args.settings) if args.settings else {}
             if not isinstance(obj, dict):

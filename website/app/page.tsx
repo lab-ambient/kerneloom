@@ -162,6 +162,13 @@ export default function Home() {
         </ol>
       </section>
       <div className="definition">
+        <p><strong>Change budgets without rebuilding every candidate.</strong>{" "}
+          On four trained HAR/DSADS classifiers, all 12 budget decisions matched a fresh fixed-recipe search.
+          Initial searches plus reselects used 24 rather than 72 builds and 2.934 rather than 8.517 seconds.
+          Timings are reused, not remeasured; this improves the experiment workflow, not inference speed.{" "}
+          <a href="/kerneloom/docs/budget-reuse/">Core change, controls and full results ↗</a></p>
+      </div>
+      <div className="definition">
         <p><strong>Decision audit: 15 cases, all outcomes retained.</strong>{" "}
           Five synthetic graph families under three policies produced five selections and ten refusals.
           Every decision matched the independent constraint oracle; all five selected graphs passed held-out fidelity checks.

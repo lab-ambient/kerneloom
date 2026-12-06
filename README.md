@@ -20,7 +20,13 @@ the repeatable comparison and selection process; performance depends on your gra
 [Explore the website](https://lab-ambient.github.io/kerneloom/) · [Documentation](docs/README.md) ·
 [Results](#measured-results) · [Model support](docs/models.md) · [FAQ](docs/faq.md)
 
-## Workflow experiment
+## Core improvement with real data
+
+New: **reselect saved candidates under changed budgets** without rebuilding. On four trained HAR/DSADS models, all 12 decisions matched a fresh fixed-recipe search. One initial search plus reselects used 24 rather than 72 candidate builds and 2.934 rather than 8.517 seconds in this run. Cached timing is not a new hardware measurement.
+
+[Implementation, fair controls, full results and reproduction](docs/budget-reuse.md).
+
+## Earlier workflow experiment
 
 15/15 decisions matched an independent constraint oracle across five synthetic graph families and three policies. 5 runs selected a graph; 10 returned no feasible candidate. All 5 selected graphs passed held-out fidelity checks, and all 5 attempts to reuse validation data were rejected.
 

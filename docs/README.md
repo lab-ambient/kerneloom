@@ -1,5 +1,7 @@
 # Kerneloom documentation
 
+New: [Reselect measured candidates under new budgets](budget-reuse.md), with real-data comparisons and explicit limitations.
+
 Kerneloom is an offline ONNX optimization toolkit for sensor models. Start with a model you
 already have, compare quantized candidates under explicit numerical constraints, and keep a
 traceable experiment report. No training is required for the current workflow.

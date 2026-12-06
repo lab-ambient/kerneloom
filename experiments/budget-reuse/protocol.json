@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "frozen_before_execution": true,
+  "question": "Can measured fixed candidate sets be reselected under changed budgets without rebuilding, while retaining independent test evidence?",
+  "models": [
+    "uci-har/cnn/7",
+    "uci-har/tcn/7",
+    "dsads/cnn/7",
+    "dsads/tcn/7"
+  ],
+  "data": "Frozen existing trained checkpoints and subject-disjoint calibration/validation/test manifests; no retraining or test-driven selection.",
+  "arms": [
+    "full optimize for each budget",
+    "one full optimize then reselect",
+    "manual choose on saved metrics"
+  ],
+  "budgets": [
+    {
+      "max_accuracy_drop": 0.01,
+      "max_macro_f1_drop": 0.01,
+      "max_class_recall_drop": 0.05
+    },
+    {
+      "max_accuracy_drop": 0,
+      "max_macro_f1_drop": 0,
+      "max_class_recall_drop": 0
+    },
+    {
+      "min_size_reduction": 0.99
+    }
+  ],
+  "settings": {
+    "search_strategy": "recipes",
+    "max_candidates": 6,
+    "include_fp16_storage": true,
+    "objective": "size",
+    "quality_policy": "classification",
+    "calibration_count": 32,
+    "repeats": 30,
+    "warmup": 5,
+    "timing_rounds": 3,
+    "threads": 1
+  },
+  "metrics": [
+    "decision agreement with manual saved-metric control",
+    "agreement with fresh fixed-search decisions (report differences)",
+    "candidate builds",
+    "end-to-end elapsed seconds including hash validation/copying",
+    "all failures",
+    "test accuracy/macroF1/class recall of selected candidate"
+  ],
+  "limitations": [
+    "No new optimization algorithm or kernel speed claim",
+    "Timings reused only on the measured hardware; fresh timing is required for a new target",
+    "Adaptive searches can have different explored sets; experiment uses fixed recipes",
+    "One wall-time observation per model/budget, descriptive not inferential"
+  ]
+}

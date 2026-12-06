@@ -216,6 +216,13 @@ def report_html(report):
         if stress_rows
         else ""
     )
+    reuse_note = (
+        "<p><strong>Reused measurements:</strong> This report reselects existing candidates. "
+        "No candidate builds or new timing measurements were performed. "
+        "Remeasure on new hardware; see report.json for source evidence and changed budgets.</p>"
+        if report.get("reselection")
+        else ""
+    )
     return (
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -231,6 +238,7 @@ def report_html(report):
         + "".join(rows)
         + "</table></div>"
         + stress_table
+        + reuse_note
         + "<p>See report.json for conditions, hashes, "
         "settings, calibration IDs and environment. Timings exclude frontend processing.</p></html>"
     )

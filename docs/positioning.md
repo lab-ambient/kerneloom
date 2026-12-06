@@ -57,3 +57,7 @@ Have external developers evaluate their own models and report setup effort, unsu
 15/15 decisions matched an independent constraint oracle across five synthetic graph families and three policies. 5 runs selected a graph; 10 returned no feasible candidate. All 5 selected graphs passed held-out fidelity checks, and all 5 attempts to reuse validation data were rejected.
 
 Synthetic engineering cases. [Protocol and complete outcomes](positioning-experiment.md). External adoption and time-saving claims still need external validation.
+
+## Implemented core improvement (December 6, 2026)
+
+See [budget-reuse](budget-reuse.md) for the shipped feature, real-data comparison, measured costs and explicit limits. Preserve the earlier synthetic audits as separate engineering evidence.

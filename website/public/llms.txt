@@ -10,6 +10,7 @@
 - [backend-results](https://lab-ambient.github.io/kerneloom/docs/backend-results/)
 - [benchmark-methodology](https://lab-ambient.github.io/kerneloom/docs/benchmark-methodology/)
 - [benchmarks](https://lab-ambient.github.io/kerneloom/docs/benchmarks/)
+- [budget-reuse](https://lab-ambient.github.io/kerneloom/docs/budget-reuse/)
 - [cli](https://lab-ambient.github.io/kerneloom/docs/cli/)
 - [comparison](https://lab-ambient.github.io/kerneloom/docs/comparison/)
 - [data-contract](https://lab-ambient.github.io/kerneloom/docs/data-contract/)
