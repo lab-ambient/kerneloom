@@ -236,6 +236,15 @@ class FactorizationProfile:
             value /= counts[key]
 
     def write(self, path, energy):
+        if isinstance(energy, dict):
+            names = {t["name"] for t in self.targets}
+            if set(energy) - names:
+                raise ContractError("unknown layer in rank allocation")
+            if any(
+                type(v) not in (int, float) or not math.isfinite(v) or not 0 < v <= 1
+                for v in energy.values()
+            ):
+                raise ContractError("invalid per-layer retained energy")
         graph = copy.deepcopy(self.model)
         used = {n for node in graph.graph.node for n in [node.name, *node.input, *node.output]}
         used.update(w.name for w in graph.graph.initializer)
@@ -253,7 +262,10 @@ class FactorizationProfile:
         replacement, records = {}, []
         for target in self.targets:
             index, node = target["index"], target["node"]
-            factors = factorize_matrix(target["matrix"], self.covariances[index], energy)
+            if isinstance(energy, dict) and target["name"] not in energy:
+                continue
+            target_energy = energy[target["name"]] if isinstance(energy, dict) else energy
+            factors = factorize_matrix(target["matrix"], self.covariances[index], target_energy)
             if factors is None:
                 continue
             a, b, record = factors

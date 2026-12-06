@@ -32,6 +32,7 @@ from .contracts import (
     write_json,
 )
 from .factorization import FactorizationProfile
+from .factorization import targets as factorization_targets
 from .metrics import benchmark, fidelity, outputs
 from .policy import quality_pass, resource_pass
 from .recipes import options_for
@@ -84,6 +85,8 @@ class Settings:
             "beam",
             "random",
             "structural",
+            "layerwise",
+            "layerwise_random",
             "ort_tuned",
             "algebraic",
         ):
@@ -350,7 +353,7 @@ def optimize(
                     "algebraic layout and reparameterization candidates plus direct ORT controls"
                     if settings.search_strategy == "algebraic"
                     else "structural low-rank graph rewrites plus direct ORT recipes"
-                    if settings.search_strategy == "structural"
+                    if settings.search_strategy in ("structural", "layerwise", "layerwise_random")
                     else "tuned direct ORT recipe grid"
                     if settings.search_strategy == "ort_tuned"
                     else "INT8/FP32 target-node exclusions; no INT4 or FP16 compute"
@@ -380,6 +383,9 @@ def optimize(
                 "Timing is local and order-sensitive; no RSS or energy measurement.",
             ],
         }
+        if settings.search_strategy in ("layerwise", "layerwise_random"):
+            quantizable = [t["name"] for t in factorization_targets(onnx.load(prepared))]
+            report["search"]["target_nodes"] = quantizable
         factor_profile = None
         factor_sources = {}
         for name, method, excluded, strategy in recipes(
@@ -391,12 +397,13 @@ def optimize(
                 "name": name,
                 "method": method,
                 "recipe_options": options_for(name, settings),
-                "excluded_nodes": excluded,
+                "excluded_nodes": [] if method == "factor_layerwise" else excluded,
+                **({"rank_assignment": excluded} if method == "factor_layerwise" else {}),
                 "calibration_strategy": strategy
-                if method in ("static", "factor_fp32", "factor_int8")
+                if method in ("static", "factor_fp32", "factor_int8", "factor_layerwise")
                 else None,
                 "calibration_ids": [calibration.samples[i]["id"] for i in indices]
-                if method in ("static", "factor_fp32", "factor_int8")
+                if method in ("static", "factor_fp32", "factor_int8", "factor_layerwise")
                 else [],
                 "status": "failed",
             }
@@ -404,7 +411,7 @@ def optimize(
             try:
                 source = prepared
                 options = candidate["recipe_options"]
-                if method in ("factor_fp32", "factor_int8"):
+                if method in ("factor_fp32", "factor_int8", "factor_layerwise"):
                     if factor_profile is None:
                         profile_start = time.perf_counter()
                         factor_profile = FactorizationProfile(
@@ -423,16 +430,19 @@ def optimize(
                             else [],
                             "tokens_per_record": settings.factorization_tokens,
                         }
-                    energy = options["energy"]
-                    if energy not in factor_sources:
+                    energy = excluded if method == "factor_layerwise" else options["energy"]
+                    cache_key = (
+                        tuple(sorted(energy.items())) if isinstance(energy, dict) else energy
+                    )
+                    if cache_key not in factor_sources:
                         factor_path = root / f"factor_source_{len(factor_sources)}.onnx"
                         evidence = factor_profile.write(factor_path, energy)
-                        factor_sources[energy] = (factor_path, evidence)
-                    source, evidence = factor_sources[energy]
+                        factor_sources[cache_key] = (factor_path, evidence)
+                    source, evidence = factor_sources[cache_key]
                     candidate["factorization"] = evidence
                 if method == "algebraic":
                     candidate["rewrite"] = rewrite(prepared, path, kind=options["rewrite"])
-                elif method == "factor_fp32":
+                elif method in ("factor_fp32", "factor_layerwise"):
                     shutil.copyfile(source, path)
                 elif method == "fp16_storage":
                     candidate["stored_weight_tensors"] = fp16_weight_storage(prepared, path)
@@ -470,7 +480,12 @@ def optimize(
                         },
                     )
                 transformed = onnx.load(path)
-                if method not in ("fp16_storage", "factor_fp32", "algebraic") and not any(
+                if method not in (
+                    "fp16_storage",
+                    "factor_fp32",
+                    "factor_layerwise",
+                    "algebraic",
+                ) and not any(
                     n.op_type in ("QuantizeLinear", "DynamicQuantizeLinear", "MatMulInteger")
                     for n in transformed.graph.node
                 ):

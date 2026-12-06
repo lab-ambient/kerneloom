@@ -292,3 +292,26 @@ def test_conv_patch_workspace_rejected_before_gather(monkeypatch):
     monkeypatch.setattr(np, "take", no_gather)
     with pytest.raises(ContractError, match="patch workspace"):
         _rows(np.zeros((1024, 1, 1), dtype="f4"), target, 1024)
+
+
+def test_per_layer_allocation_and_budget(tmp_path):
+    fixture(tmp_path)
+    data = Dataset(
+        tmp_path / "calibration.json", inspect_model(tmp_path / "reference.onnx")["inputs"]
+    )
+    profile = FactorizationProfile(tmp_path / "reference.onnx", data, [0, 1])
+    with pytest.raises(ContractError, match="unknown layer"):
+        profile.write(tmp_path / "bad.onnx", {"missing": 0.9})
+    with pytest.raises(ContractError):
+        profile.write(tmp_path / "bad.onnx", {"layer": float("nan")})
+    evidence = profile.write(tmp_path / "one.onnx", {"layer": 0.99})
+    assert len(evidence["layers"]) == 1
+    result = optimize(
+        tmp_path / "reference.onnx",
+        tmp_path / "calibration.json",
+        tmp_path / "validation.json",
+        tmp_path / "run-layer",
+        Settings(search_strategy="layerwise", max_candidates=9, warmup=1, repeats=3),
+    )
+    assert len(result["candidates"]) <= 9
+    assert any(c.get("rank_assignment") and c["status"] == "ok" for c in result["candidates"])

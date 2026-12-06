@@ -9,7 +9,7 @@ import itertools
 import numpy as np
 
 from .policy import quality_pass, resource_pass
-from .recipes import algebraic_recipes, structural_recipes
+from .recipes import COMMON, algebraic_recipes, structural_recipes
 
 
 def quality_loss(candidate, settings):
@@ -71,6 +71,9 @@ def rank(candidate, baseline, settings):
 
 def recipes(nodes, settings, candidates, baseline):
     """Yield adaptively; caller appends each measured candidate before requesting next."""
+    if settings.search_strategy in ("layerwise", "layerwise_random"):
+        yield from layerwise_recipes(nodes, settings, candidates, baseline)
+        return
     if settings.search_strategy == "algebraic":
         yield from algebraic_recipes(settings)
         return
@@ -147,3 +150,50 @@ def recipes(nodes, settings, candidates, baseline):
         parents = candidates[start:]
         if not parents:
             return
+
+
+def layerwise_recipes(nodes, settings, candidates, baseline):
+    """Bounded validation-guided coordinate search; every probe consumes budget.
+
+    Leave omitted layers exactly unchanged. Keep the six direct ORT controls.
+    No test inputs or labels enter this generator.
+    """
+    for name, method, _ in COMMON[: settings.max_candidates]:
+        yield name, method, [], "stratified"
+    seen = set()
+    counter = 0
+    # First identify independently useful compressions, then compose measured
+    # parents. No unmeasured sensitivity probes outside the reported budget.
+    levels = sorted(settings.factorization_energies)
+    if settings.search_strategy == "layerwise_random":
+        rng = np.random.default_rng(settings.seed)
+        for index in range(settings.max_candidates - len(candidates)):
+            allocation = {
+                node: levels[choice - 1]
+                for node in nodes
+                if (choice := int(rng.integers(len(levels) + 1))) > 0
+            }
+            if not allocation and nodes:
+                allocation[nodes[0]] = levels[0]
+            yield f"layerwise_random_{index:03d}", "factor_layerwise", allocation, "stratified"
+        return
+    pending = [{node: energy} for energy in levels for node in nodes]
+    while pending and len(candidates) < settings.max_candidates:
+        assignment = pending.pop(0)
+        key = tuple(sorted(assignment.items()))
+        if key in seen:
+            continue
+        seen.add(key)
+        counter += 1
+        yield f"layerwise_{counter:03d}", "factor_layerwise", assignment, "stratified"
+        measured = [c for c in candidates if c.get("rank_assignment") and c["status"] == "ok"]
+        # After one sweep, prioritize combinations from the best measured parent.
+        if counter >= len(nodes) and measured:
+            parent = min(measured, key=lambda c: rank(c, baseline, settings))["rank_assignment"]
+            extensions = [
+                {**parent, node: energy}
+                for energy in levels
+                for node in nodes
+                if parent.get(node) != energy
+            ]
+            pending = [a for a in extensions if tuple(sorted(a.items())) not in seen] + pending
