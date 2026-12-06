@@ -17,6 +17,7 @@
 - [deployment-results](https://lab-ambient.github.io/kerneloom/docs/deployment-results/)
 - [faq](https://lab-ambient.github.io/kerneloom/docs/faq/)
 - [getting-started](https://lab-ambient.github.io/kerneloom/docs/getting-started/)
+- [layer-allocation](https://lab-ambient.github.io/kerneloom/docs/layer-allocation/)
 - [lowlevel-results](https://lab-ambient.github.io/kerneloom/docs/lowlevel-results/)
 - [mixed-precision-results](https://lab-ambient.github.io/kerneloom/docs/mixed-precision-results/)
 - [mixed-precision](https://lab-ambient.github.io/kerneloom/docs/mixed-precision/)

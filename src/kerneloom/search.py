@@ -164,7 +164,8 @@ def layerwise_recipes(nodes, settings, candidates, baseline):
     counter = 0
     # First identify independently useful compressions, then compose measured
     # parents. No unmeasured sensitivity probes outside the reported budget.
-    levels = sorted(settings.factorization_energies)
+    levels = sorted(settings.factorization_energies, reverse=settings.layerwise_int8)
+    method = "factor_layerwise_int8" if settings.layerwise_int8 else "factor_layerwise"
     if settings.search_strategy == "layerwise_random":
         rng = np.random.default_rng(settings.seed)
         for index in range(settings.max_candidates - len(candidates)):
@@ -175,7 +176,7 @@ def layerwise_recipes(nodes, settings, candidates, baseline):
             }
             if not allocation and nodes:
                 allocation[nodes[0]] = levels[0]
-            yield f"layerwise_random_{index:03d}", "factor_layerwise", allocation, "stratified"
+            yield f"layerwise_random_{index:03d}", method, allocation, "stratified"
         return
     pending = [{node: energy} for energy in levels for node in nodes]
     while pending and len(candidates) < settings.max_candidates:
@@ -185,7 +186,7 @@ def layerwise_recipes(nodes, settings, candidates, baseline):
             continue
         seen.add(key)
         counter += 1
-        yield f"layerwise_{counter:03d}", "factor_layerwise", assignment, "stratified"
+        yield f"layerwise_{counter:03d}", method, assignment, "stratified"
         measured = [c for c in candidates if c.get("rank_assignment") and c["status"] == "ok"]
         # After one sweep, prioritize combinations from the best measured parent.
         if counter >= len(nodes) and measured:

@@ -294,7 +294,8 @@ def test_conv_patch_workspace_rejected_before_gather(monkeypatch):
         _rows(np.zeros((1024, 1, 1), dtype="f4"), target, 1024)
 
 
-def test_per_layer_allocation_and_budget(tmp_path):
+@pytest.mark.parametrize("int8", [False, True])
+def test_per_layer_allocation_and_budget(tmp_path, int8):
     fixture(tmp_path)
     data = Dataset(
         tmp_path / "calibration.json", inspect_model(tmp_path / "reference.onnx")["inputs"]
@@ -311,7 +312,9 @@ def test_per_layer_allocation_and_budget(tmp_path):
         tmp_path / "calibration.json",
         tmp_path / "validation.json",
         tmp_path / "run-layer",
-        Settings(search_strategy="layerwise", max_candidates=9, warmup=1, repeats=3),
+        Settings(
+            search_strategy="layerwise", layerwise_int8=int8, max_candidates=9, warmup=1, repeats=3
+        ),
     )
     assert len(result["candidates"]) <= 9
     assert any(c.get("rank_assignment") and c["status"] == "ok" for c in result["candidates"])

@@ -77,6 +77,7 @@ class Settings:
     factorization_method: str = "weighted"
     factorization_energies: tuple[float, ...] = (0.99, 0.999, 0.9999)
     factorization_tokens: int = 64
+    layerwise_int8: bool = False
 
     def validate(self):
         if self.search_strategy not in (
@@ -110,6 +111,8 @@ class Settings:
             or self.quality_policy != "classification"
         ):
             raise ContractError("min_accuracy requires classification and a value in [0, 1]")
+        if type(self.layerwise_int8) is not bool:
+            raise ContractError("layerwise_int8 must be boolean")
         if type(self.include_fp16_storage) is not bool:
             raise ContractError("include_fp16_storage must be boolean")
         for name, lo, hi in [
@@ -397,13 +400,33 @@ def optimize(
                 "name": name,
                 "method": method,
                 "recipe_options": options_for(name, settings),
-                "excluded_nodes": [] if method == "factor_layerwise" else excluded,
-                **({"rank_assignment": excluded} if method == "factor_layerwise" else {}),
+                "excluded_nodes": []
+                if method in ("factor_layerwise", "factor_layerwise_int8")
+                else excluded,
+                **(
+                    {"rank_assignment": excluded}
+                    if method in ("factor_layerwise", "factor_layerwise_int8")
+                    else {}
+                ),
                 "calibration_strategy": strategy
-                if method in ("static", "factor_fp32", "factor_int8", "factor_layerwise")
+                if method
+                in (
+                    "static",
+                    "factor_fp32",
+                    "factor_int8",
+                    "factor_layerwise",
+                    "factor_layerwise_int8",
+                )
                 else None,
                 "calibration_ids": [calibration.samples[i]["id"] for i in indices]
-                if method in ("static", "factor_fp32", "factor_int8", "factor_layerwise")
+                if method
+                in (
+                    "static",
+                    "factor_fp32",
+                    "factor_int8",
+                    "factor_layerwise",
+                    "factor_layerwise_int8",
+                )
                 else [],
                 "status": "failed",
             }
@@ -411,7 +434,12 @@ def optimize(
             try:
                 source = prepared
                 options = candidate["recipe_options"]
-                if method in ("factor_fp32", "factor_int8", "factor_layerwise"):
+                if method in (
+                    "factor_fp32",
+                    "factor_int8",
+                    "factor_layerwise",
+                    "factor_layerwise_int8",
+                ):
                     if factor_profile is None:
                         profile_start = time.perf_counter()
                         factor_profile = FactorizationProfile(
@@ -430,7 +458,11 @@ def optimize(
                             else [],
                             "tokens_per_record": settings.factorization_tokens,
                         }
-                    energy = excluded if method == "factor_layerwise" else options["energy"]
+                    energy = (
+                        excluded
+                        if method in ("factor_layerwise", "factor_layerwise_int8")
+                        else options["energy"]
+                    )
                     cache_key = (
                         tuple(sorted(energy.items())) if isinstance(energy, dict) else energy
                     )
@@ -468,7 +500,7 @@ def optimize(
                         weight_type=QuantType.QInt8,
                         per_channel=True,
                         op_types_to_quantize=["MatMul", "Gemm", "Conv"],
-                        nodes_to_exclude=excluded,
+                        nodes_to_exclude=candidate["excluded_nodes"],
                         reduce_range=options.get("reduce_range", False),
                         calibrate_method={
                             "entropy": CalibrationMethod.Entropy,
@@ -495,7 +527,7 @@ def optimize(
                     for op in sorted({n.op_type for n in transformed.graph.node})
                 }
                 candidate["precision_plan"] = {
-                    "fp32_exclusions": excluded,
+                    "fp32_exclusions": candidate["excluded_nodes"],
                     "note": "FP32 algebraic graph rewrite; actual kernels depend on target ORT"
                     if method == "algebraic"
                     else "Requested graph exclusions; actual kernels depend on ORT fusion",

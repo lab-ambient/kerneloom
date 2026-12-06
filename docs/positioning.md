@@ -61,3 +61,7 @@ Synthetic engineering cases. [Protocol and complete outcomes](positioning-experi
 ## Implemented core improvement (December 6, 2026)
 
 See [budget-reuse](budget-reuse.md) for the shipped feature, real-data comparison, measured costs and explicit limits. Preserve the earlier synthetic audits as separate engineering evidence.
+
+## Current core capability update
+
+See [layer-allocation](layer-allocation.md) for the new opt-in capability, its executable matched comparison, negative controls and adoption limits. Earlier experiment records above remain historical evidence; they do not imply superiority over equivalently configured tools.

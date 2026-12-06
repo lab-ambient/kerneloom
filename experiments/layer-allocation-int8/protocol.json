@@ -1,0 +1,48 @@
+{
+  "question": "Exploratory follow-up: combine allocated low-rank graphs with INT8 under the same 12-candidate budget",
+  "models": "Frozen HAR/DSADS CNN/TCN seeds 7,19; standard benchmark reuse, not a new unseen cohort",
+  "arms": [
+    "ort_tuned",
+    "structural",
+    "layerwise_random",
+    "layerwise"
+  ],
+  "settings": {
+    "max_candidates": 12,
+    "factorization_energies": [
+      0.9,
+      0.99,
+      0.999
+    ],
+    "calibration_count": 32,
+    "factorization_tokens": 64,
+    "seed": 20261206,
+    "objective": "size",
+    "quality_policy": "classification",
+    "max_accuracy_drop": 0.01,
+    "max_macro_f1_drop": 0.01,
+    "max_class_recall_drop": 0.05,
+    "warmup": 10,
+    "repeats": 100,
+    "timing_rounds": 3,
+    "threads": 1,
+    "layerwise_int8": true
+  },
+  "selection": "Validation only; one frozen choice per arm, then held-out testing. Every failed probe counts. Same 6 direct controls, up to 6 extra candidates per arm.",
+  "outcomes": [
+    "all candidate metrics and failures",
+    "test quality",
+    "selected size",
+    "independent paired latency",
+    "search elapsed seconds"
+  ],
+  "limitations": [
+    "No novel SVD claim",
+    "No external adoption measurement",
+    "No test-driven retuning",
+    "Random allocation is a reference heuristic, not a tuned competitor",
+    "Designed after inspecting v1 results on the same benchmark; not independent confirmation. V1 outcomes retained unchanged."
+  ],
+  "version": 1,
+  "fixed_before_execution": true
+}

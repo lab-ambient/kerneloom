@@ -177,6 +177,7 @@ export default function Home() {
           {" "}<Link href="/docs/positioning-experiment/">Read the protocol and complete results ↗</Link>
         </p><span>Synthetic engineering experiment</span>
       </div>
+      <div className="definition"><p><strong>Per-layer compression, measured against tuned ORT.</strong>{" "}An exploratory INT8 follow-up passed held-out checks on 7 of 8 trained models. In the six jointly passing cases, files were 10–50% smaller than the matched tuned-ORT arm. One random-allocation control was smaller; one selected model failed. The first FP32 allocation experiment had no adaptive selection. This is reused benchmark evidence, not independent confirmation.{" "}<Link href="/docs/layer-allocation/">All controls, failures and usage ↗</Link></p></div>
       <StructuralEvidence />
       <ResultsAtlas />
       <PrecisionSearch />

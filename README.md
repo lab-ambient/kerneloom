@@ -20,6 +20,12 @@ the repeatable comparison and selection process; performance depends on your gra
 [Explore the website](https://lab-ambient.github.io/kerneloom/) · [Documentation](docs/README.md) ·
 [Results](#measured-results) · [Model support](docs/models.md) · [FAQ](docs/faq.md)
 
+## Experimental per-layer allocation
+
+Opt-in per-layer low-rank + INT8 search now measures layer-specific choices under a fixed candidate budget. The exploratory follow-up passed held-out checks on 7/8 models and produced smaller files than tuned ORT in all six jointly passing cases; one random-allocation control was smaller. The original FP32 attempt had no selected adaptive candidate. These are reused benchmarks, not independent confirmation.
+
+[Use the feature, inspect the controls and all outcomes](docs/layer-allocation.md).
+
 ## Core improvement with real data
 
 New: **reselect saved candidates under changed budgets** without rebuilding. On four trained HAR/DSADS models, all 12 decisions matched a fresh fixed-recipe search. One initial search plus reselects used 24 rather than 72 candidate builds and 2.934 rather than 8.517 seconds in this run. Cached timing is not a new hardware measurement.
