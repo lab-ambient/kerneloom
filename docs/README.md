@@ -42,3 +42,5 @@ are tracked in the [changelog](../CHANGELOG.md).
 - [Calibration-weighted low-rank compression](structural-compression.md) — supported rewrites, budgets and runnable settings.
 - [All sequence-model results](sequence-results.md) — 12 trained models on two platforms, tuned ORT and ordinary-SVD controls.
 - [Reproduce frozen checkpoints](../experiments/sequence-models/README.md) — exact model binaries and input fingerprints, no retraining.
+
+- [Positioning, audience and reusable public copy](positioning.md)

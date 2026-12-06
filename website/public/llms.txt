@@ -23,6 +23,7 @@
 - [mobile-host-results](https://lab-ambient.github.io/kerneloom/docs/mobile-host-results/)
 - [models](https://lab-ambient.github.io/kerneloom/docs/models/)
 - [onnx-quantization-guide](https://lab-ambient.github.io/kerneloom/docs/onnx-quantization-guide/)
+- [positioning](https://lab-ambient.github.io/kerneloom/docs/positioning/)
 - [qualcomm-pilot](https://lab-ambient.github.io/kerneloom/docs/qualcomm-pilot/)
 - [qualcomm-results](https://lab-ambient.github.io/kerneloom/docs/qualcomm-results/)
 - [roadmap](https://lab-ambient.github.io/kerneloom/docs/roadmap/)

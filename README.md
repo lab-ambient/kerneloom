@@ -4,17 +4,31 @@
 
 # Kerneloom
 
-**Smaller sensor models. Measured trade-offs. Standard ONNX.**
+**Compare ONNX optimizations. Keep the evidence.**
 
 [![Checks](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml/badge.svg)](https://github.com/lab-ambient/kerneloom/actions/workflows/ci.yml)
 [Apache-2.0](LICENSE) · [Experimental alpha](docs/roadmap.md)
 
-Kerneloom compares **backend-aware algebraic rewrites, calibration-weighted low-rank compression, INT8 quantization, joint INT8/FP32 plans and FP16 weight storage** for your existing
-ONNX sensor models, then selects a candidate only if your quality and resource budgets pass.
-Get a deployable graph and an auditable report. **No retraining, GPU, account or API key required.**
+Kerneloom helps you **choose an optimization for an existing ONNX sensor model**.
+Compare graph rewrites, low-rank compression, quantization and storage options against
+explicit quality, size and latency budgets. Keep a report of every candidate, including
+failures, and export a selected graph only when it qualifies.
+
+The offline CPU workflow requires no retraining, GPU, account or API key. Its value is
+the repeatable comparison and selection process; performance depends on your graph and hardware.
 
 [Explore the website](https://lab-ambient.github.io/kerneloom/) · [Documentation](docs/README.md) ·
 [Results](#measured-results) · [Model support](docs/models.md) · [FAQ](docs/faq.md)
+
+## Who this is for
+
+Developers who already have a fixed-shape ONNX sensor model and representative calibration, validation and test data.
+
+Use it when comparing several supported recipes and preserving the selection decision would otherwise require your own experiment harness. Direct ONNX Runtime is a simpler choice when you already know the recipe and have an evaluation workflow.
+
+**Current scope:** Experimental alpha. Compatibility is graph-specific. A smaller or faster candidate is not guaranteed; no qualifying candidate is a valid result. Current optimization selection targets ORT CPU. Separate accelerator confirmation does not establish general GPU or NPU gains.
+
+[Positioning and reusable public copy](docs/positioning.md)
 
 ## Run your first experiment
 
@@ -46,6 +60,10 @@ qualifies. Use a fresh output directory for each run. `uv` can provision Python 
 - **Check what matters to your model.** Numerical fidelity by default; optional labeled accuracy, macro F1 and per-class recall gates.
 - **Reproduce the decision.** Preserve settings, model hashes, calibration IDs, timing rounds and split-contamination checks.
 - **Deploy ordinary ONNX.** Use a compatible ONNX Runtime application, or export a conforming package for [Ambit](https://github.com/lab-ambient/ambit). The optimization toolchain stays offline.
+
+## Read the evidence in context
+
+The studies below test different graphs, hardware and acceptance rules. They show supported mechanisms and scoped outcomes, including failures. They do not establish a general advantage over direct ORT or measured time savings for external users. Start with the quick start to judge whether the workflow fits your model; use the studies to inspect the limits.
 
 ## Backend-aware layouts: measured forward speed
 

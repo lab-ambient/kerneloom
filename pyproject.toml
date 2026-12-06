@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "lab-ambient-kerneloom"
 version = "0.1.0a1"
-description = "Quality-constrained optimization experiments for sensor ONNX models"
+description = "An experiment toolkit for choosing sensor-model optimizations under explicit budgets."
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
 license = "Apache-2.0"

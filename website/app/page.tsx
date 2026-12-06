@@ -37,14 +37,14 @@ export default function Home() {
       <section className="hero">
         <div className="hero-copy">
           <h1>
-            A lighter model.
+            Compare the options.
             <br />
-            <span>A measured step.</span>
+            <span>Keep the evidence.</span>
           </h1>
           <p>
-            Ship smaller sensor models. Compare structural compression,
-            quantization and storage options, protect task quality, and choose
-            against your deployment budget.
+            Compare optimizations for your ONNX sensor model against quality,
+            size and latency budgets. Inspect every candidate and export a
+            selected graph only when it qualifies.
           </p>
           <div className="actions">
             <Link className="button" href="/docs/getting-started/">
@@ -75,14 +75,12 @@ export default function Home() {
         </p>
         <span>By Lab Ambient</span>
       </div>
-      <StructuralEvidence />
-      <ResultsAtlas />
       <section className="comparison-section" id="model-comparison">
         <div className="comparison-story">
           <h2>
             One model.
             <br />
-            Every tradeoff.
+            Measured tradeoffs.
           </h2>
           <p>
             A smaller file is one part of the decision. Inspect latency, test
@@ -108,8 +106,8 @@ export default function Home() {
           </h2>
           <div>
             <p>
-              Bring a trained model. Set your constraints. Leave with an
-              artifact and the evidence behind its selection.
+              Bring a supported trained model and representative data. Set your
+              constraints. Get a report, plus a selected graph if one qualifies.
             </p>
             <Link className="text-link" href="/docs/architecture/">
               Inside the workflow ↗
@@ -163,6 +161,8 @@ export default function Home() {
           </li>
         </ol>
       </section>
+      <StructuralEvidence />
+      <ResultsAtlas />
       <PrecisionSearch />
       <section className="models">
         <div>
@@ -236,6 +236,11 @@ export default function Home() {
           distinctions.
         </h2>
         <div className="question-list">
+          <details>
+            <summary>When is direct ONNX Runtime enough?</summary>
+            <p>If you already know the recipe and have an evaluation harness, direct ORT may be simpler. Kerneloom is useful when its supported candidate search, quality gates and retained failure reports fit your experiment. External user time savings have not yet been measured.</p>
+          </details>
+
           <details>
             <summary>Is Kerneloom a new inference engine?</summary>
             <p>

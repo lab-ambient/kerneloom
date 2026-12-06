@@ -40,7 +40,7 @@ const threads = Array.from(
 ).join("");
 await sharp(
   Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#f8f8f5"/>${threads}<text x="64" y="115" font-family="sans-serif" font-size="28" fill="#43596b">Lab Ambient / Open source</text><text x="60" y="275" font-family="sans-serif" font-size="88" fill="#222a30">Kerneloom</text><text x="64" y="355" font-family="sans-serif" font-size="32" fill="#43596b">A lighter model. A measured step.</text><text x="64" y="530" font-family="sans-serif" font-size="22" fill="#616b73">Measured ONNX optimization for sensor models.</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#f8f8f5"/>${threads}<text x="64" y="115" font-family="sans-serif" font-size="28" fill="#43596b">Lab Ambient / Open source</text><text x="60" y="275" font-family="sans-serif" font-size="88" fill="#222a30">Kerneloom</text><text x="64" y="355" font-family="sans-serif" font-size="32" fill="#43596b">Compare options. Keep the evidence.</text><text x="64" y="530" font-family="sans-serif" font-size="22" fill="#616b73">Measured ONNX optimization for sensor models.</text></svg>`,
   ),
 )
   .png()
