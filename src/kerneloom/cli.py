@@ -50,7 +50,9 @@ def main(argv=None):
     backend.add_argument("--rounds", type=int, default=5)
     backend.add_argument("--warmup", type=int, default=50)
     backend.add_argument("--repeats", type=int, default=300)
-    flow = sub.add_parser("workflow", help="preflight all splits, select, then evaluate held-out data")
+    flow = sub.add_parser(
+        "workflow", help="preflight all splits, select, then evaluate held-out data"
+    )
     flow.add_argument("config")
     flow.add_argument("--out", help="fresh output directory; omit for read-only preflight")
     opt = sub.add_parser("optimize", help="bounded PTQ search using development data")
