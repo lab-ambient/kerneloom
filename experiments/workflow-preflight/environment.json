@@ -1,0 +1,37 @@
+{
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0"
+  },
+  "base_commit": "f9229fc5ae850292788d5b516db06d95c0e96485",
+  "implementation_sha256": {
+    "src/kerneloom/rewrites.py": "0b2ce1ec87b727d47ff68bb1dedac636ea34904b1744568ae1b7a62b784b05f5",
+    "src/kerneloom/metrics.py": "d55c6c54ea25955763582ad065a313adce8331e598b501eda91712c38d5cb913",
+    "src/kerneloom/compatibility.py": "34e3a970cb4f23e8523d8745fb23f06a7854478983f745f6c4e6c9222a68ed55",
+    "src/kerneloom/temporal.py": "016c9736f7533a3d42289de57f1482519a1f8f948e4258ed7be94a4170372eda",
+    "src/kerneloom/tasks.py": "7f36dcb76ad9f0d831ffbc35524d939b251901806112117a4747f7721b5def54",
+    "src/kerneloom/onboarding.py": "28536d806e52b54763b8fe53f1cae9dead05db7b875eb722f113eae56e73fdba",
+    "src/kerneloom/evaluation.py": "7029689d39b3422e06578367fac95638ff2a21b9e6877c48e74e73495590826b",
+    "src/kerneloom/bridge.py": "09e25c7491951492a5a85bcc86cbfc0d131a5011daae61b41c7fa5bed6f0c205",
+    "src/kerneloom/policy.py": "46496aeded1dbebafb96768250ad1a16a86bb02d745e6b68657991c744287e75",
+    "src/kerneloom/__init__.py": "b649a9ec2757797f46dc673351f117985cc9c9d6c0745ddc04844491432ab147",
+    "src/kerneloom/factorization.py": "97b86256450f454d7791f6649595f0b69b6648bca26126fc9f7335181664cf25",
+    "src/kerneloom/backends.py": "47db3d9265d69d5203c9dc25424daeb2ef7566184b0634d151c7bb230ef99d26",
+    "src/kerneloom/engine.py": "9c0a86715884c59c4713a933fc372d2e6752b04f5daa79d0b25b9068484e4b33",
+    "src/kerneloom/robustness.py": "bf4b1ffa5fcf4a3f7116475e0ebea478a070952b8e1f2acaa18d9de84627cfcd",
+    "src/kerneloom/cli.py": "75dc2b0877948aab8b60098b33ce5b5438896da2fcc836c0878f2daa2d902ca9",
+    "src/kerneloom/architectures.py": "3fc5c38bd46513ad965f3bc5f84f76a8a23f8980531d64b16b3fc7daf608b422",
+    "src/kerneloom/storage.py": "03041df289373bac09caab2c3606e50100efeec4f2d8b337051f2d4812937e5d",
+    "src/kerneloom/reselection.py": "2758dea7d1f3ed108d7880235554680c8d5e39f8ac35da245ce44854ae4305d1",
+    "src/kerneloom/recipes.py": "10a479874f3ca4cb441bfbd476632f7868d466b662705bd7a777cb2c665c75d1",
+    "src/kerneloom/contracts.py": "7b74409164c9eef7b5021e1f9cf2498881a3d141535c8e05f9137d5cafbe69d3",
+    "src/kerneloom/search.py": "c7eb55534b51d0486a184afbf79be8aa79cf36a3ffc64676857f2dac4dcd2de7",
+    "src/kerneloom/workflow.py": "2aac9b272db0cd44d26190ffaf11c6714246884e1d03471dfad228201208ff1c",
+    "src/kerneloom/backend_benchmark.py": "f1083b71181a49220185bfd3212f71128d61d2bfd118b16fcad3de50c112522a",
+    "src/kerneloom/demo.py": "9951c99a939f7d527f30a573f322c91e516a5f9e43758f08bfb9b1d16e6932c9",
+    "src/kerneloom/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "src/kerneloom/calibration.py": "7766328feb235dd88ab6b5de75fa8d25247ce102206292248f28e4d82bd91d04"
+  }
+}

@@ -36,6 +36,7 @@
 - [temporal-tail](https://lab-ambient.github.io/kerneloom/docs/temporal-tail/)
 - [troubleshooting](https://lab-ambient.github.io/kerneloom/docs/troubleshooting/)
 - [validation](https://lab-ambient.github.io/kerneloom/docs/validation/)
+- [workflow](https://lab-ambient.github.io/kerneloom/docs/workflow/)
 
 ## Source and evidence
 - [Qualcomm real-device CPU results](https://lab-ambient.github.io/kerneloom/docs/qualcomm-results/)

@@ -161,6 +161,7 @@ export default function Home() {
           </li>
         </ol>
       </section>
+      <div className="definition"><p><strong>One configuration, separate selection and testing.</strong>{" "}Preflight all three splits before building candidates, then evaluate the frozen selection on held-out data. Four real HAR/DSADS models matched the manual API workflow exactly. External developer time savings remain unmeasured.{" "}<Link href="/docs/workflow/">Workflow, results and limits ↗</Link></p></div>
       <div className="definition">
         <p><strong>Change budgets without rebuilding every candidate.</strong>{" "}
           On four trained HAR/DSADS classifiers, all 12 budget decisions matched a fresh fixed-recipe search.

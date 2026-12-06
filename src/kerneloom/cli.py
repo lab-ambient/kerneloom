@@ -50,6 +50,9 @@ def main(argv=None):
     backend.add_argument("--rounds", type=int, default=5)
     backend.add_argument("--warmup", type=int, default=50)
     backend.add_argument("--repeats", type=int, default=300)
+    flow = sub.add_parser("workflow", help="preflight all splits, select, then evaluate held-out data")
+    flow.add_argument("config")
+    flow.add_argument("--out", help="fresh output directory; omit for read-only preflight")
     opt = sub.add_parser("optimize", help="bounded PTQ search using development data")
     opt.add_argument("--model", required=True)
     opt.add_argument("--calibration", required=True)
@@ -151,6 +154,11 @@ def main(argv=None):
                 "timing_reused": True,
                 "report": str(Path(args.out) / "report.json"),
             }
+        elif args.command == "workflow":
+            from .workflow import workflow
+
+            result = workflow(args.config, args.out)
+            exit_status = 1 if result.get("held_out") in {"failed", "not_run_no_selection"} else 0
         elif args.command == "optimize":
             obj = read_json(args.settings) if args.settings else {}
             if not isinstance(obj, dict):

@@ -1,0 +1,67 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "scope": "Functional parity, not external adoption or speed evidence",
+  "runs": [
+    {
+      "dataset": "har",
+      "architecture": "cnn",
+      "workflow": {
+        "status": "selected",
+        "selected": "static_random",
+        "held_out": "passed",
+        "directory": "artifacts/workflow-preflight-v1/har-cnn/workflow"
+      },
+      "manual_selected": "static_random",
+      "selection_agreement": true,
+      "held_out_quality_agreement": true,
+      "task_metrics_identical": true,
+      "test_quality_pass": true
+    },
+    {
+      "dataset": "har",
+      "architecture": "tcn",
+      "workflow": {
+        "status": "selected",
+        "selected": "static_random",
+        "held_out": "passed",
+        "directory": "artifacts/workflow-preflight-v1/har-tcn/workflow"
+      },
+      "manual_selected": "static_random",
+      "selection_agreement": true,
+      "held_out_quality_agreement": true,
+      "task_metrics_identical": true,
+      "test_quality_pass": true
+    },
+    {
+      "dataset": "dsads",
+      "architecture": "cnn",
+      "workflow": {
+        "status": "selected",
+        "selected": "static_stratified",
+        "held_out": "passed",
+        "directory": "artifacts/workflow-preflight-v1/dsads-cnn/workflow"
+      },
+      "manual_selected": "static_stratified",
+      "selection_agreement": true,
+      "held_out_quality_agreement": true,
+      "task_metrics_identical": true,
+      "test_quality_pass": true
+    },
+    {
+      "dataset": "dsads",
+      "architecture": "tcn",
+      "workflow": {
+        "status": "selected",
+        "selected": "static_stratified",
+        "held_out": "passed",
+        "directory": "artifacts/workflow-preflight-v1/dsads-tcn/workflow"
+      },
+      "manual_selected": "static_stratified",
+      "selection_agreement": true,
+      "held_out_quality_agreement": true,
+      "task_metrics_identical": true,
+      "test_quality_pass": true
+    }
+  ],
+  "archive_sha256": "415885c5b5e39cbbc9b722aa88c0e61254638d98ff7729f04a9be8609ae274b5"
+}

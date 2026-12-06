@@ -273,3 +273,7 @@ If this workflow is useful to you, **star the repository** to keep it close.
 
 Built by **[Lab Ambient](https://github.com/lab-ambient)**. Code is [Apache-2.0](LICENSE).
 Third-party models and datasets retain their own licenses.
+
+## Integration improvements
+
+[One configuration with split preflight, selection and independent testing](docs/workflow.md). Includes reproducible checks, current limitations and an external comparison protocol that has not yet been run.
