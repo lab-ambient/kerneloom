@@ -16,6 +16,8 @@ from report import cloud_record
 
 def summarize(bundle, record):
     cases = {c["id"]: c for c in bundle["cases"]}
+    if len(cases) != len(bundle["cases"]):
+        raise ValueError("Duplicate frozen case")
     observed_ids = [r["id"] for r in record["cases"]]
     if len(observed_ids) != len(cases) or set(observed_ids) != set(cases):
         raise ValueError("Missing or duplicate frozen arm in device record")
@@ -23,7 +25,11 @@ def summarize(bundle, record):
     for observed in record["cases"]:
         case = cases[observed["id"]]
         row = {k: case[k] for k in ("id", "model_name", "arm", "size_bytes")}
-        row.update(status=observed["status"], error=observed.get("error"))
+        row.update(
+            status=observed["status"],
+            error=observed.get("error"),
+            portable_model_sha256=case["sha256"],
+        )
         rows.append(row)
         if observed["status"] != "ok":
             continue
@@ -35,10 +41,12 @@ def summarize(bundle, record):
             row[split + "_host_tolerance_mismatches"] = observed[split]["host_tolerance_mismatches"]
             row[split + "_host_max_abs_error"] = observed[split]["host_max_abs_error"]
         timing = []
+        if len(observed["raw_profiles"]) != 5:
+            raise ValueError("Expected five frozen device rounds")
         for profile in observed["raw_profiles"]:
             summary = profile["execution_summary"]
             values = np.asarray(summary.get("all_inference_times", []), dtype=float)
-            if not len(values) or not np.isfinite(values).all() or np.any(values <= 0):
+            if values.ndim != 1 or not values.size or not np.isfinite(values).all() or np.any(values <= 0):
                 raise ValueError("Missing/invalid raw vendor trace")
             timing.append(
                 {
@@ -83,7 +91,10 @@ def summarize(bundle, record):
             for a, b in zip(candidate["rounds"], control["rounds"], strict=True)
         ]
         size = 1 - candidate["size_bytes"] / control["size_bytes"]
+        identical_graph = candidate["portable_model_sha256"] == control["portable_model_sha256"]
         result.update(
+            same_portable_graph=identical_graph,
+            faster_rounds=sum(delta > 0 for delta in reductions),
             portable_size_reduction=size,
             compiled_size_reduction=1 - candidate["compiled_bytes"] / control["compiled_bytes"],
             round_latency_reductions=reductions,
@@ -91,6 +102,7 @@ def summarize(bundle, record):
             control_test_pass=control["test_quality_pass"],
             observed_panel_acceptance=bool(
                 record["complete"]
+                and not identical_graph
                 and candidate["test_quality_pass"]
                 and control["test_quality_pass"]
                 and size >= 0.1
@@ -98,7 +110,20 @@ def summarize(bundle, record):
                 and min(reductions) >= 0.05
             ),
         )
+    identical = []
+    for sha in sorted({r["portable_model_sha256"] for r in rows}):
+        group = [r for r in rows if r["portable_model_sha256"] == sha]
+        if len(group) > 1:
+            identical.append(
+                {
+                    "sha256": sha,
+                    "cases": [r["id"] for r in group],
+                    "observed_medians_us": [r.get("median_of_round_medians_us") for r in group],
+                    "interpretation": "Identical portable graph; timing differences cannot establish an algorithmic advantage.",
+                }
+            )
     return {
+        "identical_graph_controls": identical,
         "complete": record["complete"],
         "device": record["device"],
         "backend": record["backend_request"],
@@ -117,12 +142,16 @@ def main():
     )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.out.exists() and any(args.out.iterdir()):
+        parser.error("Use a fresh output directory to preserve the original evidence")
     if args.replay:
         if args.bundle or args.cloud:
             parser.error("Use --replay OR --bundle with --cloud")
         bundle_path = args.replay / "manifest.json"
         bundle = json.loads(bundle_path.read_text())
         previous = json.loads((args.replay / "summary.json").read_text())
+        if digest(HERE / "device-analysis.json") != previous["analysis_sha256"]:
+            raise ValueError("Device analysis plan changed")
         if digest(args.replay / "collected.json.gz") != previous["collected_sha256"]:
             raise ValueError("Collected archive checksum mismatch")
         with gzip.open(args.replay / "collected.json.gz", "rt") as stream:
