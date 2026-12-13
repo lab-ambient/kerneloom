@@ -99,3 +99,40 @@ your training/export mapping. Kerneloom uses argmax, so either logits or probabi
 supply scores. It does not train a classification head or turn sensor embeddings into labels.
 
 Classification evaluation bounds the combined reference/candidate confusion matrices across all conditions to 1,048,576 cells. Very large class vocabularies or condition counts are rejected before matrix allocation.
+
+### Batched classification example (`B=2`)
+
+When a model takes a fixed batch of `B=2` examples per invocation (`signal: float32[2,128,6]`, `present: bool[2]`) and outputs `scores: float32[2,3]`, an archive with `N=2` invocations stores `[N,B,...]` (`[2,2,128,6]` for `signal`, `[2,2]` for `present`). Each invocation in `labels.json` carries `B=2` integer class indices in `[0,2]`. Keep `group` tied to a real, stable source per invocation rather than inventing split IDs or mixing unrelated sources into one invocation to bypass overlap checks. The random arrays and labels below are synthetic format examples only, not task-accuracy evidence:
+
+```python
+import json
+from pathlib import Path
+
+import numpy as np
+
+folder = Path("data/batched_classification_example")
+folder.mkdir(parents=True, exist_ok=False)
+rng = np.random.default_rng(11)
+np.savez_compressed(
+    folder / "windows.npz",
+    signal=rng.normal(size=(2, 2, 128, 6)).astype(np.float32),
+    present=np.ones((2, 2), dtype=bool),
+)
+manifest = {
+    "version": 1,
+    "arrays": "windows.npz",
+    "samples": [
+        {"id": "batch-001", "group": "source-001", "condition": "normal"},
+        {"id": "batch-002", "group": "source-002", "condition": "normal"},
+    ],
+}
+labels = {
+    "version": 1,
+    "labels": {
+        "batch-001": [0, 2],
+        "batch-002": [1, 0],
+    },
+}
+(folder / "manifest.json").write_text(json.dumps(manifest, indent=2))
+(folder / "labels.json").write_text(json.dumps(labels, indent=2))
+```
