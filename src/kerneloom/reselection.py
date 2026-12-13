@@ -20,6 +20,7 @@ BUDGET_KEYS = {
     "max_class_recall_drop",
     "min_accuracy",
     "max_latency_ratio",
+    "max_round_latency_ratio",
     "min_size_reduction",
 }
 

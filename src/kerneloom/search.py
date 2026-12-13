@@ -8,7 +8,7 @@ import itertools
 
 import numpy as np
 
-from .policy import quality_pass, resource_pass
+from .policy import quality_pass, resource_pass, worst_round_ratio
 from .recipes import COMMON, algebraic_recipes, structural_recipes
 
 
@@ -64,6 +64,10 @@ def rank(candidate, baseline, settings):
     resource_loss = max(0, size_ratio - (1 - settings.min_size_reduction))
     if settings.max_latency_ratio is not None:
         resource_loss += max(0, latency_ratio - settings.max_latency_ratio)
+    if settings.max_round_latency_ratio is not None:
+        resource_loss += max(
+            0, worst_round_ratio(candidate, baseline, settings) - settings.max_round_latency_ratio
+        )
     objective = size_ratio if settings.objective == "size" else latency_ratio
     passes = quality_pass(candidate, settings) and resource_pass(candidate, baseline, settings)
     return (0 if passes else 1, loss + resource_loss, objective, candidate["name"])

@@ -54,3 +54,20 @@ def test_reselection_integrity_refusal_and_holdout(tmp_path):
     (run / "report.json").write_text(json.dumps(original))
     with pytest.raises(ContractError):
         reselect(run, tmp_path / "traversal", {})
+
+
+def test_round_guard_reuses_all_rounds(tmp_path):
+    data = create_demo(tmp_path / "data")
+    run = tmp_path / "run"
+    optimize(
+        data / "model.onnx",
+        data / "calibration.json",
+        data / "validation.json",
+        run,
+        Settings(repeats=2, warmup=0, max_candidates=2, timing_rounds=3),
+    )
+    target = tmp_path / "strict"
+    replay = reselect(run, target, {"max_round_latency_ratio": 1e-12})
+    assert replay["selected"] is None
+    assert not (target / "selected.onnx").exists()
+    assert " / 1e-12" in (target / "report.html").read_text()

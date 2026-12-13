@@ -31,3 +31,15 @@ uv run python experiments/budget-reuse/run.py
 ```
 
 The fresh `artifacts/budget-reuse-v1` directory must not exist. Preserve previous results before rerunning. No proprietary model API, new training run, GPU or paid compute was used.
+
+## Limit the slowest observed round
+
+For a size search that must stay within the reference latency in every measured round, set `timing_rounds` to at least 2 in the original run. Apply the following budgets in the settings or pass them to `reselect`.
+
+```json
+{"max_latency_ratio": 1.0, "max_round_latency_ratio": 1.0}
+```
+
+The first compares aggregate p50 latency. The second checks every candidate round's p50 against the same indexed baseline round. Missing or invalid rounds reject the comparison. The HTML report shows the worst ratio and its cap. This optional check can reject a useful candidate due to scheduling noise. Rounds were measured sequentially. These numbers do not guarantee a deadline, tail latency or phone performance.
+
+In an exploratory [replay of all twelve archived CPU runs](../experiments/budget-reuse/round-guard.jsonl), six selected a smaller candidate without a latency limit. Four selected one under the median cap. The per-round cap made no additional changes on these data. Run `PYTHONPATH=src python experiments/budget-reuse/round_guard.py` to reproduce the comparison. The four models and three budgets reuse an existing study.

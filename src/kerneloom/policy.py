@@ -1,6 +1,10 @@
 """Explicit, predeclared acceptance policies for deployment experiments."""
 
+import math
+
 import numpy as np
+
+from .contracts import ContractError
 
 
 def quality_pass(candidate, settings):
@@ -39,7 +43,27 @@ def clean_quality_pass(candidate, settings):
     )
 
 
+def worst_round_ratio(candidate, baseline, settings):
+    """Compare matching positions, without implying simultaneous measurement."""
+    vectors = []
+    for item in (candidate, baseline):
+        rounds = item["timing"].get("rounds")
+        if not isinstance(rounds, list) or len(rounds) != settings.timing_rounds:
+            raise ContractError("Incomplete timing rounds for per-round budget")
+        values = []
+        for row in rounds:
+            value = row.get("p50_ms") if isinstance(row, dict) else None
+            if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+                raise ContractError("Each round requires a positive finite p50_ms")
+            values.append(value)
+        vectors.append(values)
+    return max(a / b for a, b in zip(*vectors, strict=True))
+
+
 def resource_pass(candidate, baseline, settings):
+    limit = settings.max_round_latency_ratio
+    if limit is not None and worst_round_ratio(candidate, baseline, settings) > limit:
+        return False
     if settings.max_latency_ratio is not None and (
         candidate["timing"]["p50_ms"] > baseline["timing"]["p50_ms"] * settings.max_latency_ratio
     ):

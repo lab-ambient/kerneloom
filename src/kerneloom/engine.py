@@ -34,7 +34,7 @@ from .contracts import (
 from .factorization import FactorizationProfile
 from .factorization import targets as factorization_targets
 from .metrics import benchmark, fidelity, outputs
-from .policy import quality_pass, resource_pass
+from .policy import quality_pass, resource_pass, worst_round_ratio
 from .recipes import options_for
 from .rewrites import rewrite
 from .robustness import StressEvaluator, load_suite
@@ -78,6 +78,7 @@ class Settings:
     factorization_energies: tuple[float, ...] = (0.99, 0.999, 0.9999)
     factorization_tokens: int = 64
     layerwise_int8: bool = False
+    max_round_latency_ratio: float | None = None
 
     def validate(self):
         if self.search_strategy not in (
@@ -144,6 +145,12 @@ class Settings:
             value = getattr(self, name)
             if not _finite_number(value) or not 0 <= value < 1:
                 raise ContractError(f"{name} must be finite in [0, 1)")
+        if self.max_round_latency_ratio is not None:
+            value = self.max_round_latency_ratio
+            if not _finite_number(value) or value <= 0:
+                raise ContractError("max_round_latency_ratio must be finite and positive")
+            if self.timing_rounds < 2:
+                raise ContractError("max_round_latency_ratio requires at least two timing rounds")
         if self.max_latency_ratio is not None:
             value = self.max_latency_ratio
             if not _finite_number(value) or value <= 0:
@@ -180,12 +187,17 @@ def choose(candidates, baseline, settings):
 def report_html(report):
     rows = []
     stress_rows = []
+    budget = report.get("settings", {}).get("max_round_latency_ratio")
+    settings = Settings(**report["settings"]) if budget is not None else None
     for c in [report["baseline"], *report["candidates"]]:
         values = [
             c["name"],
             c["status"],
             c.get("size_bytes", "—"),
             c.get("timing", {}).get("p50_ms", "—"),
+            f"{worst_round_ratio(c, report['baseline'], settings):.5f} / {budget}"
+            if settings is not None and c.get("status") == "ok"
+            else "—",
             c.get("fidelity", {}).get("max_relative_l2", "—"),
             c.get("quality_pass", "reference"),
             c.get("resource_pass", "reference"),
@@ -240,7 +252,7 @@ def report_html(report):
         f"<p>Selection policy: {html.escape(report.get('settings', {}).get('quality_policy', 'fidelity'))}. Development-set evidence only; not held-out testing "
         "or a general speedup claim. Baseline uses ORT optimizations too.</p>"
         '<div class="scroll" tabindex="0" aria-label="Candidates"><table><tr><th>Candidate</th><th>Status</th><th>Bytes</th>'
-        "<th>p50 ms</th><th>Worst relative L2</th><th>Quality gate</th><th>Resource gate</th><th>FP32 exclusions</th><th>Stress scenarios</th><th>Validation accuracy</th><th>Error</th></tr>"
+        "<th>p50 ms</th><th>Worst round ratio / cap</th><th>Worst relative L2</th><th>Quality gate</th><th>Resource gate</th><th>FP32 exclusions</th><th>Stress scenarios</th><th>Validation accuracy</th><th>Error</th></tr>"
         + "".join(rows)
         + "</table></div>"
         + stress_table

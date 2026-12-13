@@ -134,3 +134,23 @@ def test_latency_objective_does_not_implicitly_impose_size_budget():
         )
         == "compressed"
     )
+
+
+def test_round_budget_detects_slow_round_hidden_by_median():
+    settings = Settings(timing_rounds=3, max_latency_ratio=1.0)
+    base = {"timing": {"p50_ms": 1, "rounds": [{"p50_ms": 1}] * 3}}
+    c = {"timing": {"p50_ms": 0.8, "rounds": [{"p50_ms": x} for x in (0.7, 0.8, 1.1)]}}
+    assert resource_pass(c, base, settings)
+    strict = replace(settings, max_round_latency_ratio=1)
+    assert not resource_pass(c, base, strict)
+    c["timing"]["rounds"][2]["p50_ms"] = 1
+    assert resource_pass(c, base, strict)
+    for invalid in [True, 0, float("nan"), float("inf"), None]:
+        c["timing"]["rounds"][2]["p50_ms"] = invalid
+        with pytest.raises(ContractError):
+            resource_pass(c, base, strict)
+    c["timing"]["rounds"].pop()
+    with pytest.raises(ContractError):
+        resource_pass(c, base, strict)
+    with pytest.raises(ContractError):
+        Settings(max_round_latency_ratio=1).validate()

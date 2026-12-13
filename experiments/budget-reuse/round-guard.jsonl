@@ -1,0 +1,12 @@
+{"dataset": "uci-har", "architecture": "cnn", "budget": 0, "no_cap": "static_random", "no_cap_worst": 0.82637, "median": "static_random", "median_worst": 0.82637, "every": "static_random", "every_worst": 0.82637}
+{"dataset": "uci-har", "architecture": "cnn", "budget": 1, "no_cap": "dynamic_int8", "no_cap_worst": 1.00633, "median": null, "every": null}
+{"dataset": "uci-har", "architecture": "cnn", "budget": 2, "no_cap": null, "median": null, "every": null}
+{"dataset": "uci-har", "architecture": "tcn", "budget": 0, "no_cap": "static_random", "no_cap_worst": 0.45347, "median": "static_random", "median_worst": 0.45347, "every": "static_random", "every_worst": 0.45347}
+{"dataset": "uci-har", "architecture": "tcn", "budget": 1, "no_cap": null, "median": null, "every": null}
+{"dataset": "uci-har", "architecture": "tcn", "budget": 2, "no_cap": null, "median": null, "every": null}
+{"dataset": "dsads", "architecture": "cnn", "budget": 0, "no_cap": "static_stratified", "no_cap_worst": 0.54358, "median": "static_stratified", "median_worst": 0.54358, "every": "static_stratified", "every_worst": 0.54358}
+{"dataset": "dsads", "architecture": "cnn", "budget": 1, "no_cap": null, "median": null, "every": null}
+{"dataset": "dsads", "architecture": "cnn", "budget": 2, "no_cap": null, "median": null, "every": null}
+{"dataset": "dsads", "architecture": "tcn", "budget": 0, "no_cap": "static_stratified", "no_cap_worst": 0.41458, "median": "static_stratified", "median_worst": 0.41458, "every": "static_stratified", "every_worst": 0.41458}
+{"dataset": "dsads", "architecture": "tcn", "budget": 1, "no_cap": "dynamic_int8", "no_cap_worst": 1.01612, "median": null, "every": null}
+{"dataset": "dsads", "architecture": "tcn", "budget": 2, "no_cap": null, "median": null, "every": null}
