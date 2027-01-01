@@ -40,7 +40,7 @@ jobs:
         run: |
           .mobile-env/bin/python experiments/mobile/host.py --bundle artifacts/bundle --out artifacts/host
           .mobile-env/bin/python experiments/mobile/report.py --bundle artifacts/bundle --results artifacts/host/results.json --out artifacts/host-report
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -84,7 +84,7 @@ jobs:
           uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt
           .mobile-env/bin/python experiments/sequence-models/prepare.py --dataset "$DATASET" --out artifacts/source
           .mobile-env/bin/python experiments/mobile/prepare.py --source artifacts/source --out artifacts/bundle --smoke-limit 8
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
