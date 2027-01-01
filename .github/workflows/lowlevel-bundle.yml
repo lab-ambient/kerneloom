@@ -32,7 +32,7 @@ jobs:
       - run: |
           uv venv .audit-env
           uv pip install --python .audit-env/bin/python -r experiments/mobile/requirements.txt
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: lowlevel-${{ inputs.dataset }}
           run-id: ${{ inputs.search_run_id }}

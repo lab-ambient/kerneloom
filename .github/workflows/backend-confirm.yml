@@ -43,7 +43,7 @@ jobs:
           else
             uv pip install --python .backend-env/bin/python onnxruntime==1.32.0
           fi
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: corridor-${{ matrix.panel }}
           run-id: ${{ inputs.bundle_run_id }}

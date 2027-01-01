@@ -29,7 +29,7 @@ jobs:
           uv venv .audit-env
           uv pip install --python .audit-env/bin/python -r experiments/mobile/requirements.txt pytest
           .audit-env/bin/python -m pytest tests/test_rewrites.py tests/test_refinement_bundle.py -q
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: lowlevel-${{ matrix.dataset }}-${{ matrix.model }}
           run-id: ${{ matrix.source_run }}

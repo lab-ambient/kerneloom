@@ -76,7 +76,7 @@ jobs:
       - run: |
           uv venv .mobile-env
           uv pip install --python .mobile-env/bin/python -r experiments/mobile/requirements.txt
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.bundle_artifact || format('mobile-{0}', inputs.dataset) }}
           run-id: ${{ inputs.bundle_run_id }}
@@ -95,7 +95,7 @@ jobs:
           if not (target / 'manifest.json').is_file():
               raise SystemExit('Artifact has no supported frozen bundle layout; no hardware jobs submitted.')
           PY
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         if: inputs.resume_run_id != ''
         with:
           name: qualcomm-state
