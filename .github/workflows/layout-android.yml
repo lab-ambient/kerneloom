@@ -20,7 +20,7 @@ jobs:
         artifact: [corridor-uci-har-cnn-seed-19, corridor-dsads-tcn-seed-7]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: ${{ matrix.artifact }}
           path: input

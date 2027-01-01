@@ -23,7 +23,7 @@ jobs:
       - run: |
           uv venv .cloud-env
           uv pip install --python .cloud-env/bin/python -r experiments/mobile/requirements.txt
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: qualcomm-state
           path: artifacts/state

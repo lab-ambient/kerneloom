@@ -39,7 +39,7 @@ jobs:
         run: |
           uv pip install --python .confirm-env/bin/python "onnxruntime==$ORT_VERSION"
           .confirm-env/bin/python -c 'import os, onnxruntime; assert onnxruntime.__version__ == os.environ["ORT_VERSION"]'
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: corridor-${{ matrix.panel }}
           run-id: ${{ inputs.bundle_run_id }}
